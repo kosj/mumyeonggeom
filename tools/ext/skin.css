@@ -1,0 +1,62 @@
+/* 무명검 스킨: 먹과 한지. 엔진의 종이·펜 색을 뒤집고, 흰 바탕이 박혀 있던 곳을 먹빛으로 바꾼다. */
+:root{color-scheme:dark}
+body{background:#0a0908}
+h1{font-size:clamp(84px,24vw,170px);transform:none;text-shadow:0 0 28px rgba(0,0,0,.9),0 2px 0 rgba(0,0,0,.6);color:#f4ecdc;letter-spacing:.02em;line-height:.95}
+h1 span{clip-path:none;animation:brushin 1.6s .2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes brushin{0%{opacity:0;filter:blur(14px);transform:scale(1.25)}60%{opacity:1}100%{opacity:1;filter:blur(0);transform:none}}
+#title .veil{background:linear-gradient(180deg,rgba(10,9,8,.25) 0%,rgba(10,9,8,.15) 34%,rgba(10,9,8,.86) 68%,rgba(10,9,8,.97) 100%)}
+#title .inner::before{content:"無名劍";display:block;width:max-content;font-family:"Noto Serif KR",serif;font-weight:900;font-size:15px;letter-spacing:.5em;color:#f4ecdc;background:var(--blush);padding:5px 4px 5px 10px;border-radius:2px;opacity:0;animation:up .8s 1.4s forwards}
+.tagline{color:#d9cfbb;font-size:15px;line-height:1.75}
+.menu button,.menu a{border:1px solid rgba(201,164,92,.55);background:rgba(21,18,14,.82);color:var(--ink);border-radius:2px}
+.menu button:hover,.menu a:hover{background:rgba(201,164,92,.22);transform:translateX(4px)}
+.menu .main{background:linear-gradient(90deg,rgba(176,42,32,.92),rgba(120,26,20,.92));border-color:rgba(255,220,170,.35);color:#fbf3e4;font-size:36px}
+.menu small{color:#d9cfbb}
+.pillbtn{background:var(--paper-2);color:var(--ink)}
+.pillbtn[aria-pressed="true"],.pillbtn[aria-current="page"]{background:var(--lamp);color:#15120e;border-color:var(--lamp)}
+/* 대사창: 먹빛 유리에 금색 실선 */
+.box{min-height:140px;padding:30px 24px 24px;border-radius:2px}
+.box::before{border:1px solid rgba(201,164,92,.6);background:linear-gradient(180deg,rgba(14,12,10,.80),rgba(14,12,10,.93));box-shadow:0 14px 40px rgba(0,0,0,.6),inset 0 0 0 4px rgba(10,9,8,.5),inset 0 0 0 5px rgba(201,164,92,.18)}
+.box.thinking::before{background:linear-gradient(180deg,rgba(22,24,32,.82),rgba(16,18,26,.94));border-style:dashed}
+.who{top:-20px;left:18px;font-size:30px;background:var(--blush);color:#fbf3e4;border:0;border-radius:1px;transform:none;padding:5px 16px 3px;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.text{color:#f1e9d8;font-size:clamp(16px,2.2vh,19.5px);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.text.narr{color:#cbbfa6}
+.text.thought{color:#a9b6d6;font-style:italic}
+.next{border-color:var(--lamp)}
+.loc{font-size:clamp(24px,3.6vh,32px);color:#f4ecdc;background:linear-gradient(90deg,rgba(10,9,8,.85),rgba(10,9,8,.0));border-left:4px solid var(--blush);padding:9px 46px 7px 16px;border-radius:0}
+.gear{border:1px solid rgba(201,164,92,.6);background:rgba(10,9,8,.55);color:#f4ecdc}
+.choices button{border:1px solid rgba(201,164,92,.65);border-radius:2px;background:rgba(16,14,11,.93);color:#f1e9d8;box-shadow:0 10px 26px rgba(0,0,0,.55)}
+.choices button:hover,.choices button.picked{background:rgba(176,42,32,.92);border-color:rgba(255,220,170,.5)}
+/* 장 카드: 검은 바탕에 붓글씨, 붉은 낙관 */
+.chcard{background:radial-gradient(ellipse at 50% 40%,#1c1814,#0a0908 70%);color:#f4ecdc}
+.chcard .no{color:#f4ecdc;background:var(--blush);padding:5px 6px 5px 14px;letter-spacing:.5em;border-radius:1px}
+.chcard .t{font-size:clamp(64px,15vw,132px);text-shadow:0 0 30px rgba(0,0,0,.8)}
+.chcard .t span span{transform:scale(1.5);filter:blur(10px);animation:stamp .55s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes stamp{to{opacity:1;transform:none;filter:blur(0)}}
+.chcard svg path{stroke:var(--blush);stroke-width:5}
+.chcard .age,.chcard small{color:#b9ad95}
+.book{background:repeating-linear-gradient(#efe6d2 0 35px,#ddd0b4 35px 36px);border-color:#b7a886}
+.book p{color:#221c14}
+.flash{background:#fff}
+select,input{background:var(--paper-2);color:var(--ink)}
+.ending .etag{color:var(--lamp)}
+.polaroid{background:#efe6d2;padding:8px 8px 44px}
+.polaroid span{color:#221c14;font-size:26px}
+/* 스탠딩이 있을 때 세로 화면에서 대사창 위 가장자리를 부드럽게 */
+@media (max-aspect-ratio:4/5){ .box{min-height:170px} }
+/* 휴대폰 가로(높이 500px 이하): 스킨이 키운 제목·이름표·대사창을 엔진의 가로 배치 크기로 되돌린다 */
+@media (orientation:landscape) and (max-height:500px){
+  h1{font-size:clamp(46px,17vh,92px)}
+  #title .inner::before{display:none}
+  .menu .main{font-size:26px}
+  .box{min-height:100px;padding:22px 18px 8px}
+  .who{font-size:21px;top:-13px;left:12px;padding:3px 10px 2px}
+  .text{font-size:15px;line-height:26px}
+}
+/* 엔딩·갤러리: 엔진이 '종이색 글씨'로 쓰던 곳을 밝은 글씨로 */
+.ending{color:#f4ecdc;background:#0a0908}
+.ending .bgi{opacity:.5}
+.endbtns button{border:1px solid rgba(201,164,92,.7);border-radius:2px;background:rgba(10,9,8,.7);color:#f4ecdc}
+.endbtns button:hover{background:rgba(176,42,32,.92);color:#fff;border-color:rgba(255,220,170,.5)}
+#viewer .vname{color:#f4ecdc}
+.roll h3{font-size:54px}
+.roll .v{color:#e8dcc4}

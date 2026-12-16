@@ -1,0 +1,111 @@
+# 무명검(無名劍)
+
+브라우저에서 바로 하는 무협 비주얼 노벨. 서장과 6장, 엔딩 4개, 3D 전투 연출 7회.
+
+> 대하 십칠 년 섣달, 운주 청운문에 눈이 내렸다. 열두 살의 무진은 그 밤을 숨소리로 기억한다.
+> 아버지가 남긴 말은 하나뿐이었다. "숨을 세어라."
+
+사랑, 배신, 반전, 그리고 내공 없는 아이가 '숨 한 번'의 검으로 강해지는 이야기.
+
+## 해 보기
+
+로컬에서는 웹 서버로 띄워서 연다(파일을 바로 열면 3D 전투와 움직이는 스탠딩을 불러오지 못한다).
+
+```bash
+python3 -m http.server 8000
+# http://localhost:8000/ 을 연다
+```
+
+GitHub Pages(Settings → Pages → `main` / 루트)를 켜면 저장소 그대로 게임 주소가 된다. 휴대폰 세로·가로 화면도 지원한다.
+
+## 무엇이 들어 있나
+
+- **움직이는 스탠딩**: 인물 그림 한 장을 WebGL로 휘어 숨·고개·머리카락·눈 깜박임을 준다(5명, 표정 3~6가지).
+- **연출**: 장면이 바뀔 때 먹이 번지는 전환, 붓글씨로 찍히는 초식 이름과 장 제목.
+- **3D 전투 7회**: 같은 화풍의 3D 인물이 대화 장면의 배경 그림 위에서 싸운다. 조작 없이 흐르는 연출이고(건너뛰기 가능), 히트스톱·검기·먹물·느린 화면으로 타격을 보여 준다.
+- **분기**: 선택에 따라 협(俠)·패(覇)·은(隱)·비(悲) 네 엔딩. 지난 장 다시 보기, 장면 갤러리, 엔딩 목록.
+- **소리**: 배경음 8곡, 효과음 14종, 핵심 대사 음성 7줄.
+
+## 폴더
+
+| 경로 | 내용 |
+| --- | --- |
+| `index.html` | 게임(빌드 결과). 엔진·대본·설정이 한 파일에 들어 있다 |
+| `battle.js` | 3D 전투(빌드 결과, three.js 포함). 전투 장면에서만 불러온다 |
+| `game.json` | 작품 설정: 인물, 장면, 소리, 전투, 엔딩, 화면 문구 |
+| `script/s00.txt … s60.txt` | 장별 대본 |
+| `tools/` | 빌드 도구와 엔진 틀(`engine.html`, `ext/` 스탠딩·먹 번짐·연출, `skin.css`) |
+| `i18n/strings.json` | 문장 목록(지금은 한국어만) |
+| `images/anim/` | 배경 15장 + 이벤트 컷 16장(1280×720) |
+| `images/ch/` | 스탠딩 28장(5명 × 표정, 눈 감은 그림) |
+| `audio/` | 배경음·효과음·음성 |
+| `b3d/` | 3D 모델 3개(가벼운 JSON + WebP 텍스처)와 모션 묶음 `clips.json` |
+| `battle-src/` | 3D 전투 소스와 도구(아래) |
+
+## 고치고 다시 만들기
+
+대본·설정·그림·소리를 바꾼 뒤:
+
+```bash
+python3 tools/build.py --strict     # 대본 검사 → index.html. 빠진 파일이 있으면 실패
+```
+
+3D 전투(안무, 카메라, 효과)를 바꾼 뒤:
+
+```bash
+cd battle-src
+npm ci
+npm run build                       # src/ → ../battle.js
+```
+
+| `battle-src/` | 내용 |
+| --- | --- |
+| `src/scripts.js` | 전투 7개의 안무(누가 어떤 동작으로 치고, 맞고, 피하는지, 자막, 카메라) |
+| `src/battle.js` | 전투 엔진: 인물·장소 설정(`CHAR`, `ARENA`), 타격, 카메라 구도, 히트스톱 |
+| `src/fighter.js` | 모델·모션 불러오기, 윤곽선, 주먹 쥐기와 검 |
+| `src/fx.js` | 입자, 검기 궤적, 먹 얼룩, 충격파 |
+| `clips/`, `clip_table.json`, `pack_clips.py` | 모션 원본에서 쓸 구간만 잘라 `../b3d/clips.json`으로 묶는다 |
+| `hitpos.py` | 칼끝이 닿는 순간의 위치를 재서 `clip_table.json`에 적는다(공격자가 설 거리와 각도) |
+| `dbg.py`, `debug.html`, `src/debug.js` | 손·검 클로즈업 대조표 |
+| `battle_qa.py` | 전투를 한 칸씩 돌리며 검사하고 대조표를 만든다 |
+| `export.mjs` | VARCO 리깅 GLB → 모델 JSON, 모션 GLB → 클립 원본(GLB는 저장소에 없다) |
+
+모션 구간이나 닿는 순간을 바꿨다면:
+
+```bash
+python3 hitpos.py clip_table.json
+python3 pack_clips.py clip_table.json ../b3d/clips.json
+```
+
+## 검사
+
+Python 3, Pillow, Playwright(`pip install pillow playwright && playwright install chromium`)가 필요하다.
+
+```bash
+python3 tools/build.py --strict
+python3 battle-src/battle_qa.py --game . --out qa                    # 가로 화면
+python3 battle-src/battle_qa.py --game . --out qa_p --size 390x844   # 세로 화면
+```
+
+`battle_qa.py`는 빌드가 만든 `build/S.gen.js`를 읽는다. 목·머리 꺾임, 발 뜸, 두 인물 겹침, 순간 이동, 타격 때 칼날과 상대의 거리, 페이지 오류, 전투 뒤 다음 대사로 넘어가는지를 잰다. 0.4초마다·타격마다 찍은 대조표(`qa/*.jpg`)는 사람이 본다.
+
+자동 플레이로 모든 엔딩에 가는지, 화면 크기별로 글자가 잘리지 않는지, 화면을 벗어나면 소리가 멈추는지는 [kosj/sklls](https://github.com/kosj/sklls)의 `game-dev/web-visual-novel`, `web-frontend/web-game-mobile-polish` 스킬에 있는 `playtest.py`, `layout_check.py`, `check_background_audio.py`로 본다.
+
+## 만든 방법
+
+| 부분 | 도구 |
+| --- | --- |
+| 이야기, 대본, 엔진, 3D 전투 코드 | Claude |
+| 캐릭터 시트, 스탠딩·표정, 배경, 이벤트 컷 11장 | VARCO 3D (이미지 생성·편집) |
+| 이벤트 컷 5장 | ElevenLabs (gpt-image-2.5-sunburst, 캐릭터 시트·배경을 참조로) |
+| 3D 모델, 자동 리깅, 모션 | VARCO 3D (Generate3D, Rig, Animate) |
+| 배경음 8곡, 효과음 14종 | VARCO Sound — Powered by VARCO Sound |
+| 대사 음성 7줄 | ElevenLabs (eleven_v4) |
+| 3D 그리기 | [three.js](https://threejs.org/) r187 (MIT) |
+| 글꼴 | Google Fonts: Gowun Batang, Gowun Dodum, Nanum Brush Script, Nanum Pen Script, Noto Serif KR (SIL OFL) |
+
+만드는 절차와 겪은 문제는 [kosj/sklls](https://github.com/kosj/sklls)의 `game-dev/web-visual-novel`, `game-dev/web-3d-fight-scene` 스킬에 정리했다.
+
+## 이용 조건
+
+라이선스는 아직 정하지 않았다. 생성 도구로 만든 그림·소리를 상업적으로 배포하기 전에는 VARCO와 ElevenLabs의 그때 약관을 확인한다.

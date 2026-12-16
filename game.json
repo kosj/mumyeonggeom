@@ -1,0 +1,640 @@
+{
+ "id": "mumyeonggeom",
+ "langs": [
+  "ko"
+ ],
+ "protagonist": "무진",
+ "book_speaker": "쪽지",
+ "cover": "peak",
+ "default_bgm": "calm",
+ "heart": {
+  "start": 3,
+  "range": 7,
+  "high": 6,
+  "show": true
+ },
+ "chapter_label": {
+  "ko": "제{n}장"
+ },
+ "chapter_labels": {
+  "ko": [
+   "서장",
+   "제1장",
+   "제2장",
+   "제3장",
+   "제4장",
+   "제5장",
+   "제6장"
+  ]
+ },
+ "jpg_fallback": "",
+ "theme": {
+  "--ink": "#efe6d4",
+  "--ink-soft": "#a59a86",
+  "--paper": "#15120e",
+  "--paper-2": "#26201a",
+  "--lamp": "#c9a45c",
+  "--blush": "#b02a20",
+  "--night": "#0a0908",
+  "--display": "\"Nanum Brush Script\",\"Gowun Batang\",cursive",
+  "--body": "\"Gowun Batang\",\"Noto Serif KR\",\"Apple SD Gothic Neo\",serif"
+ },
+ "ui": {
+  "title": {
+   "ko": "무명검"
+  },
+  "tagline": {
+   "ko": "내공을 쌓지 못하는 몸으로, 숨 하나로 서는 검. 사랑과 배신, 그리고 이름 없는 검에 닿기까지. 서장과 전 6장, 엔딩 넷."
+  },
+  "bookLab": {
+   "ko": "쪽지"
+  },
+  "bookName": {
+   "ko": "쪽지"
+  },
+  "selfWorth": {
+   "ko": "협의"
+  },
+  "rollArtV": {
+   "ko": "VARCO 3D (그림 · 3D 모델 · 모션)"
+  },
+  "rollSoundV": {
+   "ko": "VARCO Sound · ElevenLabs"
+  },
+  "rollTransV": {
+   "ko": ""
+  },
+  "rollLast": {
+   "ko": "이름 붙일 것이 남아 있으면, 아직 다 비우지 못한 것이다."
+  }
+ },
+ "characters": {
+  "무진": {
+   "sprite": {
+    "set": "mj",
+    "ex": [
+     "n",
+     "s",
+     "sad",
+     "ang",
+     "sur",
+     "ser"
+    ],
+    "side": "left",
+    "blink": true,
+    "map": {
+     "pout": "ser",
+     "emb": "s",
+     "thk": "ser",
+     "tir": "sad",
+     "cry": "sad",
+     "l": "s"
+    }
+   }
+  },
+  "설하": {
+   "sprite": {
+    "set": "sh",
+    "ex": [
+     "n",
+     "s",
+     "sad",
+     "sur",
+     "ser",
+     "emb"
+    ],
+    "side": "right",
+    "blink": true,
+    "map": {
+     "tsm": "s",
+     "cry": "sad",
+     "wor": "sad",
+     "tir": "sad",
+     "thk": "ser",
+     "smk": "s"
+    }
+   }
+  },
+  "백리현": {
+   "sprite": {
+    "set": "bh",
+    "ex": [
+     "n",
+     "s",
+     "smk",
+     "ang"
+    ],
+    "side": "right",
+    "blink": true,
+    "map": {
+     "tsm": "s",
+     "cry": "ang",
+     "pan": "ang",
+     "sur": "n",
+     "thk": "n",
+     "ser": "n"
+    }
+   }
+  },
+  "취옹": {
+   "sprite": {
+    "set": "co",
+    "ex": [
+     "n",
+     "s",
+     "ser",
+     "sad"
+    ],
+    "side": "right",
+    "blink": true,
+    "noblink": [
+     "s"
+    ],
+    "map": {
+     "smk": "s",
+     "tsm": "s",
+     "cry": "sad",
+     "thk": "ser"
+    }
+   }
+  },
+  "남궁혁": {
+   "sprite": {
+    "set": "ng",
+    "ex": [
+     "n",
+     "ang",
+     "smk"
+    ],
+    "side": "right",
+    "blink": true,
+    "map": {
+     "ser": "n"
+    }
+   }
+  },
+  "아버지": {},
+  "사형": {},
+  "흑의인": {},
+  "삿갓 노인": {},
+  "점소이": {}
+ },
+ "cast": [],
+ "scenes": {
+  "gate": {
+   "name": {
+    "ko": "청운문 · 눈 오는 밤"
+   },
+   "fx": "snow",
+   "bgm": "sorrow",
+   "stage": false
+  },
+  "hut": {
+   "name": {
+    "ko": "운무산 초막"
+   },
+   "fx": "leaf",
+   "bgm": "calm"
+  },
+  "peak": {
+   "name": {
+    "ko": "운무산 벼랑"
+   },
+   "fx": "leaf",
+   "bgm": "calm"
+  },
+  "inn": {
+   "name": {
+    "ko": "매화촌 객잔"
+   },
+   "fx": "none",
+   "bgm": "calm"
+  },
+  "bamboo": {
+   "name": {
+    "ko": "대숲 길 · 밤"
+   },
+   "fx": "firefly",
+   "bgm": "dark"
+  },
+  "luoyang": {
+   "name": {
+    "ko": "낙양 · 무림맹"
+   },
+   "fx": "petal",
+   "bgm": "theme"
+  },
+  "arena": {
+   "name": {
+    "ko": "무림맹 비무대"
+   },
+   "fx": "petal",
+   "bgm": "theme"
+  },
+  "garden": {
+   "name": {
+    "ko": "무림맹 후원 · 밤"
+   },
+   "fx": "firefly",
+   "bgm": "love"
+  },
+  "pavilion": {
+   "name": {
+    "ko": "단애각 · 자시"
+   },
+   "fx": "none",
+   "bgm": "dark"
+  },
+  "valley": {
+   "name": {
+    "ko": "설매곡"
+   },
+   "fx": "snow",
+   "bgm": "love"
+  },
+  "hall": {
+   "name": {
+    "ko": "무림맹 대전 · 섣달"
+   },
+   "fx": "snow",
+   "bgm": "dark"
+  },
+  "endA": {
+   "name": {
+    "ko": "새벽길"
+   },
+   "fx": "snow",
+   "bgm": "ending",
+   "stage": false
+  },
+  "endB": {
+   "name": {
+    "ko": "빈 옥좌"
+   },
+   "fx": "snow",
+   "bgm": "sorrow",
+   "stage": false
+  },
+  "endC": {
+   "name": {
+    "ko": "이름 없는 약방"
+   },
+   "fx": "petal",
+   "bgm": "ending",
+   "stage": false
+  },
+  "endD": {
+   "name": {
+    "ko": "매화 아래"
+   },
+   "fx": "petal",
+   "bgm": "sorrow",
+   "stage": false
+  }
+ },
+ "bgm": {
+  "theme": {
+   "file": "audio/theme.mp3",
+   "name": {
+    "ko": "무명검"
+   }
+  },
+  "calm": {
+   "file": "audio/calm.mp3",
+   "name": {
+    "ko": "운무산의 아침"
+   }
+  },
+  "love": {
+   "file": "audio/love.mp3",
+   "name": {
+    "ko": "눈 속의 매화"
+   }
+  },
+  "dark": {
+   "file": "audio/dark.mp3",
+   "name": {
+    "ko": "그믐"
+   }
+  },
+  "sorrow": {
+   "file": "audio/sorrow.mp3",
+   "name": {
+    "ko": "일백이십의 이름"
+   }
+  },
+  "battle": {
+   "file": "audio/battle.mp3",
+   "name": {
+    "ko": "검격"
+   }
+  },
+  "final": {
+   "file": "audio/final.mp3",
+   "name": {
+    "ko": "설리무명"
+   }
+  },
+  "ending": {
+   "file": "audio/ending.mp3",
+   "name": {
+    "ko": "새벽길"
+   }
+  }
+ },
+ "sfx": {
+  "choice": {
+   "file": "audio/choice.mp3",
+   "vol": 0.8
+  },
+  "chapter": {
+   "file": "audio/gong.mp3",
+   "vol": 0.7
+  },
+  "clash": {
+   "file": "audio/clash.mp3",
+   "vol": 0.9,
+   "fx": "flash"
+  },
+  "clash2": {
+   "file": "audio/clash2.mp3",
+   "vol": 0.9
+  },
+  "draw": {
+   "file": "audio/draw.mp3",
+   "vol": 0.85
+  },
+  "slash": {
+   "file": "audio/slash.mp3",
+   "vol": 0.9
+  },
+  "whoosh": {
+   "file": "audio/whoosh.mp3",
+   "vol": 0.8
+  },
+  "hit": {
+   "file": "audio/hit.mp3",
+   "vol": 0.9
+  },
+  "thud": {
+   "file": "audio/thud.mp3",
+   "vol": 0.9
+  },
+  "fire": {
+   "file": "audio/fire.mp3",
+   "vol": 0.7
+  },
+  "wind": {
+   "file": "audio/wind.mp3",
+   "vol": 0.6
+  },
+  "splash": {
+   "file": "audio/splash.mp3",
+   "vol": 0.9,
+   "fx": "flash"
+  },
+  "brush": {
+   "file": "audio/brush.mp3",
+   "vol": 0.8
+  },
+  "breath": {
+   "file": "audio/breath.mp3",
+   "vol": 0.8
+  },
+  "v_open": {
+   "file": "audio/v_open.mp3",
+   "vol": 1
+  },
+  "v_me": {
+   "file": "audio/v_me.mp3",
+   "vol": 1
+  },
+  "v_object": {
+   "file": "audio/v_object.mp3",
+   "vol": 1
+  },
+  "v_father": {
+   "file": "audio/v_father.mp3",
+   "vol": 1
+  },
+  "v_back": {
+   "file": "audio/v_back.mp3",
+   "vol": 1
+  },
+  "v_back2": {
+   "file": "audio/v_back2.mp3",
+   "vol": 1
+  },
+  "v_name": {
+   "file": "audio/v_name.mp3",
+   "vol": 1
+  }
+ },
+ "chapters": {
+  "1": {
+   "ko": "대하 17년 섣달 · 무진 열두 살"
+  },
+  "2": {
+   "ko": "팔 년 뒤 · 운무산"
+  },
+  "3": {
+   "ko": "낙양으로 가는 길"
+  },
+  "4": {
+   "ko": "낙양 · 영웅대회 열흘 전"
+  },
+  "5": {
+   "ko": "자시 · 벼랑 끝의 누각"
+  },
+  "6": {
+   "ko": "설매곡 · 깊은 겨울"
+  },
+  "7": {
+   "ko": "낙양 · 영웅대회"
+  }
+ },
+ "battles": {
+  "train": {
+   "arena": "peak",
+   "bgm": "calm",
+   "a": "mj",
+   "b": null
+  },
+  "bamboo": {
+   "arena": "bamboo",
+   "bgm": "battle",
+   "a": "mj",
+   "b": "ink"
+  },
+  "spar": {
+   "arena": "arena",
+   "bgm": "battle",
+   "a": "mj",
+   "b": "bh"
+  },
+  "betray": {
+   "arena": "pavilion",
+   "bgm": "battle",
+   "a": "mj",
+   "b": "bh"
+  },
+  "awaken": {
+   "arena": "valley",
+   "bgm": "love",
+   "a": "mj",
+   "b": null
+  },
+  "hyun": {
+   "arena": "hall",
+   "bgm": "battle",
+   "a": "mj",
+   "b": "bh"
+  },
+  "final": {
+   "arena": "hall",
+   "bgm": "final",
+   "a": "mj",
+   "b": "ng"
+  }
+ },
+ "endings": {
+  "A": {
+   "img": "endA",
+   "fx": "snow",
+   "bgm": "ending",
+   "t": {
+    "ko": "협(俠) — 이름 없는 검"
+   },
+   "got": {
+    "ko": "설하를 믿고, 맹주를 살려 천하 앞에 세운 길."
+   },
+   "hint": {
+    "ko": "믿어 주고, 끝에서 검을 거두어 보세요."
+   }
+  },
+  "B": {
+   "img": "endB",
+   "fx": "snow",
+   "bgm": "sorrow",
+   "sad": true,
+   "t": {
+    "ko": "패(覇) — 피로 쓴 이름"
+   },
+   "got": {
+    "ko": "아버지의 이름으로 맹주를 벤 길."
+   },
+   "hint": {
+    "ko": "복수를 끝까지 밀고 가면 닿는 자리."
+   }
+  },
+  "C": {
+   "img": "endC",
+   "fx": "petal",
+   "bgm": "ending",
+   "t": {
+    "ko": "은(隱) — 눈 속의 매화"
+   },
+   "got": {
+    "ko": "복수도 강호도 내려놓고 검을 눈 속에 꽂은 길."
+   },
+   "hint": {
+    "ko": "마지막에 쥔 것을 놓아 보세요. 마음이 깊을수록 곁에 누가 남습니다."
+   }
+  },
+  "D": {
+   "img": "endD",
+   "fx": "petal",
+   "bgm": "sorrow",
+   "sad": true,
+   "t": {
+    "ko": "비(悲) — 매화는 지고"
+   },
+   "got": {
+    "ko": "설매곡에서 그녀를 믿지 못한 길."
+   },
+   "hint": {
+    "ko": "설하의 고백을 밀어내면 닿는 자리."
+   }
+  }
+ },
+ "album": [],
+ "stage_meta": {
+  "mj": {
+   "head": [
+    0.4861,
+    0.1733,
+    0.0677
+   ],
+   "neck": 0.2604,
+   "waist": 0.6,
+   "eye": [
+    0.418,
+    0.1528,
+    0.1406,
+    0.0283
+   ]
+  },
+  "sh": {
+   "head": [
+    0.4896,
+    0.2008,
+    0.0918
+   ],
+   "neck": 0.3183,
+   "waist": 0.6,
+   "eye": [
+    0.3997,
+    0.1734,
+    0.1849,
+    0.038
+   ]
+  },
+  "bh": {
+   "head": [
+    0.4852,
+    0.179,
+    0.0766
+   ],
+   "neck": 0.2706,
+   "waist": 0.6,
+   "eye": [
+    0.4023,
+    0.1559,
+    0.1641,
+    0.0319
+   ]
+  },
+  "co": {
+   "head": [
+    0.4809,
+    0.1547,
+    0.0677
+   ],
+   "neck": 0.2487,
+   "waist": 0.6,
+   "eye": [
+    0.4062,
+    0.1343,
+    0.1471,
+    0.0283
+   ]
+  },
+  "ng": {
+   "head": [
+    0.5113,
+    0.1637,
+    0.0695
+   ],
+   "neck": 0.2498,
+   "waist": 0.6,
+   "eye": [
+    0.4349,
+    0.1426,
+    0.1497,
+    0.0293
+   ]
+  }
+ },
+ "head": "<meta name=\"claude:search\" content=\"무명검은 브라우저에서 하는 한국어 무협 비주얼 노벨입니다. 대사를 넘기고 선택지를 골라 서장과 6장을 읽으며, 사이사이 3D 검술 전투에서 숨을 맞춰 누르고 초식을 고릅니다. 먹과 한지 느낌의 화면에 움직이는 스탠딩 캐릭터, 붓글씨 연출, 엔딩 네 개가 있습니다. wuxia visual novel, 스토리 게임.\">",
+ "ink": true
+}

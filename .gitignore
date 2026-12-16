@@ -1,0 +1,8 @@
+build/
+__pycache__/
+*.pyc
+battle-src/node_modules/
+battle-src/debug.bundle.js
+qa*/
+*.glb
+.DS_Store

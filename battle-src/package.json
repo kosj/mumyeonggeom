@@ -1,0 +1,13 @@
+{
+  "name": "mumyeonggeom-battle",
+  "private": true,
+  "description": "무명검 3D 전투 연출 소스 (three.js). 빌드 결과는 저장소 맨 위의 battle.js",
+  "scripts": {
+    "build": "esbuild src/battle.js --bundle --minify --format=iife --outfile=../battle.js"
+  },
+  "dependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}
