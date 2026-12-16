@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0908">
-<title>무명검</title>
-<meta name="claude:search" content="무명검은 브라우저에서 하는 한국어 무협 비주얼 노벨입니다. 대사를 넘기고 선택지를 골라 서장과 6장을 읽으며, 사이사이 3D 검술 전투에서 숨을 맞춰 누르고 초식을 고릅니다. 먹과 한지 느낌의 화면에 움직이는 스탠딩 캐릭터, 붓글씨 연출, 엔딩 네 개가 있습니다. wuxia visual novel, 스토리 게임.">
+<title>The Nameless Sword</title>
+<meta name="claude:search" content="The Nameless Sword (Mumyeonggeom) is a wuxia visual novel you play in the browser, in English or Korean. Read a prologue and six chapters, make choices that lead to four endings, and watch real-time 3D sword fights between chapters. Ink-and-paper visuals, living character portraits, brush-calligraphy titles. 무명검, 무협 비주얼 노벨.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&family=Gowun+Batang:wght@400;700&family=Nanum+Brush+Script&family=Noto+Serif+KR:wght@900&display=swap" rel="stylesheet">
@@ -436,7 +437,7 @@ h2{font-family:var(--display);font-weight:400;font-size:38px;line-height:1;margi
 #battle canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 @media (prefers-reduced-motion:reduce){.cal .big span{opacity:1;transform:none;filter:none}.cal .sub{opacity:1}.cal{opacity:1}}
 </style>
-<style>:root{--ink:#efe6d4;--ink-soft:#a59a86;--paper:#15120e;--paper-2:#26201a;--lamp:#c9a45c;--blush:#b02a20;--night:#0a0908;--display:"Nanum Brush Script","Gowun Batang",cursive;--body:"Gowun Batang","Noto Serif KR","Apple SD Gothic Neo",serif}.langrow,#langSeg,[data-i="lang"]{display:none}</style>
+<style>:root{--ink:#efe6d4;--ink-soft:#a59a86;--paper:#15120e;--paper-2:#26201a;--lamp:#c9a45c;--blush:#b02a20;--night:#0a0908;--display:"Nanum Brush Script","Gowun Batang",cursive;--body:"Gowun Batang","Noto Serif KR","Apple SD Gothic Neo",serif}</style>
 <style>/* 무명검 스킨: 먹과 한지. 엔진의 종이·펜 색을 뒤집고, 흰 바탕이 박혀 있던 곳을 먹빛으로 바꾼다. */
 :root{color-scheme:dark}
 body{background:#0a0908}
@@ -499,6 +500,17 @@ select,input{background:var(--paper-2);color:var(--ink)}
 #viewer .vname{color:#f4ecdc}
 .roll h3{font-size:54px}
 .roll .v{color:#e8dcc4}
+
+/* 영어: 고전 세리프(Cormorant Garamond 제목, EB Garamond 본문). 글꼴은 game.json head 에서 불러온다 */
+html[lang=en]{--display:"Cormorant Garamond","Gowun Batang",serif;--body:"EB Garamond","Gowun Batang",serif}
+html[lang=en] h1{font-size:clamp(40px,6.4vw,84px);white-space:normal;line-height:1;font-weight:600;letter-spacing:.01em;text-wrap:balance}
+@media (max-height:500px) and (orientation:landscape){html[lang=en] h1{font-size:clamp(26px,8.6vh,42px);white-space:nowrap}}
+html[lang=en] :is(.who,.loc,.chcard .t,.menu .main,.resume,.roll h3,.sheet h2,h2,.gh,.endtile b,#viewer .vname){font-weight:600}
+html[lang=en] .cal .sub{font-style:italic}
+html[lang=en] .b3 .vs b{font-family:"Cormorant Garamond",serif;font-weight:600;font-style:italic;font-size:clamp(32px,6.5vw,78px)}
+html[lang=en] .b3 .name small{writing-mode:horizontal-tb;right:0;top:calc(100% + 10px);white-space:nowrap;font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;letter-spacing:.02em}
+html[lang=en] .b3 .ring span,html[lang=en] .b3 .load{font-family:"Cormorant Garamond",serif;font-style:italic}
+html[lang=en] .polaroid span{font-size:clamp(14px,1.6vw,19px);line-height:1.15;bottom:5px;padding:0 8px}
 </style>
 </head>
 <body>
@@ -508,8 +520,8 @@ select,input{background:var(--paper-2);color:var(--ink)}
   <canvas id="tfx" aria-hidden="true"></canvas>
   <div class="veil"></div>
   <div class="inner">
-    <h1><span data-i="title">무명검</span></h1>
-    <p class="tagline" data-i="tagline">내공을 쌓지 못하는 몸으로, 숨 하나로 서는 검. 사랑과 배신, 그리고 이름 없는 검에 닿기까지. 서장과 전 6장, 엔딩 넷.</p>
+    <h1><span data-i="title">The Nameless Sword</span></h1>
+    <p class="tagline" data-i="tagline">A body that cannot hold inner energy, and a sword that stands on a single breath. Love, betrayal, and the road to a sword with no name. A prologue, six chapters, four endings.</p>
     <div class="menu">
       <button type="button" class="main" id="mContinue" hidden><span data-i="continue">이어하기</span><small id="mWhere"></small></button>
       <button type="button" class="main" id="mNew"><span data-i="newGame">처음부터</span><small id="mNewNote"></small></button>
@@ -517,7 +529,7 @@ select,input{background:var(--paper-2);color:var(--ink)}
         <a href="#gallery" data-i="gallery">갤러리</a>
         <button type="button" id="mSet" data-i="settings">설정</button>
       </div>
-      <div class="langrow" role="group" aria-label="Language"><button type="button" data-l="ko" lang="ko">한국어</button></div>
+      <div class="langrow" role="group" aria-label="Language"><button type="button" data-l="ko" lang="ko">한국어</button><button type="button" data-l="en" lang="en">English</button></div>
     </div>
   </div>
 </main>
@@ -597,7 +609,7 @@ select,input{background:var(--paper-2);color:var(--ink)}
       <button type="button" class="tbtn" id="full"><span data-i="full">전체 화면</span><small data-i="fullS">화면을 가득 채웁니다</small></button>
     </div>
     <label class="field" for="jump" data-game><span data-i="jump">장 이동</span><select id="jump"></select></label>
-    <div class="field"><span data-i="lang">Language</span><div class="seg" id="langSeg"><button type="button" class="pillbtn" data-l="ko" lang="ko">한국어</button></div></div>
+    <div class="field"><span data-i="lang">Language</span><div class="seg" id="langSeg"><button type="button" class="pillbtn" data-l="ko" lang="ko">한국어</button><button type="button" class="pillbtn" data-l="en" lang="en">English</button></div></div>
     <div class="grid2">
       <button type="button" class="tbtn" id="snd" aria-pressed="true"><span>소리 켜짐</span><small id="sndNow" data-i="sndS">배경음과 효과음</small></button>
       <button type="button" class="tbtn" id="emoBtn" aria-pressed="true"><span data-i="emo">감정 연출</span><small data-i="emoS">표정에 따라 장면의 빛과 효과가 바뀝니다</small></button>
@@ -634,7 +646,7 @@ select,input{background:var(--paper-2);color:var(--ink)}
 <script>
 /* ===== 1. 데이터 ===== */
 // 이 부분은 tools/build.py 가 game.json, script/, i18n/ 으로 만듭니다. 직접 고치지 마세요.
-const CFG = {"id":"mumyeonggeom","langs":["ko"],"protagonist":"무진","book_speaker":"쪽지","cover":"peak","default_bgm":"calm","heart":{"start":3,"range":7,"high":6,"show":true},"album":[],"cast":[],"sprites":{"무진":{"set":"mj","ex":["n","s","sad","ang","sur","ser"],"side":"left","blink":true,"map":{"pout":"ser","emb":"s","thk":"ser","tir":"sad","cry":"sad","l":"s"}},"설하":{"set":"sh","ex":["n","s","sad","sur","ser","emb"],"side":"right","blink":true,"map":{"tsm":"s","cry":"sad","wor":"sad","tir":"sad","thk":"ser","smk":"s"}},"백리현":{"set":"bh","ex":["n","s","smk","ang"],"side":"right","blink":true,"map":{"tsm":"s","cry":"ang","pan":"ang","sur":"n","thk":"n","ser":"n"}},"취옹":{"set":"co","ex":["n","s","ser","sad"],"side":"right","blink":true,"noblink":["s"],"map":{"smk":"s","tsm":"s","cry":"sad","thk":"ser"}},"남궁혁":{"set":"ng","ex":["n","ang","smk"],"side":"right","blink":true,"map":{"ser":"n"}}},"ink":true,"battles":{"train":{"arena":"peak","bgm":"calm","a":"mj","b":null},"bamboo":{"arena":"bamboo","bgm":"battle","a":"mj","b":"ink"},"spar":{"arena":"arena","bgm":"battle","a":"mj","b":"bh"},"betray":{"arena":"pavilion","bgm":"battle","a":"mj","b":"bh"},"awaken":{"arena":"valley","bgm":"love","a":"mj","b":null},"hyun":{"arena":"hall","bgm":"battle","a":"mj","b":"bh"},"final":{"arena":"hall","bgm":"final","a":"mj","b":"ng"}},"stage_meta":{"mj":{"head":[0.4861,0.1733,0.0677],"neck":0.2604,"waist":0.6,"eye":[0.418,0.1528,0.1406,0.0283]},"sh":{"head":[0.4896,0.2008,0.0918],"neck":0.3183,"waist":0.6,"eye":[0.3997,0.1734,0.1849,0.038]},"bh":{"head":[0.4852,0.179,0.0766],"neck":0.2706,"waist":0.6,"eye":[0.4023,0.1559,0.1641,0.0319]},"co":{"head":[0.4809,0.1547,0.0677],"neck":0.2487,"waist":0.6,"eye":[0.4062,0.1343,0.1471,0.0283]},"ng":{"head":[0.5113,0.1637,0.0695],"neck":0.2498,"waist":0.6,"eye":[0.4349,0.1426,0.1497,0.0293]}},"stage_off":["gate","endA","endB","endC","endD"]};
+const CFG = {"id":"mumyeonggeom","langs":["ko","en"],"default_lang":"en","protagonist":"무진","book_speaker":"쪽지","cover":"peak","default_bgm":"calm","heart":{"start":3,"range":7,"high":6,"show":true},"album":[],"cast":[],"sprites":{"무진":{"set":"mj","ex":["n","s","sad","ang","sur","ser"],"side":"left","blink":true,"map":{"pout":"ser","emb":"s","thk":"ser","tir":"sad","cry":"sad","l":"s"},"noblink":["sad","ang","sur","ser"],"bex":["s"]},"설하":{"set":"sh","ex":["n","s","sad","sur","ser","emb"],"side":"right","blink":true,"map":{"tsm":"s","cry":"sad","wor":"sad","tir":"sad","thk":"ser","smk":"s"},"noblink":["sur","ser"],"bex":["s","sad","emb"]},"백리현":{"set":"bh","ex":["n","s","smk","ang"],"side":"right","blink":true,"map":{"tsm":"s","cry":"ang","pan":"ang","sur":"n","thk":"n","ser":"n"},"noblink":["smk","ang"],"bex":["s"]},"취옹":{"set":"co","ex":["n","s","ser","sad"],"side":"right","blink":true,"noblink":["s","ser","sad"],"map":{"smk":"s","tsm":"s","cry":"sad","thk":"ser"},"bex":[]},"남궁혁":{"set":"ng","ex":["n","ang","smk"],"side":"right","blink":true,"map":{"ser":"n"},"noblink":["ang"],"bex":["smk"]}},"ink":true,"battles":{"train":{"arena":"peak","bgm":"calm","a":"mj","b":null},"bamboo":{"arena":"bamboo","bgm":"battle","a":"mj","b":"ink"},"spar":{"arena":"arena","bgm":"battle","a":"mj","b":"bh"},"betray":{"arena":"pavilion","bgm":"battle","a":"mj","b":"bh"},"awaken":{"arena":"valley","bgm":"love","a":"mj","b":null},"hyun":{"arena":"hall","bgm":"battle","a":"mj","b":"bh"},"final":{"arena":"hall","bgm":"final","a":"mj","b":"ng"}},"stage_meta":{"mj":{"head":[0.4861,0.1733,0.0677],"neck":0.2604,"waist":0.6,"eye":[0.3815,0.1377,0.1993,0.0596]},"sh":{"head":[0.4896,0.2008,0.0918],"neck":0.3183,"waist":0.6,"eye":[0.3533,0.1495,0.2531,0.0858]},"bh":{"head":[0.4852,0.179,0.0766],"neck":0.2706,"waist":0.6,"eye":[0.3818,0.1409,0.2038,0.062]},"co":{"head":[0.4809,0.1547,0.0677],"neck":0.2487,"waist":0.6,"eye":[0.3623,0.1175,0.2038,0.062]},"ng":{"head":[0.5113,0.1637,0.0695],"neck":0.2498,"waist":0.6,"eye":[0.3888,0.1493,0.2016,0.05]}},"stage_off":["gate","endA","endB","endC","endD"]};
 const S = [
   {"bg":"gate","fx":"snow"},
   {"ch":1,"t":"서장  눈 오는 밤"},
@@ -1025,7 +1037,7 @@ const BG = {
   "endD":{"name":"매화 아래","img":"images/anim/bg_endD.jpg","fx":"petal"}
 };
 const BGM = {"theme":{"name":"무명검","file":"audio/theme.mp3"},"calm":{"name":"운무산의 아침","file":"audio/calm.mp3"},"love":{"name":"눈 속의 매화","file":"audio/love.mp3"},"dark":{"name":"그믐","file":"audio/dark.mp3"},"sorrow":{"name":"일백이십의 이름","file":"audio/sorrow.mp3"},"battle":{"name":"검격","file":"audio/battle.mp3"},"final":{"name":"설리무명","file":"audio/final.mp3"},"ending":{"name":"새벽길","file":"audio/ending.mp3"}};
-const SFX = {"choice":{"file":"audio/choice.mp3","vol":0.8},"chapter":{"file":"audio/gong.mp3","vol":0.7},"clash":{"file":"audio/clash.mp3","vol":0.9,"fx":"flash"},"clash2":{"file":"audio/clash2.mp3","vol":0.9},"draw":{"file":"audio/draw.mp3","vol":0.85},"slash":{"file":"audio/slash.mp3","vol":0.9},"whoosh":{"file":"audio/whoosh.mp3","vol":0.8},"hit":{"file":"audio/hit.mp3","vol":0.9},"thud":{"file":"audio/thud.mp3","vol":0.9},"fire":{"file":"audio/fire.mp3","vol":0.7},"wind":{"file":"audio/wind.mp3","vol":0.6},"splash":{"file":"audio/splash.mp3","vol":0.9,"fx":"flash"},"brush":{"file":"audio/brush.mp3","vol":0.8},"breath":{"file":"audio/breath.mp3","vol":0.8},"v_open":{"file":"audio/v_open.mp3","vol":1},"v_me":{"file":"audio/v_me.mp3","vol":1},"v_object":{"file":"audio/v_object.mp3","vol":1},"v_father":{"file":"audio/v_father.mp3","vol":1},"v_back":{"file":"audio/v_back.mp3","vol":1},"v_back2":{"file":"audio/v_back2.mp3","vol":1},"v_name":{"file":"audio/v_name.mp3","vol":1}};
+const SFX = {"choice":{"file":"audio/choice.mp3","vol":0.8},"chapter":{"file":"audio/gong.mp3","vol":0.7},"clash":{"file":"audio/clash.mp3","vol":0.9,"fx":"flash"},"clash2":{"file":"audio/clash2.mp3","vol":0.9},"draw":{"file":"audio/draw.mp3","vol":0.85},"slash":{"file":"audio/slash.mp3","vol":0.9},"whoosh":{"file":"audio/whoosh.mp3","vol":0.8},"hit":{"file":"audio/hit.mp3","vol":0.9},"thud":{"file":"audio/thud.mp3","vol":0.9},"fire":{"file":"audio/fire.mp3","vol":0.7},"wind":{"file":"audio/wind.mp3","vol":0.6},"splash":{"file":"audio/splash.mp3","vol":0.9,"fx":"flash"},"brush":{"file":"audio/brush.mp3","vol":0.8},"breath":{"file":"audio/breath.mp3","vol":0.8},"v_open":{"file":"audio/v_open.mp3","vol":1},"v_me":{"file":"audio/v_me.mp3","vol":1},"v_object":{"file":"audio/v_object.mp3","vol":1},"v_father":{"file":"audio/v_father.mp3","vol":1},"v_back":{"file":"audio/v_back.mp3","vol":1},"v_back2":{"file":"audio/v_back2.mp3","vol":1},"v_name":{"file":"audio/v_name.mp3","vol":1},"v_open_en":{"file":"audio/v_open_en.mp3","vol":1},"v_me_en":{"file":"audio/v_me_en.mp3","vol":1},"v_object_en":{"file":"audio/v_object_en.mp3","vol":1},"v_father_en":{"file":"audio/v_father_en.mp3","vol":1},"v_back_en":{"file":"audio/v_back_en.mp3","vol":1},"v_back2_en":{"file":"audio/v_back2_en.mp3","vol":1},"v_name_en":{"file":"audio/v_name_en.mp3","vol":1}};
 const SCENE_AUDIO = {"gate":["sorrow",""],"hut":["calm",""],"peak":["calm",""],"inn":["calm",""],"bamboo":["dark",""],"luoyang":["theme",""],"arena":["theme",""],"garden":["love",""],"pavilion":["dark",""],"valley":["love",""],"hall":["dark",""],"endA":["ending",""],"endB":["sorrow",""],"endC":["ending",""],"endD":["sorrow",""]};
 const ENDS = {"A":{"t":"협(俠) — 이름 없는 검","img":"endA","fx":"snow","bgm":"ending","got":"설하를 믿고, 맹주를 살려 천하 앞에 세운 길.","hint":"믿어 주고, 끝에서 검을 거두어 보세요."},"B":{"t":"패(覇) — 피로 쓴 이름","img":"endB","fx":"snow","bgm":"sorrow","got":"아버지의 이름으로 맹주를 벤 길.","hint":"복수를 끝까지 밀고 가면 닿는 자리.","sad":true},"C":{"t":"은(隱) — 눈 속의 매화","img":"endC","fx":"petal","bgm":"ending","got":"복수도 강호도 내려놓고 검을 눈 속에 꽂은 길.","hint":"마지막에 쥔 것을 놓아 보세요. 마음이 깊을수록 곁에 누가 남습니다."},"D":{"t":"비(悲) — 매화는 지고","img":"endD","fx":"petal","bgm":"sorrow","got":"설매곡에서 그녀를 믿지 못한 길.","hint":"설하의 고백을 밀어내면 닿는 자리.","sad":true}};
 const AGE = {"1":"대하 17년 섣달 · 무진 열두 살","2":"팔 년 뒤 · 운무산","3":"낙양으로 가는 길","4":"낙양 · 영웅대회 열흘 전","5":"자시 · 벼랑 끝의 누각","6":"설매곡 · 깊은 겨울","7":"낙양 · 영웅대회"};
@@ -1033,7 +1045,7 @@ const AVS = new Set([]);
 const OLD = "";
 const FACESETS = {};
 const FACE = Object.fromEntries(Object.entries(FACESETS).map(([w, l]) => [w, ch => (l.find(x => ch <= x[0]) || l[l.length - 1])[1]]));
-const I18N = {"UI":{"ko":{"continue":"이어하기","newGame":"처음부터","newNote":"한 번 더 누르면 저장을 지우고 시작","gallery":"갤러리","settings":"설정","autoBadge":"자동","gearLabel":"메뉴 열기","boxLabel":"다음 대사로 넘기기","tapStart":"눌러서 시작","playAgain":"처음부터 다시","toTitle":"타이틀로","endings":"엔딩","scenes":"장면","menuH":"잠시 멈춤","selfWorth":"협의","resume":"이어서 보기","auto":"자동 넘김","autoS":"대사를 저절로 넘깁니다","log":"지난 대사","logS":"지나온 대사 다시 읽기","bare":"그림만 보기","bareS":"대사창을 잠시 숨깁니다","full":"전체 화면","fullS":"화면을 가득 채웁니다","fullNo":"이 화면에서는 쓸 수 없습니다","jump":"장 이동","locked":" · 아직","sndOn":"소리 켜짐","sndOff":"소리 꺼짐","sndS":"배경음과 효과음","emo":"감정 연출","emoS":"표정에 따라 장면의 빛과 효과가 바뀝니다","speed":"글자 속도","slow":"느리게","normal":"보통","fast":"빠르게","instant":"한 번에","volB":"배경음 크기","volS":"효과음 크기","close":"닫기","keys":"키보드: Space·Enter 넘기기, Esc 메뉴, A 자동, L 지난 대사, H 그림만 보기","lang":"언어","choice":"선택","choiceLog":"선택","think":"속마음","sms":"문자","reply":"답장","smsTag":"(문자) ","replyTag":"(답장) ","q":"어떻게 할까.","eCount":"고른 갈래에 따라 닿는 엔딩입니다. 찾은 엔딩 {0} / {1}","rollAlbum":"앨범","aCount":"엔딩을 보면 사진이 여기에 붙습니다. {0} / {1}","gCount":"이야기에서 본 장면이 여기에 모입니다. {0} / {1}","endN":"엔딩 {0}","notYet":"아직 걷지 않은 길","unseen":"아직 보지 못한 장면","rollPeople":"함께한 사람들","rollStory":"이야기","rollArt":"그림","rollSound":"소리","rollTrans":"","rollJourney":"이번 여정","rollJourneyV":"찾은 엔딩 {0} / {4} · 마음 {1} / 10 · 본 장면 {2} / {3}","rollAll":"모든 갈래를 걸었습니다","rollThanks":"함께해 주셔서 고맙습니다","title":"무명검","tagline":"내공을 쌓지 못하는 몸으로, 숨 하나로 서는 검. 사랑과 배신, 그리고 이름 없는 검에 닿기까지. 서장과 전 6장, 엔딩 넷.","bookLab":"쪽지","bookName":"쪽지","rollArtV":"VARCO 3D (그림 · 3D 모델 · 모션)","rollSoundV":"VARCO Sound · ElevenLabs","rollTransV":"","rollLast":"이름 붙일 것이 남아 있으면, 아직 다 비우지 못한 것이다."}},"NAMES":{},"BGN":{},"BGMN":{},"ENDS":{},"AGE":{}};
+const I18N = {"UI":{"ko":{"continue":"이어하기","newGame":"처음부터","newNote":"한 번 더 누르면 저장을 지우고 시작","gallery":"갤러리","settings":"설정","autoBadge":"자동","gearLabel":"메뉴 열기","boxLabel":"다음 대사로 넘기기","tapStart":"눌러서 시작","playAgain":"처음부터 다시","toTitle":"타이틀로","endings":"엔딩","scenes":"장면","menuH":"잠시 멈춤","selfWorth":"협의","resume":"이어서 보기","auto":"자동 넘김","autoS":"대사를 저절로 넘깁니다","log":"지난 대사","logS":"지나온 대사 다시 읽기","bare":"그림만 보기","bareS":"대사창을 잠시 숨깁니다","full":"전체 화면","fullS":"화면을 가득 채웁니다","fullNo":"이 화면에서는 쓸 수 없습니다","jump":"장 이동","locked":" · 아직","sndOn":"소리 켜짐","sndOff":"소리 꺼짐","sndS":"배경음과 효과음","emo":"감정 연출","emoS":"표정에 따라 장면의 빛과 효과가 바뀝니다","speed":"글자 속도","slow":"느리게","normal":"보통","fast":"빠르게","instant":"한 번에","volB":"배경음 크기","volS":"효과음 크기","close":"닫기","keys":"키보드: Space·Enter 넘기기, Esc 메뉴, A 자동, L 지난 대사, H 그림만 보기","lang":"언어","choice":"선택","choiceLog":"선택","think":"속마음","sms":"문자","reply":"답장","smsTag":"(문자) ","replyTag":"(답장) ","q":"어떻게 할까.","eCount":"고른 갈래에 따라 닿는 엔딩입니다. 찾은 엔딩 {0} / {1}","rollAlbum":"앨범","aCount":"엔딩을 보면 사진이 여기에 붙습니다. {0} / {1}","gCount":"이야기에서 본 장면이 여기에 모입니다. {0} / {1}","endN":"엔딩 {0}","notYet":"아직 걷지 않은 길","unseen":"아직 보지 못한 장면","rollPeople":"함께한 사람들","rollStory":"이야기","rollArt":"그림","rollSound":"소리","rollTrans":"","rollJourney":"이번 여정","rollJourneyV":"찾은 엔딩 {0} / {4} · 마음 {1} / 10 · 본 장면 {2} / {3}","rollAll":"모든 갈래를 걸었습니다","rollThanks":"함께해 주셔서 고맙습니다","title":"무명검","tagline":"내공을 쌓지 못하는 몸으로, 숨 하나로 서는 검. 사랑과 배신, 그리고 이름 없는 검에 닿기까지. 서장과 전 6장, 엔딩 넷.","bookLab":"쪽지","bookName":"쪽지","rollArtV":"VARCO 3D (그림 · 3D 모델 · 모션)","rollSoundV":"VARCO Sound · ElevenLabs","rollTransV":"","rollLast":"이름 붙일 것이 남아 있으면, 아직 다 비우지 못한 것이다."},"en":{"continue":"Continue","newGame":"New Game","newNote":"Tap again to erase your save and start over","gallery":"Gallery","settings":"Settings","autoBadge":"Auto","gearLabel":"Open menu","boxLabel":"Next line","tapStart":"Tap to begin","playAgain":"Play Again","toTitle":"Back to Title","endings":"Endings","scenes":"Scenes","menuH":"Paused","selfWorth":"Chivalry","resume":"Resume","auto":"Auto-advance","autoS":"Lines advance on their own","log":"Backlog","logS":"Reread earlier lines","bare":"Hide Text","bareS":"Hide the text box for a moment","full":"Full Screen","fullS":"Fill the whole screen","fullNo":"Not available here","jump":"Jump to Chapter","locked":" · locked","sndOn":"Sound On","sndOff":"Sound Off","sndS":"Music and sound effects","emo":"Emotion Effects","emoS":"Scene light and effects follow the faces","speed":"Text Speed","slow":"Slow","normal":"Normal","fast":"Fast","instant":"Instant","volB":"Music Volume","volS":"Effects Volume","close":"Close","keys":"Keyboard: Space/Enter next, Esc menu, A auto, L backlog, H hide text","lang":"Language","choice":"choice","choiceLog":"Choice","think":"thinking","sms":"text","reply":"reply","smsTag":"(text) ","replyTag":"(reply) ","q":"What should I do?","eCount":"Which ending you reach depends on the paths you choose. Found {0} / {1}","rollAlbum":"Album","aCount":"Photos are pinned here as you reach endings. {0} / {1}","gCount":"Scenes you’ve seen in the story gather here. {0} / {1}","endN":"Ending {0}","notYet":"A path not yet taken","unseen":"Not seen yet","rollPeople":"Cast","rollStory":"Chapters","rollArt":"Art","rollSound":"Sound","rollTrans":"Translation","rollJourney":"This Journey","rollJourneyV":"Endings found {0} / {4} · Heart {1} / 10 · Scenes seen {2} / {3}","rollAll":"You’ve walked every path","rollThanks":"Thank you for playing","title":"The Nameless Sword","tagline":"A body that cannot hold inner energy, and a sword that stands on a single breath. Love, betrayal, and the road to a sword with no name. A prologue, six chapters, four endings.","bookLab":"Note","bookName":"Note","rollArtV":"VARCO 3D (art · 3D models · motion) · ElevenLabs (event art)","rollSoundV":"VARCO Sound · ElevenLabs","rollTransV":"English translation: Claude","rollLast":"If anything is left to name, you have not yet emptied yourself."}},"NAMES":{"en":{"무진":"Mujin","설하":"Seolha","백리현":"Baekri Hyeon","취옹":"Chwiong","남궁혁":"Namgung Hyeok","아버지":"Father","사형":"Senior Brother","흑의인":"Man in Black","삿갓 노인":"Old Man in a Straw Hat","점소이":"Inn Boy"}},"BGN":{"en":{"gate":"Cheongun Sect · A Night of Snow","hut":"Mount Unmu · The Hut","peak":"Mount Unmu · The Cliff","inn":"Maehwa Village Inn","bamboo":"Bamboo Path · Night","luoyang":"Luoyang · The Martial Alliance","arena":"Alliance Sparring Stage","garden":"Alliance Back Garden · Night","pavilion":"Cliffside Pavilion · Midnight","valley":"Snow Plum Valley","hall":"Alliance Great Hall · Year’s End","endA":"The Dawn Road","endB":"The Empty Throne","endC":"The Nameless Apothecary","endD":"Beneath the Plum Tree"}},"BGMN":{"en":{"theme":"The Nameless Sword","calm":"Morning on Mount Unmu","love":"Plum Blossoms in the Snow","dark":"New Moon","sorrow":"A Hundred and Twenty Names","battle":"Clash of Blades","final":"Nameless in the Snow","ending":"The Dawn Road"}},"ENDS":{"en":{"A":{"t":"Chivalry (俠) — The Nameless Sword","got":"You trusted Seolha, and spared the Alliance Leader to face the world.","hint":"Trust her, and sheathe your sword at the very end."},"B":{"t":"Dominion (覇) — A Name Written in Blood","got":"You cut down the Alliance Leader in your father’s name.","hint":"Where you arrive if you carry revenge all the way through."},"C":{"t":"Seclusion (隱) — Plum Blossom in the Snow","got":"You laid down revenge and the martial world, and left your sword standing in the snow.","hint":"At the end, let go of what you hold. The deeper your heart, the more likely someone stays by your side."},"D":{"t":"Sorrow (悲) — The Plum Blossoms Fall","got":"In Snow Plum Valley, you could not bring yourself to trust her.","hint":"Where you arrive if you push away Seolha’s confession."}}},"AGE":{"en":{"1":"The 17th year of Daeha, last month · Mujin, age twelve","2":"Eight years later · Mount Unmu","3":"On the road to Luoyang","4":"Luoyang · Ten days before the Heroes’ Assembly","5":"Midnight · The pavilion at the cliff’s edge","6":"Snow Plum Valley · Deep winter","7":"Luoyang · The Heroes’ Assembly"}}};
 /* ===== 2. 엔진 ===== */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1076,6 +1088,9 @@ let faceWho = "", faceSrc = "", faceOn = "fa", cardOn = false, endOn = false, ba
 /* 언어: 한국어 원문을 기억해 두고, 고른 언어의 번역(엔진 순회 순서와 같은 번호)으로 바꿔 끼웁니다.
    화자 이름(who)은 한국어 그대로 두어 얼굴·속마음 판정에 쓰고, 화면에 보일 때만 옮깁니다. */
 const LANGS = CFG.langs, SRC = LANGS[0];   // 첫 언어가 대본 원문
+if(CFG.default_lang && conf.langDef!==CFG.default_lang){   // 작품이 정한 기본 언어로 처음 한 번 맞춘다(그 뒤로는 고른 언어를 기억)
+  conf.lang = CFG.default_lang; conf.langDef = CFG.default_lang;
+}
 if(!LANGS.includes(conf.lang)){
   const nl = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language||SRC]).map(x=>String(x).slice(0,2).toLowerCase());
   conf.lang = nl.find(x=>LANGS.includes(x)) || (LANGS.includes("en") ? "en" : SRC);
@@ -1087,6 +1102,7 @@ const REFS = [];
 (function walk(seq){ seq.forEach(n=>{
   if(Array.isArray(n)){ REFS.push([n,1,n[1]]); return; }
   if(!n || typeof n!=="object") return;
+  if(n.act==="title" && n.b) REFS.push([n,"b",n.b]);   // 붓글씨 연출의 작은 글
   if(n.ch!==undefined && n.t!==undefined) REFS.push([n,"t",n.t]);
   if(n.c){ if(n.q!==undefined) REFS.push([n,"q",n.q]); n.c.forEach(o=>{ REFS.push([o,"t",o.t]); walk(o.r); }); }
   if(n.cnd){ walk(n.a); walk(n.b); }
@@ -1311,7 +1327,7 @@ function lightning(){
 }
 // 효과음마다 크기를 따로 맞춥니다(game.json sfx의 vol, 높고 날카로운 소리는 작게).
 function sfx(id){
-  const f = SFX[id];
+  const f = (L!==SRC && SFX[id + "_" + L]) || SFX[id];   // 음성은 언어마다 따로 둘 수 있다(v_open_en)
   if(!conf.sound || view!=="play" || !f || !f.file || !conf.volS || away) return;
   const a = new Audio(f.file); a.volume = Math.min(1, conf.volS/100*(f.vol||1)); a.play().catch(()=>{});
   sfxLive.add(a); a.onended = () => sfxLive.delete(a);   // 긴 효과음(징, 음성)도 화면을 벗어나면 멈췄다가 돌아오면 이어지게 기억해 둔다
@@ -1860,7 +1876,7 @@ ACT.battle = (node, done) => {
     if(cfg.bgm) setBgm(cfg.bgm);
     let live = true;
     actSkip = quick ? () => { if(live){ live = false; B.stop(); back(); } } : null;
-    return B.play(id, {root, cfg, bg: BG[cfg.arena] ? BG[cfg.arena].img : "", sfx, reduce, quick, wipe: Ink.wipe,
+    return B.play(id, {root, cfg, bg: BG[cfg.arena] ? BG[cfg.arena].img : "", sfx, reduce, quick, wipe: Ink.wipe, lang: L,
                        away: () => away, sound: () => conf.sound && conf.volS > 0, vol: () => conf.volS/100})
       .then(r => { if(!live) return; live = false; if(r && r.flags) applyFlags(r.flags); back(); });
   }).catch(e => { console.warn("battle:", e); back(); });
@@ -1922,10 +1938,11 @@ void main(){ vec2 uv = gl_FragCoord.xy / uRes; vec2 p = (uv - 0.5) * vec2(uRes.x
 })();
 
 /* ===== 3. 살아 있는 무대: 스탠딩 한 장을 격자로 휘어 숨·고개·머리카락·눈 깜박임을 만든다 (WebGL, 실패하면 2D) =====
-   game.json: characters.<이름>.sprite = {set, ex:[가진 표정], side:"left|right", map:{표정:대신 쓸 표정}, blink:true}
+   game.json: characters.<이름>.sprite = {set, ex:[가진 표정], side:"left|right", map:{표정:대신 쓸 표정}, blink:true, noblink:[눈 안 감는 표정], bex:[제 눈 감은 그림이 있는 표정]}
               stage_meta.<set> = {head:[cx,cy,r], neck, waist, eye:[x,y,w,h]}  (그림 높이·너비를 1로 본 좌표)
               scenes.<키>.stage = false 면 그 장면에서는 스탠딩을 숨긴다.
-   그림: images/ch/<set>_<표정>.webp, images/ch/<set>_blink.webp (눈 감은 그림, 같은 크기) */
+   그림: images/ch/<set>_<표정>.webp, images/ch/<set>_blink.webp (중립 표정의 눈 감은 그림, 같은 크기), images/ch/<set>_<표정>_blink.webp (bex 표정)
+   눈 감은 그림은 그 표정 그림에서 '눈만' 바꾼 것이어야 한다. 다른 표정의 눈 감은 그림을 쓰면 깜박일 때 눈썹이 그 표정으로 튄다. */
 const Stage = (() => {
   let cv = $("stage"); const SPR = CFG.sprites || {}, META = CFG.stage_meta || {}, OFF = new Set(CFG.stage_off || []);
   const DEF = {head:[.5,.18,.07], neck:.26, waist:.6, eye:null};
@@ -2029,8 +2046,9 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
     const s = slots[sp.side==="left" ? "left" : "right"], e = pick(sp, ex), src = file(sp.set, e);
     if(s.who!==who){
       s.who = who; s.set = sp.set; s.a = 0; s.A = s.B = T(src); s.mix = 1; s.meta = Object.assign({}, DEF, META[sp.set]||{});
-      s.blink = !!(sp.blink && s.meta.eye); s.K = s.blink ? T(file(sp.set, "blink")) : null; s.noblink = sp.noblink || [];
+      s.blink = !!(sp.blink && s.meta.eye); s.noblink = sp.noblink || [];
     } else if(s.cur!==src){ s.A = s.B; s.B = T(src); s.mix = 0; }
+    if(s.blink) s.K = s.noblink.includes(e) ? null : T(file(sp.set, (sp.bex||[]).includes(e) ? e + "_blink" : "blink"));   // 지금 표정의 눈 감은 그림
     s.cur = src; s.ex = e; s.ta = 1; s.tdim = 1; s.nod = 1; s.trol = (Math.random()-.5)*.03; speaker = s; kick();
   }
   function clear(){ for(const k in slots){ slots[k].ta = 0; slots[k].gone = true; } speaker = null; kick(); }
@@ -2062,7 +2080,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
       }
       if(s.blink){
         s.blT -= dt;
-        if(s.blT <= 0){ s.blT = 2.4 + Math.random()*3.8; if(!s.noblink.includes(s.ex)) s.blA = .15; }
+        if(s.blT <= 0){ s.blT = 2.4 + Math.random()*3.8; if(!s.noblink.includes(s.ex) && s.mix >= 1) s.blA = .15; }   // 표정이 바뀌는 중에는 깜박이지 않는다
         if(s.blA > 0){ s.blA -= dt; const t = .15 - s.blA; s.bl = t < .03 ? t/.03 : t < .10 ? 1 : Math.max(0, 1-(t-.10)/.05); } else s.bl = 0;
       }
       if(s.a > .004 || vis > 0) alive = true;
@@ -2091,7 +2109,8 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
       const r = rect(s, W, H, portrait), m = s.meta, A = s.A && s.A.ready ? s.A : s.B;
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, A.t);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, s.B.t);
-      const bk = s.blink && s.K && s.K.ready && s.bl > 0;
+      const bk = s.blink && s.K && s.K.ready && (s.bl > 0 || window.__blinkTest);
+      if(bk && window.__blinkTest) s.bl = 1;   // 검사용: 눈 감은 그림을 그대로 보이게
       if(bk){ gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, s.K.t); gl.uniform4f(U_.uEye, m.eye[0], m.eye[1], m.eye[2], m.eye[3]); }
       gl.uniform1f(U_.uBlink, bk ? s.bl : 0);
       gl.uniform4f(U_.uRect, r[0]/W*2-1, 1 - r[1]/H*2, r[2]/W*2, r[3]/H*2);

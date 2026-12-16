@@ -60,3 +60,14 @@ select,input{background:var(--paper-2);color:var(--ink)}
 #viewer .vname{color:#f4ecdc}
 .roll h3{font-size:54px}
 .roll .v{color:#e8dcc4}
+
+/* 영어: 고전 세리프(Cormorant Garamond 제목, EB Garamond 본문). 글꼴은 game.json head 에서 불러온다 */
+html[lang=en]{--display:"Cormorant Garamond","Gowun Batang",serif;--body:"EB Garamond","Gowun Batang",serif}
+html[lang=en] h1{font-size:clamp(40px,6.4vw,84px);white-space:normal;line-height:1;font-weight:600;letter-spacing:.01em;text-wrap:balance}
+@media (max-height:500px) and (orientation:landscape){html[lang=en] h1{font-size:clamp(26px,8.6vh,42px);white-space:nowrap}}
+html[lang=en] :is(.who,.loc,.chcard .t,.menu .main,.resume,.roll h3,.sheet h2,h2,.gh,.endtile b,#viewer .vname){font-weight:600}
+html[lang=en] .cal .sub{font-style:italic}
+html[lang=en] .b3 .vs b{font-family:"Cormorant Garamond",serif;font-weight:600;font-style:italic;font-size:clamp(32px,6.5vw,78px)}
+html[lang=en] .b3 .name small{writing-mode:horizontal-tb;right:0;top:calc(100% + 10px);white-space:nowrap;font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;letter-spacing:.02em}
+html[lang=en] .b3 .ring span,html[lang=en] .b3 .load{font-family:"Cormorant Garamond",serif;font-style:italic}
+html[lang=en] .polaroid span{font-size:clamp(14px,1.6vw,19px);line-height:1.15;bottom:5px;padding:0 8px}

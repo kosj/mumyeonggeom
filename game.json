@@ -1,7 +1,8 @@
 {
  "id": "mumyeonggeom",
  "langs": [
-  "ko"
+  "ko",
+  "en"
  ],
  "protagonist": "무진",
  "book_speaker": "쪽지",
@@ -14,7 +15,8 @@
   "show": true
  },
  "chapter_label": {
-  "ko": "제{n}장"
+  "ko": "제{n}장",
+  "en": "Chapter {n}"
  },
  "chapter_labels": {
   "ko": [
@@ -25,6 +27,15 @@
    "제4장",
    "제5장",
    "제6장"
+  ],
+  "en": [
+   "Prologue",
+   "Chapter 1",
+   "Chapter 2",
+   "Chapter 3",
+   "Chapter 4",
+   "Chapter 5",
+   "Chapter 6"
   ]
  },
  "jpg_fallback": "",
@@ -41,31 +52,40 @@
  },
  "ui": {
   "title": {
-   "ko": "무명검"
+   "ko": "무명검",
+   "en": "The Nameless Sword"
   },
   "tagline": {
-   "ko": "내공을 쌓지 못하는 몸으로, 숨 하나로 서는 검. 사랑과 배신, 그리고 이름 없는 검에 닿기까지. 서장과 전 6장, 엔딩 넷."
+   "ko": "내공을 쌓지 못하는 몸으로, 숨 하나로 서는 검. 사랑과 배신, 그리고 이름 없는 검에 닿기까지. 서장과 전 6장, 엔딩 넷.",
+   "en": "A body that cannot hold inner energy, and a sword that stands on a single breath. Love, betrayal, and the road to a sword with no name. A prologue, six chapters, four endings."
   },
   "bookLab": {
-   "ko": "쪽지"
+   "ko": "쪽지",
+   "en": "Note"
   },
   "bookName": {
-   "ko": "쪽지"
+   "ko": "쪽지",
+   "en": "Note"
   },
   "selfWorth": {
-   "ko": "협의"
+   "ko": "협의",
+   "en": "Chivalry"
   },
   "rollArtV": {
-   "ko": "VARCO 3D (그림 · 3D 모델 · 모션)"
+   "ko": "VARCO 3D (그림 · 3D 모델 · 모션)",
+   "en": "VARCO 3D (art · 3D models · motion) · ElevenLabs (event art)"
   },
   "rollSoundV": {
-   "ko": "VARCO Sound · ElevenLabs"
+   "ko": "VARCO Sound · ElevenLabs",
+   "en": "VARCO Sound · ElevenLabs"
   },
   "rollTransV": {
-   "ko": ""
+   "ko": "",
+   "en": "English translation: Claude"
   },
   "rollLast": {
-   "ko": "이름 붙일 것이 남아 있으면, 아직 다 비우지 못한 것이다."
+   "ko": "이름 붙일 것이 남아 있으면, 아직 다 비우지 못한 것이다.",
+   "en": "If anything is left to name, you have not yet emptied yourself."
   }
  },
  "characters": {
@@ -89,7 +109,19 @@
      "tir": "sad",
      "cry": "sad",
      "l": "s"
-    }
+    },
+    "noblink": [
+     "sad",
+     "ang",
+     "sur",
+     "ser"
+    ],
+    "bex": [
+     "s"
+    ]
+   },
+   "names": {
+    "en": "Mujin"
    }
   },
   "설하": {
@@ -112,7 +144,19 @@
      "tir": "sad",
      "thk": "ser",
      "smk": "s"
-    }
+    },
+    "noblink": [
+     "sur",
+     "ser"
+    ],
+    "bex": [
+     "s",
+     "sad",
+     "emb"
+    ]
+   },
+   "names": {
+    "en": "Seolha"
    }
   },
   "백리현": {
@@ -133,7 +177,17 @@
      "sur": "n",
      "thk": "n",
      "ser": "n"
-    }
+    },
+    "noblink": [
+     "smk",
+     "ang"
+    ],
+    "bex": [
+     "s"
+    ]
+   },
+   "names": {
+    "en": "Baekri Hyeon"
    }
   },
   "취옹": {
@@ -148,14 +202,20 @@
     "side": "right",
     "blink": true,
     "noblink": [
-     "s"
+     "s",
+     "ser",
+     "sad"
     ],
     "map": {
      "smk": "s",
      "tsm": "s",
      "cry": "sad",
      "thk": "ser"
-    }
+    },
+    "bex": []
+   },
+   "names": {
+    "en": "Chwiong"
    }
   },
   "남궁혁": {
@@ -170,20 +230,50 @@
     "blink": true,
     "map": {
      "ser": "n"
-    }
+    },
+    "noblink": [
+     "ang"
+    ],
+    "bex": [
+     "smk"
+    ]
+   },
+   "names": {
+    "en": "Namgung Hyeok"
    }
   },
-  "아버지": {},
-  "사형": {},
-  "흑의인": {},
-  "삿갓 노인": {},
-  "점소이": {}
+  "아버지": {
+   "names": {
+    "en": "Father"
+   }
+  },
+  "사형": {
+   "names": {
+    "en": "Senior Brother"
+   }
+  },
+  "흑의인": {
+   "names": {
+    "en": "Man in Black"
+   }
+  },
+  "삿갓 노인": {
+   "names": {
+    "en": "Old Man in a Straw Hat"
+   }
+  },
+  "점소이": {
+   "names": {
+    "en": "Inn Boy"
+   }
+  }
  },
  "cast": [],
  "scenes": {
   "gate": {
    "name": {
-    "ko": "청운문 · 눈 오는 밤"
+    "ko": "청운문 · 눈 오는 밤",
+    "en": "Cheongun Sect · A Night of Snow"
    },
    "fx": "snow",
    "bgm": "sorrow",
@@ -191,77 +281,88 @@
   },
   "hut": {
    "name": {
-    "ko": "운무산 초막"
+    "ko": "운무산 초막",
+    "en": "Mount Unmu · The Hut"
    },
    "fx": "leaf",
    "bgm": "calm"
   },
   "peak": {
    "name": {
-    "ko": "운무산 벼랑"
+    "ko": "운무산 벼랑",
+    "en": "Mount Unmu · The Cliff"
    },
    "fx": "leaf",
    "bgm": "calm"
   },
   "inn": {
    "name": {
-    "ko": "매화촌 객잔"
+    "ko": "매화촌 객잔",
+    "en": "Maehwa Village Inn"
    },
    "fx": "none",
    "bgm": "calm"
   },
   "bamboo": {
    "name": {
-    "ko": "대숲 길 · 밤"
+    "ko": "대숲 길 · 밤",
+    "en": "Bamboo Path · Night"
    },
    "fx": "firefly",
    "bgm": "dark"
   },
   "luoyang": {
    "name": {
-    "ko": "낙양 · 무림맹"
+    "ko": "낙양 · 무림맹",
+    "en": "Luoyang · The Martial Alliance"
    },
    "fx": "petal",
    "bgm": "theme"
   },
   "arena": {
    "name": {
-    "ko": "무림맹 비무대"
+    "ko": "무림맹 비무대",
+    "en": "Alliance Sparring Stage"
    },
    "fx": "petal",
    "bgm": "theme"
   },
   "garden": {
    "name": {
-    "ko": "무림맹 후원 · 밤"
+    "ko": "무림맹 후원 · 밤",
+    "en": "Alliance Back Garden · Night"
    },
    "fx": "firefly",
    "bgm": "love"
   },
   "pavilion": {
    "name": {
-    "ko": "단애각 · 자시"
+    "ko": "단애각 · 자시",
+    "en": "Cliffside Pavilion · Midnight"
    },
    "fx": "none",
    "bgm": "dark"
   },
   "valley": {
    "name": {
-    "ko": "설매곡"
+    "ko": "설매곡",
+    "en": "Snow Plum Valley"
    },
    "fx": "snow",
    "bgm": "love"
   },
   "hall": {
    "name": {
-    "ko": "무림맹 대전 · 섣달"
+    "ko": "무림맹 대전 · 섣달",
+    "en": "Alliance Great Hall · Year’s End"
    },
    "fx": "snow",
    "bgm": "dark"
   },
   "endA": {
    "name": {
-    "ko": "새벽길"
+    "ko": "새벽길",
+    "en": "The Dawn Road"
    },
    "fx": "snow",
    "bgm": "ending",
@@ -269,7 +370,8 @@
   },
   "endB": {
    "name": {
-    "ko": "빈 옥좌"
+    "ko": "빈 옥좌",
+    "en": "The Empty Throne"
    },
    "fx": "snow",
    "bgm": "sorrow",
@@ -277,7 +379,8 @@
   },
   "endC": {
    "name": {
-    "ko": "이름 없는 약방"
+    "ko": "이름 없는 약방",
+    "en": "The Nameless Apothecary"
    },
    "fx": "petal",
    "bgm": "ending",
@@ -285,7 +388,8 @@
   },
   "endD": {
    "name": {
-    "ko": "매화 아래"
+    "ko": "매화 아래",
+    "en": "Beneath the Plum Tree"
    },
    "fx": "petal",
    "bgm": "sorrow",
@@ -296,49 +400,57 @@
   "theme": {
    "file": "audio/theme.mp3",
    "name": {
-    "ko": "무명검"
+    "ko": "무명검",
+    "en": "The Nameless Sword"
    }
   },
   "calm": {
    "file": "audio/calm.mp3",
    "name": {
-    "ko": "운무산의 아침"
+    "ko": "운무산의 아침",
+    "en": "Morning on Mount Unmu"
    }
   },
   "love": {
    "file": "audio/love.mp3",
    "name": {
-    "ko": "눈 속의 매화"
+    "ko": "눈 속의 매화",
+    "en": "Plum Blossoms in the Snow"
    }
   },
   "dark": {
    "file": "audio/dark.mp3",
    "name": {
-    "ko": "그믐"
+    "ko": "그믐",
+    "en": "New Moon"
    }
   },
   "sorrow": {
    "file": "audio/sorrow.mp3",
    "name": {
-    "ko": "일백이십의 이름"
+    "ko": "일백이십의 이름",
+    "en": "A Hundred and Twenty Names"
    }
   },
   "battle": {
    "file": "audio/battle.mp3",
    "name": {
-    "ko": "검격"
+    "ko": "검격",
+    "en": "Clash of Blades"
    }
   },
   "final": {
    "file": "audio/final.mp3",
    "name": {
-    "ko": "설리무명"
+    "ko": "설리무명",
+    "en": "Nameless in the Snow"
    }
   },
   "ending": {
    "file": "audio/ending.mp3",
    "name": {
-    "ko": "새벽길"
+    "ko": "새벽길",
+    "en": "The Dawn Road"
    }
   }
  },
@@ -428,29 +540,64 @@
   "v_name": {
    "file": "audio/v_name.mp3",
    "vol": 1
+  },
+  "v_open_en": {
+   "file": "audio/v_open_en.mp3",
+   "vol": 1
+  },
+  "v_me_en": {
+   "file": "audio/v_me_en.mp3",
+   "vol": 1
+  },
+  "v_object_en": {
+   "file": "audio/v_object_en.mp3",
+   "vol": 1
+  },
+  "v_father_en": {
+   "file": "audio/v_father_en.mp3",
+   "vol": 1
+  },
+  "v_back_en": {
+   "file": "audio/v_back_en.mp3",
+   "vol": 1
+  },
+  "v_back2_en": {
+   "file": "audio/v_back2_en.mp3",
+   "vol": 1
+  },
+  "v_name_en": {
+   "file": "audio/v_name_en.mp3",
+   "vol": 1
   }
  },
  "chapters": {
   "1": {
-   "ko": "대하 17년 섣달 · 무진 열두 살"
+   "ko": "대하 17년 섣달 · 무진 열두 살",
+   "en": "The 17th year of Daeha, last month · Mujin, age twelve"
   },
   "2": {
-   "ko": "팔 년 뒤 · 운무산"
+   "ko": "팔 년 뒤 · 운무산",
+   "en": "Eight years later · Mount Unmu"
   },
   "3": {
-   "ko": "낙양으로 가는 길"
+   "ko": "낙양으로 가는 길",
+   "en": "On the road to Luoyang"
   },
   "4": {
-   "ko": "낙양 · 영웅대회 열흘 전"
+   "ko": "낙양 · 영웅대회 열흘 전",
+   "en": "Luoyang · Ten days before the Heroes’ Assembly"
   },
   "5": {
-   "ko": "자시 · 벼랑 끝의 누각"
+   "ko": "자시 · 벼랑 끝의 누각",
+   "en": "Midnight · The pavilion at the cliff’s edge"
   },
   "6": {
-   "ko": "설매곡 · 깊은 겨울"
+   "ko": "설매곡 · 깊은 겨울",
+   "en": "Snow Plum Valley · Deep winter"
   },
   "7": {
-   "ko": "낙양 · 영웅대회"
+   "ko": "낙양 · 영웅대회",
+   "en": "Luoyang · The Heroes’ Assembly"
   }
  },
  "battles": {
@@ -503,13 +650,16 @@
    "fx": "snow",
    "bgm": "ending",
    "t": {
-    "ko": "협(俠) — 이름 없는 검"
+    "ko": "협(俠) — 이름 없는 검",
+    "en": "Chivalry (俠) — The Nameless Sword"
    },
    "got": {
-    "ko": "설하를 믿고, 맹주를 살려 천하 앞에 세운 길."
+    "ko": "설하를 믿고, 맹주를 살려 천하 앞에 세운 길.",
+    "en": "You trusted Seolha, and spared the Alliance Leader to face the world."
    },
    "hint": {
-    "ko": "믿어 주고, 끝에서 검을 거두어 보세요."
+    "ko": "믿어 주고, 끝에서 검을 거두어 보세요.",
+    "en": "Trust her, and sheathe your sword at the very end."
    }
   },
   "B": {
@@ -518,13 +668,16 @@
    "bgm": "sorrow",
    "sad": true,
    "t": {
-    "ko": "패(覇) — 피로 쓴 이름"
+    "ko": "패(覇) — 피로 쓴 이름",
+    "en": "Dominion (覇) — A Name Written in Blood"
    },
    "got": {
-    "ko": "아버지의 이름으로 맹주를 벤 길."
+    "ko": "아버지의 이름으로 맹주를 벤 길.",
+    "en": "You cut down the Alliance Leader in your father’s name."
    },
    "hint": {
-    "ko": "복수를 끝까지 밀고 가면 닿는 자리."
+    "ko": "복수를 끝까지 밀고 가면 닿는 자리.",
+    "en": "Where you arrive if you carry revenge all the way through."
    }
   },
   "C": {
@@ -532,13 +685,16 @@
    "fx": "petal",
    "bgm": "ending",
    "t": {
-    "ko": "은(隱) — 눈 속의 매화"
+    "ko": "은(隱) — 눈 속의 매화",
+    "en": "Seclusion (隱) — Plum Blossom in the Snow"
    },
    "got": {
-    "ko": "복수도 강호도 내려놓고 검을 눈 속에 꽂은 길."
+    "ko": "복수도 강호도 내려놓고 검을 눈 속에 꽂은 길.",
+    "en": "You laid down revenge and the martial world, and left your sword standing in the snow."
    },
    "hint": {
-    "ko": "마지막에 쥔 것을 놓아 보세요. 마음이 깊을수록 곁에 누가 남습니다."
+    "ko": "마지막에 쥔 것을 놓아 보세요. 마음이 깊을수록 곁에 누가 남습니다.",
+    "en": "At the end, let go of what you hold. The deeper your heart, the more likely someone stays by your side."
    }
   },
   "D": {
@@ -547,13 +703,16 @@
    "bgm": "sorrow",
    "sad": true,
    "t": {
-    "ko": "비(悲) — 매화는 지고"
+    "ko": "비(悲) — 매화는 지고",
+    "en": "Sorrow (悲) — The Plum Blossoms Fall"
    },
    "got": {
-    "ko": "설매곡에서 그녀를 믿지 못한 길."
+    "ko": "설매곡에서 그녀를 믿지 못한 길.",
+    "en": "In Snow Plum Valley, you could not bring yourself to trust her."
    },
    "hint": {
-    "ko": "설하의 고백을 밀어내면 닿는 자리."
+    "ko": "설하의 고백을 밀어내면 닿는 자리.",
+    "en": "Where you arrive if you push away Seolha’s confession."
    }
   }
  },
@@ -568,10 +727,10 @@
    "neck": 0.2604,
    "waist": 0.6,
    "eye": [
-    0.418,
-    0.1528,
-    0.1406,
-    0.0283
+    0.3815,
+    0.1377,
+    0.1993,
+    0.0596
    ]
   },
   "sh": {
@@ -583,10 +742,10 @@
    "neck": 0.3183,
    "waist": 0.6,
    "eye": [
-    0.3997,
-    0.1734,
-    0.1849,
-    0.038
+    0.3533,
+    0.1495,
+    0.2531,
+    0.0858
    ]
   },
   "bh": {
@@ -598,10 +757,10 @@
    "neck": 0.2706,
    "waist": 0.6,
    "eye": [
-    0.4023,
-    0.1559,
-    0.1641,
-    0.0319
+    0.3818,
+    0.1409,
+    0.2038,
+    0.062
    ]
   },
   "co": {
@@ -613,10 +772,10 @@
    "neck": 0.2487,
    "waist": 0.6,
    "eye": [
-    0.4062,
-    0.1343,
-    0.1471,
-    0.0283
+    0.3623,
+    0.1175,
+    0.2038,
+    0.062
    ]
   },
   "ng": {
@@ -628,13 +787,14 @@
    "neck": 0.2498,
    "waist": 0.6,
    "eye": [
-    0.4349,
-    0.1426,
-    0.1497,
-    0.0293
+    0.3888,
+    0.1493,
+    0.2016,
+    0.05
    ]
   }
  },
- "head": "<meta name=\"claude:search\" content=\"무명검은 브라우저에서 하는 한국어 무협 비주얼 노벨입니다. 대사를 넘기고 선택지를 골라 서장과 6장을 읽으며, 사이사이 3D 검술 전투에서 숨을 맞춰 누르고 초식을 고릅니다. 먹과 한지 느낌의 화면에 움직이는 스탠딩 캐릭터, 붓글씨 연출, 엔딩 네 개가 있습니다. wuxia visual novel, 스토리 게임.\">",
- "ink": true
+ "head": "<meta name=\"claude:search\" content=\"The Nameless Sword (Mumyeonggeom) is a wuxia visual novel you play in the browser, in English or Korean. Read a prologue and six chapters, make choices that lead to four endings, and watch real-time 3D sword fights between chapters. Ink-and-paper visuals, living character portraits, brush-calligraphy titles. 무명검, 무협 비주얼 노벨.\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap\">",
+ "ink": true,
+ "default_lang": "en"
 }

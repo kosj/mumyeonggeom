@@ -1,6 +1,7 @@
-# 무명검(無名劍)
+# 무명검(無名劍) · The Nameless Sword
 
 브라우저에서 바로 하는 무협 비주얼 노벨. 서장과 6장, 엔딩 4개, 3D 전투 연출 7회.
+**기본 언어는 영어**이고, 타이틀 화면 아래에서 한국어로 바꿀 수 있다(고른 언어는 기억한다).
 
 > 대하 십칠 년 섣달, 운주 청운문에 눈이 내렸다. 열두 살의 무진은 그 밤을 숨소리로 기억한다.
 > 아버지가 남긴 말은 하나뿐이었다. "숨을 세어라."
@@ -21,10 +22,11 @@ GitHub Pages(Settings → Pages → `main` / 루트)를 켜면 저장소 그대�
 ## 무엇이 들어 있나
 
 - **움직이는 스탠딩**: 인물 그림 한 장을 WebGL로 휘어 숨·고개·머리카락·눈 깜박임을 준다(5명, 표정 3~6가지).
+  눈 감은 그림은 표정마다 눈 부분만 바꿔 만들어 깜박일 때 눈썹이 움직이지 않는다. 눈썹이 크게 움직이는 표정(화남·놀람·진지 등)은 깜박이지 않는다(`game.json`의 `noblink`, `bex`).
 - **연출**: 장면이 바뀔 때 먹이 번지는 전환, 붓글씨로 찍히는 초식 이름과 장 제목.
 - **3D 전투 7회**: 같은 화풍의 3D 인물이 대화 장면의 배경 그림 위에서 싸운다. 조작 없이 흐르는 연출이고(건너뛰기 가능), 히트스톱·검기·먹물·느린 화면으로 타격을 보여 준다.
 - **분기**: 선택에 따라 협(俠)·패(覇)·은(隱)·비(悲) 네 엔딩. 지난 장 다시 보기, 장면 갤러리, 엔딩 목록.
-- **소리**: 배경음 8곡, 효과음 14종, 핵심 대사 음성 7줄.
+- **소리**: 배경음 8곡, 효과음 14종, 핵심 대사 음성 7줄(영어·한국어 따로).
 
 ## 폴더
 
@@ -35,9 +37,9 @@ GitHub Pages(Settings → Pages → `main` / 루트)를 켜면 저장소 그대�
 | `game.json` | 작품 설정: 인물, 장면, 소리, 전투, 엔딩, 화면 문구 |
 | `script/s00.txt … s60.txt` | 장별 대본 |
 | `tools/` | 빌드 도구와 엔진 틀(`engine.html`, `ext/` 스탠딩·먹 번짐·연출, `skin.css`) |
-| `i18n/strings.json` | 문장 목록(지금은 한국어만) |
+| `i18n/strings.json`, `i18n/en.js` | 문장 목록(한국어 원문 + 영어 번역)과 빌드가 만든 영어 파일 |
 | `images/anim/` | 배경 15장 + 이벤트 컷 16장(1280×720) |
-| `images/ch/` | 스탠딩 28장(5명 × 표정, 눈 감은 그림) |
+| `images/ch/` | 스탠딩(5명 × 표정)과 눈 감은 그림(`<인물>_blink`, 표정별 `<인물>_<표정>_blink`) |
 | `audio/` | 배경음·효과음·음성 |
 | `b3d/` | 3D 모델 3개(가벼운 JSON + WebP 텍스처)와 모션 묶음 `clips.json` |
 | `battle-src/` | 3D 전투 소스와 도구(아래) |
@@ -101,9 +103,10 @@ python3 battle-src/battle_qa.py --game . --out qa --hit-sheet --no-shots   # 타
 | 이벤트 컷 5장 | ElevenLabs (gpt-image-2.5-sunburst, 캐릭터 시트·배경을 참조로) |
 | 3D 모델, 자동 리깅, 모션 | VARCO 3D (Generate3D, Rig, Animate) |
 | 배경음 8곡, 효과음 14종 | VARCO Sound — Powered by VARCO Sound |
-| 대사 음성 7줄 | ElevenLabs (eleven_v4) |
+| 대사 음성 7줄 × 2개 언어 | ElevenLabs (eleven_v4) |
+| 영어 번역 | Claude |
 | 3D 그리기 | [three.js](https://threejs.org/) r187 (MIT) |
-| 글꼴 | Google Fonts: Gowun Batang, Gowun Dodum, Nanum Brush Script, Nanum Pen Script, Noto Serif KR (SIL OFL) |
+| 글꼴 | Google Fonts: Cormorant Garamond, EB Garamond, Gowun Batang, Gowun Dodum, Nanum Brush Script, Nanum Pen Script, Noto Serif KR (SIL OFL) |
 
 만드는 절차와 겪은 문제는 [kosj/sklls](https://github.com/kosj/sklls)의 `game-dev/web-visual-novel`, `game-dev/web-3d-fight-scene` 스킬에 정리했다.
 
