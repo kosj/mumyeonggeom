@@ -12,7 +12,9 @@ try:
         pg = b.new_page(); pg.goto('http://localhost:8771/battle-src/debug.html'); pg.wait_for_function('!!window.load')
         pg.evaluate('([m,o]) => window.load(m,o)', ['mj', {'sword': {'len': 0.44}}])
         for n, c in T.items():
-            if c.get('hit'): c['pos'] = pg.evaluate('([n,t]) => window.hitInfo(n,t)', [n, c['hit']]); print(n, c['pos'])
+            if c.get('hit'):
+                c['pos'] = pg.evaluate('([n,t]) => window.hitInfo(n,t)', [n, c['hit']])
+                c.pop('arc', None); c.pop('arcLen', None); print(n, c['pos'])
         b.close()
 finally:
     srv.terminate()

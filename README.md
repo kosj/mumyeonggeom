@@ -63,7 +63,7 @@ npm run build                       # src/ → ../battle.js
 | `src/scripts.js` | 전투 7개의 안무(누가 어떤 동작으로 치고, 맞고, 피하는지, 자막, 카메라) |
 | `src/battle.js` | 전투 엔진: 인물·장소 설정(`CHAR`, `ARENA`), 타격, 카메라 구도, 히트스톱 |
 | `src/fighter.js` | 모델·모션 불러오기, 윤곽선, 주먹 쥐기와 검 |
-| `src/fx.js` | 입자, 검기 궤적, 먹 얼룩, 충격파 |
+| `src/fx.js` | 입자, 칼끝 궤적, 검기(칼끝이 실제로 지나간 길을 따라 그리는 빛 띠), 먹 얼룩, 충격파 |
 | `clips/`, `clip_table.json`, `pack_clips.py` | 모션 원본에서 쓸 구간만 잘라 `../b3d/clips.json`으로 묶는다 |
 | `hitpos.py` | 칼끝이 닿는 순간의 위치를 재서 `clip_table.json`에 적는다(공격자가 설 거리와 각도) |
 | `dbg.py`, `debug.html`, `src/debug.js` | 손·검 클로즈업 대조표 |
@@ -85,6 +85,7 @@ Python 3, Pillow, Playwright(`pip install pillow playwright && playwright instal
 python3 tools/build.py --strict
 python3 battle-src/battle_qa.py --game . --out qa                    # 가로 화면
 python3 battle-src/battle_qa.py --game . --out qa_p --size 390x844   # 세로 화면
+python3 battle-src/battle_qa.py --game . --out qa --hit-sheet --no-shots   # 타격마다 크게 찍어 검·검기 방향 보기
 ```
 
 `battle_qa.py`는 빌드가 만든 `build/S.gen.js`를 읽는다. 목·머리 꺾임, 발 뜸, 두 인물 겹침, 순간 이동, 타격 때 칼날과 상대의 거리, 페이지 오류, 전투 뒤 다음 대사로 넘어가는지를 잰다. 0.4초마다·타격마다 찍은 대조표(`qa/*.jpg`)는 사람이 본다.
