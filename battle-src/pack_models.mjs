@@ -1,7 +1,7 @@
 // 3D 모델·모션 JSON(base64 글자) → meshoptimizer로 압축한 바이너리(.bin) + 작은 머리 JSON
 //   node pack_models.mjs b3d_src ../b3d mj bh ng
 // b3d_src/<id>.json 과 b3d_src/clips.json 이 원본(export.mjs·pack_clips.py 의 결과)이다.
-// 게임은 b3d/<id>.json(뼈·범위 같은 작은 정보 + 바이너리 안 자리) 과 b3d/<id>.bin 을 받는다.
+// 게임은 b3d/<id>.json 하나를 받는다: 뼈·범위 같은 작은 정보 + 압축한 바이트(base64)와 그 안의 자리.
 // 왜: 모델 하나가 1.1~1.2MB(base64는 원래 크기의 4/3)라 전투 하나에 2.6MB를 받았다. meshopt 부호화는 브라우저에서 바로 풀린다.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,9 +38,10 @@ for (const id of ids) {
   const idxOut = isz === 2 ? new Uint8Array(Uint16Array.from(I).buffer) : new Uint8Array(I.buffer);
   const { buf, at } = pack([['v', MeshoptEncoder.encodeVertexBuffer(V2, n, 24)], ['i', MeshoptEncoder.encodeIndexBuffer(idxOut, icount, isz)]]);
   const head = Object.fromEntries(Object.entries(m).filter(([k]) => !['pos', 'nor', 'uv', 'jo', 'we', 'idx'].includes(k)));
-  head.bin = { file: id + '.bin', at, stride: 24, icount, isz };
-  fs.writeFileSync(path.join(out, id + '.bin'), buf); fs.writeFileSync(path.join(out, id + '.json'), JSON.stringify(head));
-  console.log(id, '정점', n, '원본', fs.statSync(path.join(src, id + '.json')).size, '→', buf.length + JSON.stringify(head).length);
+  // 압축한 바이트는 JSON 안에 base64로 넣는다: .bin 을 내주지 않는 호스팅(Claude 아티팩트 등)이 있다. 서버가 gzip 하면 차이는 거의 없다
+  head.bin = { data: Buffer.from(buf).toString('base64'), at, stride: 24, icount, isz };
+  fs.writeFileSync(path.join(out, id + '.json'), JSON.stringify(head));
+  console.log(id, '정점', n, '원본', fs.statSync(path.join(src, id + '.json')).size, '→', fs.statSync(path.join(out, id + '.json')).size);
 }
 
 // 모션: 클립마다 뼈 회전(i16×4)을 한 줄로 이어 붙여 부호화(이웃 프레임이 비슷해서 잘 줄어든다)
@@ -52,5 +53,5 @@ for (const [k, c] of Object.entries(C)) {
   head[k] = h;
 }
 const { buf, at } = pack(parts);
-fs.writeFileSync(path.join(out, 'clips.bin'), buf); fs.writeFileSync(path.join(out, 'clips.json'), JSON.stringify({ bin: { file: 'clips.bin', at }, clips: head }));
-console.log('clips 원본', fs.statSync(path.join(src, 'clips.json')).size, '→', buf.length + JSON.stringify(head).length);
+fs.writeFileSync(path.join(out, 'clips.json'), JSON.stringify({ bin: { data: Buffer.from(buf).toString('base64'), at }, clips: head }));
+console.log('clips 원본', fs.statSync(path.join(src, 'clips.json')).size, '→', fs.statSync(path.join(out, 'clips.json')).size);

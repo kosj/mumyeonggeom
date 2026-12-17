@@ -1,5 +1,5 @@
 # 클립 원본(clips/*.json, export.mjs clip 의 결과)에서 쓸 구간만 잘라 게임이 읽는 한 파일로 묶는다:
-#   python3 pack_clips.py clip_table.json ../b3d/clips.json
+#   python3 pack_clips.py clip_table.json b3d_src/clips.json   (그다음 node pack_models.mjs b3d_src ../b3d mj bh ng)
 import sys, os, json, base64
 HERE = os.path.dirname(os.path.abspath(__file__))
 table = json.load(open(sys.argv[1])); out = {}

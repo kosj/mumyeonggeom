@@ -75,11 +75,12 @@ const cache = { clips: null, p: {} };
 const once = (k, f) => cache.p[k] || (cache.p[k] = f().catch(e => { delete cache.p[k]; throw e; }));
 async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }
 async function getBin(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return new Uint8Array(await r.arrayBuffer()); }
+const bytes = bin => bin.data ? Promise.resolve(Uint8Array.from(atob(bin.data), c => c.charCodeAt(0))) : getBin(BASE + bin.file);   // JSON 안의 base64, 또는 따로 둔 .bin
 const decoder = () => once('dec', () => (MD.supported ? MD.ready.then(() => MD) : Promise.reject(new Error('no wasm'))).catch(() => MDref));
 // 모델: 머리 JSON + meshopt로 압축한 정점·삼각형(pack_models.mjs). 정점 하나 24바이트를 Fighter가 읽는 배열들로 나눈다
 const model = m => once('m:' + m, async () => {
   const h = await getJSON(BASE + m + '.json'); if (!h.bin) return h;
-  const [b, D] = await Promise.all([getBin(BASE + h.bin.file), decoder()]), at = k => b.subarray(h.bin.at[k][0], h.bin.at[k][0] + h.bin.at[k][1]);
+  const [b, D] = await Promise.all([bytes(h.bin), decoder()]), at = k => b.subarray(h.bin.at[k][0], h.bin.at[k][0] + h.bin.at[k][1]);
   const n = h.n, V = new Uint8Array(n * 24), I = new Uint8Array(h.bin.icount * h.bin.isz);
   D.decodeVertexBuffer(V, n, 24, at('v')); D.decodeIndexBuffer(I, h.bin.icount, h.bin.isz, at('i'));
   const pos = new Uint8Array(n * 6), uv = new Uint8Array(n * 4), jo = new Uint8Array(n * 4), we = new Uint8Array(n * 4), nor = new Uint8Array(n * 3);
@@ -95,7 +96,7 @@ const clips = () => once('clips', async () => {
   const [h, ref] = await Promise.all([getJSON(BASE + 'clips.json'), model('mj')]);
   let pack = h;
   if (h.bin) {
-    const [b, D] = await Promise.all([getBin(BASE + h.bin.file), decoder()]); pack = {};
+    const [b, D] = await Promise.all([bytes(h.bin), decoder()]); pack = {};
     const un = (key, cnt, st) => { const t = new Uint8Array(cnt * st), a = h.bin.at[key]; D.decodeVertexBuffer(t, cnt, st, b.subarray(a[0], a[0] + a[1])); return t; };
     for (const [k, c] of Object.entries(h.clips)) {
       const o = Object.assign({}, c, { rot: {}, tr: {} });
