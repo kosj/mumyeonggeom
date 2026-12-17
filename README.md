@@ -64,11 +64,13 @@ npm run build                       # src/ → ../battle.js
 | --- | --- |
 | `src/scripts.js` | 전투 7개의 안무(누가 어떤 동작으로 치고, 맞고, 피하는지, 자막, 카메라) |
 | `src/battle.js` | 전투 엔진: 인물·장소 설정(`CHAR`, `ARENA`), 타격, 카메라 구도, 히트스톱 |
-| `src/fighter.js` | 모델·모션 불러오기, 윤곽선, 주먹 쥐기와 검 |
-| `src/fx.js` | 입자, 칼끝 꼬리(마지막 일격에만), 검기(칼끝이 닿는 순간까지 실제로 지나간 길을 따라 그리는 빛 띠), 먹 얼룩, 충격파 |
+| `src/fighter.js` | 모델·모션으로 인물 만들기, 윤곽선, 주먹 쥐기 |
+| `src/sword.js` | 칼 모델: 검(양날, 마름모 단면, 곡선 코등이, 끈 감은 손잡이, 수술)과 도(외날, 휜 넓은 칼날, 원반 코등이). 수술은 칼을 따라 흔들린다 |
+| `src/assets.js` | 모델·텍스처·모션 불러오기(압축 풀기). 전투와 클로즈업 검사가 함께 쓴다 |
+| `src/fx.js` | 입자, 검광(휘두르는 칼끝 바로 뒤를 실시간으로 따라 자라는 가는 빛, 막히면 닿는 데서 멈춤), 먹 얼룩, 충격파 |
 | `clips/`, `clip_table.json`, `pack_clips.py` | 모션 원본에서 쓸 구간만 잘라 `../b3d/clips.json`으로 묶는다 |
 | `hitpos.py` | 칼끝이 닿는 순간의 위치를 재서 `clip_table.json`에 적는다(공격자가 설 거리와 각도) |
-| `dbg.py`, `debug.html`, `src/debug.js` | 손·검 클로즈업 대조표 |
+| `dbg.py`, `debug.html`, `src/debug.js` | 손·검 클로즈업 대조표(`blade` 옵션: 칼 전체를 눕혀 보기) |
 | `battle_qa.py` | 전투를 한 칸씩 돌리며 검사하고 대조표를 만든다 |
 | `export.mjs` | VARCO 리깅 GLB → 모델 JSON, 모션 GLB → 클립 원본(GLB는 저장소에 없다) |
 | `b3d_src/`, `pack_models.mjs` | 압축 전 모델·모션 JSON과, 그것을 게임의 `b3d/`로 압축하는 도구 |
