@@ -5,7 +5,7 @@ import { Fighter, buildClips } from './fighter.js';
 import { Particles, Trail, Bursts, Slashes } from './fx.js';
 import { SCRIPTS, TR } from './scripts.js';
 import { MeshoptDecoder as MD } from 'meshoptimizer/decoder';
-import { MeshoptDecoder as MDref } from '../node_modules/meshoptimizer/meshopt_decoder_reference.js';   // WebAssembly를 못 쓰는 곳(보안 정책 등)에서 쓰는 순수 JS 해독기
+import { MeshoptDecoder as MDref } from './meshopt_ref.js';   // WebAssembly를 못 쓰는 곳(보안 정책 등)에서 쓰는 순수 JS 해독기(meshoptimizer의 참조 구현, MIT)
 
 const BASE = 'b3d/';
 const CHAR = {
