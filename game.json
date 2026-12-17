@@ -628,19 +628,19 @@
   "awaken": {
    "arena": "valley",
    "bgm": "love",
-   "a": "mj",
+   "a": "mjb",
    "b": null
   },
   "hyun": {
    "arena": "hall",
    "bgm": "battle",
-   "a": "mj",
+   "a": "mjh",
    "b": "bh"
   },
   "final": {
    "arena": "hall",
    "bgm": "final",
-   "a": "mj",
+   "a": "mjh",
    "b": "ng"
   }
  },

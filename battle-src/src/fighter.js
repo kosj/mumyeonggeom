@@ -99,6 +99,7 @@ export class Fighter {
     this.sword = sw; this.blade = blade; this.swordLen = len + 0.045; this.grip = grip;
     if (this.bone.RightHand) this.bone.RightHand.add(sw);
     this.tassel = hasSword && S.tassel ? new Tassel(this.root, S.anchor, S.tassel) : null;   // 칼자루 끝 수술
+    this.S = S;
     this.tip = new THREE.Vector3(); this.base = new THREE.Vector3();
     this.lf = []; this.aim = 0;
     // 스프링 상태
@@ -115,6 +116,13 @@ export class Fighter {
     if (!b) return; const st = this.lf[k] || (this.lf[k] = { base: new THREE.Quaternion(), out: new THREE.Quaternion(), init: false }), q = b.quaternion;
     if (!st.init || !q.equals(st.out)) { st.base.copy(q); st.init = true; }
     q.copy(st.base).multiply(off); st.out.copy(q);
+  }
+  // 칼이 부러진다(배신 전투): 남는 칼날로 바꾸고, 떨어져 나간 칼끝 조각을 세계 좌표 자리와 함께 돌려준다
+  breakSword(frac = 0.48) {
+    if (!this.S || !this.S.snap) return null;
+    this.root.updateMatrixWorld(true); const M = this.blade.matrixWorld.clone();
+    const r = this.S.snap(frac); this.swordLen = r.Lk; this.root.updateMatrixWorld(true);
+    return { geo: r.frag, mat: r.mat, matrix: M.multiply(new THREE.Matrix4().makeTranslation(0, 0, r.fragZ)) };
   }
   kick(v) { this.kv += v; } tip_(v) { this.tiltV += v; }
   update(dt) {
