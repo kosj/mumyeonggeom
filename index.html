@@ -1041,7 +1041,7 @@ const SFX = {"choice":{"file":"audio/choice.mp3","vol":0.8},"chapter":{"file":"a
 const SCENE_AUDIO = {"gate":["sorrow",""],"hut":["calm",""],"peak":["calm",""],"inn":["calm",""],"bamboo":["dark",""],"luoyang":["theme",""],"arena":["theme",""],"garden":["love",""],"pavilion":["dark",""],"valley":["love",""],"hall":["dark",""],"endA":["ending",""],"endB":["sorrow",""],"endC":["ending",""],"endD":["sorrow",""]};
 const ENDS = {"A":{"t":"협(俠) — 이름 없는 검","img":"endA","fx":"snow","bgm":"ending","got":"설하를 믿고, 맹주를 살려 천하 앞에 세운 길.","hint":"믿어 주고, 끝에서 검을 거두어 보세요."},"B":{"t":"패(覇) — 피로 쓴 이름","img":"endB","fx":"snow","bgm":"sorrow","got":"아버지의 이름으로 맹주를 벤 길.","hint":"복수를 끝까지 밀고 가면 닿는 자리.","sad":true},"C":{"t":"은(隱) — 눈 속의 매화","img":"endC","fx":"petal","bgm":"ending","got":"복수도 강호도 내려놓고 검을 눈 속에 꽂은 길.","hint":"마지막에 쥔 것을 놓아 보세요. 마음이 깊을수록 곁에 누가 남습니다."},"D":{"t":"비(悲) — 매화는 지고","img":"endD","fx":"petal","bgm":"sorrow","got":"설매곡에서 그녀를 믿지 못한 길.","hint":"설하의 고백을 밀어내면 닿는 자리.","sad":true}};
 const AGE = {"1":"대하 17년 섣달 · 무진 열두 살","2":"팔 년 뒤 · 운무산","3":"낙양으로 가는 길","4":"낙양 · 영웅대회 열흘 전","5":"자시 · 벼랑 끝의 누각","6":"설매곡 · 깊은 겨울","7":"낙양 · 영웅대회"};
-const AVS = new Set([]);
+const AVS = new Set(["images/anim/bg_arena.jpg","images/anim/bg_bamboo.jpg","images/anim/bg_bamboo_needle.jpg","images/anim/bg_endA.jpg","images/anim/bg_endB.jpg","images/anim/bg_endC.jpg","images/anim/bg_endD.jpg","images/anim/bg_garden.jpg","images/anim/bg_garden_moon.jpg","images/anim/bg_gate.jpg","images/anim/bg_gate_father.jpg","images/anim/bg_gate_hand.jpg","images/anim/bg_gate_hat.jpg","images/anim/bg_gate_masked.jpg","images/anim/bg_hall.jpg","images/anim/bg_hall_kneel.jpg","images/anim/bg_hall_shield.jpg","images/anim/bg_hut.jpg","images/anim/bg_hut_night.jpg","images/anim/bg_hut_wood.jpg","images/anim/bg_inn.jpg","images/anim/bg_inn_clinic.jpg","images/anim/bg_luoyang.jpg","images/anim/bg_luoyang_reunion.jpg","images/anim/bg_pavilion.jpg","images/anim/bg_pavilion_fall.jpg","images/anim/bg_pavilion_truth.jpg","images/anim/bg_peak.jpg","images/anim/bg_valley.jpg","images/anim/bg_valley_master.jpg","images/anim/bg_valley_sickbed.jpg"]);
 const OLD = "";
 const FACESETS = {};
 const FACE = Object.fromEntries(Object.entries(FACESETS).map(([w, l]) => [w, ch => (l.find(x => ch <= x[0]) || l[l.length - 1])[1]]));
@@ -1812,6 +1812,7 @@ $("agrid").addEventListener("click", e => { const b = e.target.closest("[data-p]
    ACT[이름] = (node, done) => {...}  끝나면 done()을 한 번 부른다. actSkip 을 정해 두면 advance()가 그것을 부른다(자동 플레이·키보드). */
 let actOn = false, actSkip = null, actNo = 0;
 const ACT = {};
+const ACT_PRE = {};   // 연출별 미리 받기: 엔진의 preload()가 지금 장·다음 장에 그 연출이 있으면 부른다
 function runAct(node){
   actOn = true; actSkip = null;
   $("box").classList.add("hid"); hideFace(); hideBook(); clearTimeout(autoT);
@@ -1866,6 +1867,12 @@ function loadBattle(){
     document.head.appendChild(s);
   });
 }
+// 전투는 미리 받아 둔다: battle.js(three.js 포함)와 두 사람의 모델·그림·모션. 예전에는 전투가 시작돼야 받기 시작해 '숨을 고르는 중…'이 오래 걸렸다
+ACT_PRE.battle = node => {
+  const cfg = (CFG.battles||{})[node.a] || {};
+  const go = () => { if(view !== "play") return void setTimeout(go, 3000); loadBattle().then(B => B.prefetch && B.prefetch(cfg)).catch(() => {}); };   // 타이틀 화면에서는 받지 않는다(구경만 하는 사람의 데이터)
+  (window.requestIdleCallback || (f => setTimeout(f, 1500)))(go, {timeout: 4000});
+};
 ACT.battle = (node, done) => {
   const id = node.a, cfg = (CFG.battles||{})[id] || {}, root = $("battle");
   const back = () => { root.hidden = true; root.textContent = ""; Stage.hide(false); setBgm((SCENE_AUDIO[curBg]||[CFG.default_bgm])[0]); done(); };
@@ -2055,10 +2062,11 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
   function hide(h){ hidden = !!h; kick(); }
   function kick(){ if(!raf && cv && view==="play") { last = performance.now(); raf = requestAnimationFrame(tick); } }
   function stop(){ cancelAnimationFrame(raf); raf = 0; }
+  let cap = 2; const pf = {t: 0, n: 0};   // 해상도 상한(느리면 낮춤)과 프레임 시간 누적
   const spring = (s, x, v, t, w, dt) => { const a = w*w*(s[t]-s[x]) - 2*w*s[v]; s[v] += a*dt; s[x] += s[v]*dt; };
   function tick(now){
     raf = 0;
-    const dt = Math.min(.05, (now - last)/1000); last = now;
+    const real = (now - last)/1000, dt = Math.min(.05, real); last = now;
     const W = cv.clientWidth, H = cv.clientHeight;
     if(!W || !H || view!=="play"){ return; }
     const portrait = W/H < .8, still = reduce;
@@ -2086,6 +2094,9 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
       if(s.a > .004 || vis > 0) alive = true;
     }
     draw(W, H, portrait, now/1000);
+    // 느린 기기: 2초 평균 프레임이 24ms보다 길면 무대 해상도를 한 단계 낮춘다(2 → 1.5 → 1.25 → 1)
+    pf.t += Math.min(real, .5); pf.n++;
+    if(pf.t > 2){ if(pf.t/pf.n > .024 && cap > 1) cap = cap > 1.5 ? 1.5 : cap > 1.25 ? 1.25 : 1; pf.t = 0; pf.n = 0; }
     if(alive && !lost) raf = requestAnimationFrame(tick);
   }
   function rect(s, W, H, portrait){
@@ -2095,7 +2106,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
     return [cx - w/2 + slide, H - h*.985, w, h];
   }
   function draw(W, H, portrait, time){
-    const dpr = Math.min(2, window.devicePixelRatio || 1), pw = Math.round(W*dpr), ph = Math.round(H*dpr);
+    const dpr = Math.min(2, cap, window.devicePixelRatio || 1), pw = Math.round(W*dpr), ph = Math.round(H*dpr);
     if(cv.width!==pw || cv.height!==ph){ cv.width = pw; cv.height = ph; }
     const order = Object.values(slots).filter(s => s.who && s.a > .004 && s.B && s.B.ready).sort((a,b) => (a===speaker) - (b===speaker));
     if(c2){
@@ -2136,6 +2147,7 @@ function route(){
   $("menu").hidden = true; $("logm").hidden = true; $("viewer").hidden = true;
   clearTimeout(autoT); clearInterval(timer); typing = false;
   if(view==="play"){
+    if(was!=="play") setTimeout(()=>preload(), 800);   // 이야기를 시작하거나 이어 할 때 지금 장·다음 장을 미리 받는다
     const s = load(SAVE, null);
     if(s && typeof s.i==="number" && S[s.i]){ st = Object.assign(fresh(), s); if(!Array.isArray(st.log)) st.log = []; }
     curBg = ""; curVar = ""; curFx = ""; setMood(""); faceWho = ""; faceSrc = ""; cardOn = false; endOn = false; lastSfxKey = ""; setBare(false);
@@ -2149,7 +2161,7 @@ function route(){
 addEventListener("hashchange", route);
 
 // 미리 받기는 지금 장과 다음 장에 나오는 장면·얼굴만 (전부 받던 것을 줄여 데이터를 아낌). 장이 바뀔 때마다 다시 부릅니다.
-function preload(ch){
+function preload(ch, limit){   // limit: 타이틀 화면에서는 첫 장면 몇 장만(구경만 하는 사람의 데이터), 이야기를 시작하면 장 전체
   ch = ch || chNow() || 1;
   const list = [];
   let c = 0, key = "";
@@ -2157,6 +2169,7 @@ function preload(ch){
     if(Array.isArray(x)){ if(c>=ch && c<=ch+1 && Stage.has(x[0])) Stage.pre(x[0]); if(c>=ch && c<=ch+1 && FACE[x[0]]) list.push(IMG("images/face_"+FACE[x[0]](c)+"_"+(x[3]||"n")+".webp")); return; }
     if(!x) return;
     if(x.ch) c = x.ch;
+    if(x.act && typeof ACT_PRE !== "undefined" && ACT_PRE[x.act] && c>=ch && c<=ch+1) ACT_PRE[x.act](x);   // 전투처럼 무거운 연출은 미리 받기
     if(x.bg && BG[x.bg]){ key = x.bg; if(c>=ch && c<=ch+1) list.push(BG[x.bg].img); }
     if(x.v && key && c>=ch && c<=ch+1) list.push(bgSrc(key, x.v));
     if(x.c) x.c.forEach(o=>o.r.forEach(one));
@@ -2165,6 +2178,7 @@ function preload(ch){
   };
   S.forEach(one);
   if(ch>=NCH-1) [...PHOTOS, ...endPhotos()].forEach(k=>list.push(photoSrc(k)));
+  if(limit) list.length = Math.min(list.length, limit);
   let i = 0; const next = () => { while(i<list.length && fetched.has(list[i])) i++; if(i>=list.length) return; const src = list[i++]; fetched.add(src); const im = new Image(); im.onload = im.onerror = next; im.src = src; };
   for(let k=0;k<4;k++) next();
 }
@@ -2173,7 +2187,7 @@ function start(saved){
   avifOK.then(ok => {
     AVIF = ok;
     setPics(); applyLang(conf.lang, false, route);
-    setTimeout(preload, 1200);
+    setTimeout(() => preload(0, view==="play" ? 0 : 3), 1200);
   });
 }
 window.claude?.hot?.snapshot?.(()=>st);

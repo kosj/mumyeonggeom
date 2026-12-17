@@ -38,10 +38,10 @@ GitHub Pages(Settings → Pages → `main` / 루트)를 켜면 저장소 그대�
 | `script/s00.txt … s60.txt` | 장별 대본 |
 | `tools/` | 빌드 도구와 엔진 틀(`engine.html`, `ext/` 스탠딩·먹 번짐·연출, `skin.css`) |
 | `i18n/strings.json`, `i18n/en.js` | 문장 목록(한국어 원문 + 영어 번역)과 빌드가 만든 영어 파일 |
-| `images/anim/` | 배경 15장 + 이벤트 컷 16장(1280×720) |
+| `images/anim/` | 배경 15장 + 이벤트 컷 16장(1280×720). 같은 이름의 `.avif`(약 절반 크기)를 여는 브라우저는 그것을 받는다 |
 | `images/ch/` | 스탠딩(5명 × 표정)과 눈 감은 그림(`<인물>_blink`, 표정별 `<인물>_<표정>_blink`) |
 | `audio/` | 배경음·효과음·음성 |
-| `b3d/` | 3D 모델 3개(가벼운 JSON + WebP 텍스처)와 모션 묶음 `clips.json` |
+| `b3d/` | 3D 모델 3개와 모션: 작은 머리 JSON + meshoptimizer로 압축한 `.bin`(모델 하나 1.2MB → 0.43MB) + WebP 텍스처 |
 | `battle-src/` | 3D 전투 소스와 도구(아래) |
 
 ## 고치고 다시 만들기
@@ -71,13 +71,17 @@ npm run build                       # src/ → ../battle.js
 | `dbg.py`, `debug.html`, `src/debug.js` | 손·검 클로즈업 대조표 |
 | `battle_qa.py` | 전투를 한 칸씩 돌리며 검사하고 대조표를 만든다 |
 | `export.mjs` | VARCO 리깅 GLB → 모델 JSON, 모션 GLB → 클립 원본(GLB는 저장소에 없다) |
+| `b3d_src/`, `pack_models.mjs` | 압축 전 모델·모션 JSON과, 그것을 게임의 `b3d/`로 압축하는 도구 |
 
 모션 구간이나 닿는 순간을 바꿨다면:
 
 ```bash
 python3 hitpos.py clip_table.json
-python3 pack_clips.py clip_table.json ../b3d/clips.json
+python3 pack_clips.py clip_table.json b3d_src/clips.json
+node pack_models.mjs b3d_src ../b3d mj bh ng     # 모델·모션을 압축해 게임 b3d/ 로
 ```
+
+배경 그림을 바꾸면 AVIF도 다시 만든다: `python3 -c "from PIL import Image; Image.open('images/anim/bg_x.jpg').save('images/anim/bg_x.avif', quality=62, speed=6)"`
 
 ## 검사
 
@@ -93,6 +97,26 @@ python3 battle-src/battle_qa.py --game . --out qa --hit-sheet --no-shots   # 타
 `battle_qa.py`는 빌드가 만든 `build/S.gen.js`를 읽는다. 목·머리 꺾임, 발 뜸, 두 인물 겹침, 순간 이동, 타격 때 칼날과 상대의 거리, 타격 이펙트가 칼날에서 떨어진 거리(0.2 넘으면 실패), 합 사이에 둘 다 가만히 서 있는 시간(1.6초 넘으면 실패), 페이지 오류, 전투 뒤 다음 대사로 넘어가는지를 잰다. 0.4초마다·타격마다 찍은 대조표(`qa/*.jpg`)는 사람이 본다.
 
 자동 플레이로 모든 엔딩에 가는지, 화면 크기별로 글자가 잘리지 않는지, 화면을 벗어나면 소리가 멈추는지는 [kosj/sklls](https://github.com/kosj/sklls)의 `game-dev/web-visual-novel`, `web-frontend/web-game-mobile-polish` 스킬에 있는 `playtest.py`, `layout_check.py`, `check_background_audio.py`로 본다.
+
+## 성능
+
+```bash
+python3 tools/perf.py --game . --out perf.json     # 휴대폰 흉내(390×844 @3x, CPU 4배 느리게, 4G): 받는 용량, 첫 화면, 장면·전투 프레임, 메모리
+```
+
+2026-12-17 측정(헤드리스 크롬은 GPU 대신 CPU로 그려 프레임 수는 실제 휴대폰보다 낮게 나온다. 고치기 전후 비교용):
+
+| 항목 | 전 | 후 |
+| --- | --- | --- |
+| 전체 받는 용량 | 33.7MB | 27.9MB |
+| 타이틀까지 받는 양 / 첫 그림 | 2.1MB / 1.2초 | 1.4MB / 0.75초 |
+| 대화 장면 프레임 | 12.6fps | 23.6fps |
+| 전투 불러오기(미리 받기 없이 / 이야기 중 미리 받은 뒤) | 10.9초, 8.6MB | 4.1초, 1.3MB / 2.0초, 0.1MB |
+| 전투 메모리(JS) | 18.4MB | 5.7MB |
+
+- 전투(battle.js, 모델, 모션, 그림)는 같은 장·다음 장에 전투가 있으면 이야기 도중 한가할 때 미리 받는다(타이틀 화면에서는 받지 않는다).
+- 느린 기기에서는 전투와 인물 무대가 그리는 해상도를 스스로 낮춘다(평균 프레임 24ms 넘으면 2 → 1.5 → 1.25 → 1).
+- 배경음(곡당 약 2MB, 80kbps)은 장면이 바뀔 때 그 곡만 받는다.
 
 ## 만든 방법
 
