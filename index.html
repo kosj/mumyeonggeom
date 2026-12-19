@@ -362,6 +362,27 @@ h2{font-family:var(--display);font-weight:400;font-size:38px;line-height:1;margi
 .tile span{padding:6px 10px;font-size:13.5px}
 .tile:disabled{cursor:default;color:var(--ink-soft)}
 .gh{font-family:var(--display);font-weight:400;font-size:30px;margin:18px 0 6px}
+.slots{display:flex;flex-direction:column;gap:6px}
+.slot{display:grid;grid-template-columns:22px 1fr auto auto;align-items:center;gap:8px;padding:6px 8px;border:2px solid var(--ink);border-radius:6px;background:var(--paper);font-size:14px;line-height:1.3}
+.slot .sn{font-family:var(--display);font-size:18px;text-align:center}
+.slot small{display:block;opacity:.65;font-size:12px}
+.slot .pillbtn{padding:4px 10px;font-size:13px}
+.slot.flash{outline:2px solid var(--lamp)}
+.rmap{padding:6px 2px 10px}
+/* 갈림길 지도: 위에서 아래로 내려가는 나무. 갈림길 상자 → 그 아래 들여쓴 갈래마다 (고른 선택지 → 다음 상자 또는 엔딩) */
+.rn{display:flex;flex-direction:column;gap:8px}
+.rk{display:flex;flex-direction:column;gap:12px;margin-left:16px;padding-left:14px;border-left:2px solid color-mix(in srgb,currentColor 45%,transparent)}
+.re{display:flex;flex-direction:column;gap:6px;position:relative}
+.re::before{content:"";position:absolute;left:-14px;top:12px;width:10px;border-top:2px solid color-mix(in srgb,currentColor 45%,transparent)}
+.ro{display:flex;flex-wrap:wrap;gap:4px}
+.chip{display:inline-block;font-size:12px;line-height:1.35;padding:3px 9px;border-radius:999px;border:1px dashed currentColor;opacity:.55;max-width:100%}
+.chip.on{border-style:solid;opacity:1;background:color-mix(in srgb,var(--lamp) 22%,transparent)}
+.rbox,.rend{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;max-width:560px;padding:8px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);font-size:14px;line-height:1.35}
+.rbox small,.rend small{opacity:.7;font-size:12px}
+.rbox.off,.rend.off{border-style:dashed;opacity:.6}
+.rend b,.rbox b{font-family:var(--display);font-weight:400;font-size:16px}
+.rbox .pillbtn{margin-left:auto;padding:3px 10px;font-size:12px}
+.rend small.h{flex-basis:100%}
 .endgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .endtile{position:relative;border:2.5px solid var(--ink);border-radius:4px;background:var(--paper);overflow:hidden;display:flex;flex-direction:column}
 .endtile img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
@@ -599,6 +620,9 @@ html[lang=en] .polaroid span{font-size:clamp(14px,1.6vw,19px);line-height:1.15;b
 
 <main id="gallery" class="screen" hidden>
   <div class="topbar"><h2 data-i="gallery">갤러리</h2><a class="pillbtn" href="#title" data-i="toTitle">타이틀로</a></div>
+  <h3 class="gh" data-i="routes" data-routes>갈림길 지도</h3>
+  <p class="note" data-i="routesNote" data-routes></p>
+  <div class="rmap" id="rmap" data-routes></div>
   <h3 class="gh" data-i="endings">엔딩</h3>
   <p class="note" id="eCount"></p>
   <div class="endgrid" id="egrid"></div>
@@ -624,6 +648,7 @@ html[lang=en] .polaroid span{font-size:clamp(14px,1.6vw,19px);line-height:1.15;b
       <button type="button" class="tbtn" id="full"><span data-i="full">전체 화면</span><small data-i="fullS">화면을 가득 채웁니다</small></button>
     </div>
     <label class="field" for="jump" data-game><span data-i="jump">장 이동</span><select id="jump"></select></label>
+    <div class="field"><span data-i="slots">저장 칸</span><div class="slots" id="slots"></div></div>
     <div class="field"><span data-i="lang">Language</span><div class="seg" id="langSeg"><button type="button" class="pillbtn" data-l="ko" lang="ko">한국어</button><button type="button" class="pillbtn" data-l="en" lang="en">English</button></div></div>
     <div class="grid2">
       <button type="button" class="tbtn" id="snd" aria-pressed="true"><span>소리 켜짐</span><small id="sndNow" data-i="sndS">배경음과 효과음</small></button>
@@ -661,7 +686,7 @@ html[lang=en] .polaroid span{font-size:clamp(14px,1.6vw,19px);line-height:1.15;b
 <script>
 /* ===== 1. 데이터 ===== */
 // 이 부분은 tools/build.py 가 game.json, script/, i18n/ 으로 만듭니다. 직접 고치지 마세요.
-const CFG = {"id":"mumyeonggeom","langs":["ko","en"],"default_lang":"en","protagonist":"무진","book_speaker":"쪽지","cover":"peak","default_bgm":"calm","heart":{"start":3,"range":7,"high":6,"show":true},"album":[],"cast":[],"sprites":{"무진":{"set":"mj","ex":["n","s","sad","ang","sur","ser"],"side":"left","blink":true,"map":{"pout":"ser","emb":"s","thk":"ser","tir":"sad","cry":"sad","l":"s"},"noblink":["sad","ang","sur","ser"],"bex":["s"]},"설하":{"set":"sh","ex":["n","s","sad","sur","ser","emb"],"side":"right","blink":true,"map":{"tsm":"s","cry":"sad","wor":"sad","tir":"sad","thk":"ser","smk":"s"},"noblink":["sur","ser"],"bex":["s","sad","emb"]},"백리현":{"set":"bh","ex":["n","s","smk","ang"],"side":"right","blink":true,"map":{"tsm":"s","cry":"ang","pan":"ang","sur":"n","thk":"n","ser":"n"},"noblink":["smk","ang"],"bex":["s"]},"취옹":{"set":"co","ex":["n","s","ser","sad"],"side":"right","blink":true,"noblink":["s","ser","sad"],"map":{"smk":"s","tsm":"s","cry":"sad","thk":"ser"},"bex":[]},"남궁혁":{"set":"ng","ex":["n","ang","smk"],"side":"right","blink":true,"map":{"ser":"n"},"noblink":["ang"],"bex":["smk"]}},"ink":true,"battles":{"train":{"arena":"peak","bgm":"calm","a":"mj","b":null},"bamboo":{"arena":"bamboo","bgm":"battle","a":"mj","b":"ink"},"spar":{"arena":"arena","bgm":"battle","a":"mj","b":"bh"},"betray":{"arena":"pavilion","bgm":"battle","a":"mj","b":"bh"},"awaken":{"arena":"valley","bgm":"love","a":"mjb","b":null},"hyun":{"arena":"hall","bgm":"battle","a":"mjh","b":"bh"},"final":{"arena":"hall","bgm":"final","a":"mjh","b":"ng"}},"stage_meta":{"mj":{"head":[0.4861,0.1733,0.0677],"neck":0.2604,"waist":0.6,"eye":[0.3815,0.1377,0.1993,0.0596]},"sh":{"head":[0.4896,0.2008,0.0918],"neck":0.3183,"waist":0.6,"eye":[0.3533,0.1495,0.2531,0.0858]},"bh":{"head":[0.4852,0.179,0.0766],"neck":0.2706,"waist":0.6,"eye":[0.3818,0.1409,0.2038,0.062]},"co":{"head":[0.4809,0.1547,0.0677],"neck":0.2487,"waist":0.6,"eye":[0.3623,0.1175,0.2038,0.062]},"ng":{"head":[0.5113,0.1637,0.0695],"neck":0.2498,"waist":0.6,"eye":[0.3888,0.1493,0.2016,0.05]}},"stage_off":["gate","endA","endB","endC","endD"]};
+const CFG = {"id":"mumyeonggeom","langs":["ko","en"],"default_lang":"en","protagonist":"무진","book_speaker":"쪽지","cover":"peak","default_bgm":"calm","heart":{"start":3,"range":7,"high":6,"show":true},"album":[],"cast":[],"sprites":{"무진":{"set":"mj","ex":["n","s","sad","ang","sur","ser"],"side":"left","blink":true,"map":{"pout":"ser","emb":"s","thk":"ser","tir":"sad","cry":"sad","l":"s"},"noblink":["sad","ang","sur","ser"],"bex":["s"]},"설하":{"set":"sh","ex":["n","s","sad","sur","ser","emb"],"side":"right","blink":true,"map":{"tsm":"s","cry":"sad","wor":"sad","tir":"sad","thk":"ser","smk":"s"},"noblink":["sur","ser"],"bex":["s","sad","emb"]},"백리현":{"set":"bh","ex":["n","s","smk","ang"],"side":"right","blink":true,"map":{"tsm":"s","cry":"ang","pan":"ang","sur":"n","thk":"n","ser":"n"},"noblink":["smk","ang"],"bex":["s"]},"취옹":{"set":"co","ex":["n","s","ser","sad"],"side":"right","blink":true,"noblink":["s","ser","sad"],"map":{"smk":"s","tsm":"s","cry":"sad","thk":"ser"},"bex":[]},"남궁혁":{"set":"ng","ex":["n","ang","smk"],"side":"right","blink":true,"map":{"ser":"n"},"noblink":["ang"],"bex":["smk"]}},"ink":true,"battles":{"train":{"arena":"peak","bgm":"calm","a":"mj","b":null},"bamboo":{"arena":"bamboo","bgm":"battle","a":"mj","b":"ink"},"spar":{"arena":"arena","bgm":"battle","a":"mj","b":"bh"},"betray":{"arena":"pavilion","bgm":"battle","a":"mj","b":"bh"},"awaken":{"arena":"valley","bgm":"love","a":"mjb","b":null},"hyun":{"arena":"hall","bgm":"battle","a":"mjh","b":"bh"},"final":{"arena":"hall","bgm":"final","a":"mjh","b":"ng"}},"stage_meta":{"mj":{"head":[0.4861,0.1733,0.0677],"neck":0.2604,"waist":0.6,"eye":[0.3815,0.1377,0.1993,0.0596]},"sh":{"head":[0.4896,0.2008,0.0918],"neck":0.3183,"waist":0.6,"eye":[0.3533,0.1495,0.2531,0.0858]},"bh":{"head":[0.4852,0.179,0.0766],"neck":0.2706,"waist":0.6,"eye":[0.3818,0.1409,0.2038,0.062]},"co":{"head":[0.4809,0.1547,0.0677],"neck":0.2487,"waist":0.6,"eye":[0.3623,0.1175,0.2038,0.062]},"ng":{"head":[0.5113,0.1637,0.0695],"neck":0.2498,"waist":0.6,"eye":[0.3888,0.1493,0.2016,0.05]}},"stage_off":["gate","endA","endB","endC","endD"],"routes":{"start":"trust","nodes":{"trust":{"i":255,"at":"6.1","out":[{"opts":[0,1],"next":"hyunT"},{"opts":[2],"next":"hyunA"}]},"hyunT":{"i":310,"at":"7.1","out":[{"opts":[0,1],"next":"last"}]},"hyunA":{"i":310,"at":"7.1","out":[{"opts":[0,1],"end":"D"}]},"last":{"i":341,"at":"7.2","out":[{"opts":[0],"end":"A"},{"opts":[1],"end":"B"},{"opts":[2],"end":"C"}]}}}};
 const S = [
   {"bg":"gate","fx":"snow"},
   {"ch":1,"t":"서장  눈 오는 밤"},
@@ -1060,12 +1085,12 @@ const AVS = new Set(["images/anim/bg_arena.jpg","images/anim/bg_bamboo.jpg","ima
 const OLD = "";
 const FACESETS = {};
 const FACE = Object.fromEntries(Object.entries(FACESETS).map(([w, l]) => [w, ch => (l.find(x => ch <= x[0]) || l[l.length - 1])[1]]));
-const I18N = {"UI":{"ko":{"continue":"이어하기","newGame":"처음부터","newNote":"한 번 더 누르면 저장을 지우고 시작","gallery":"갤러리","settings":"설정","autoBadge":"자동","gearLabel":"메뉴 열기","boxLabel":"다음 대사로 넘기기","tapStart":"눌러서 시작","playAgain":"처음부터 다시","toTitle":"타이틀로","endings":"엔딩","scenes":"장면","menuH":"잠시 멈춤","selfWorth":"협의","resume":"이어서 보기","auto":"자동 넘김","autoS":"대사를 저절로 넘깁니다","skip":"읽은 대사 건너뛰기","skipS":"이미 본 대사를 빠르게 넘깁니다(처음 보는 대사·선택지에서 멈춤)","skipBadge":"건너뛰기","log":"지난 대사","logS":"지나온 대사 다시 읽기","bare":"그림만 보기","bareS":"대사창을 잠시 숨깁니다","full":"전체 화면","fullS":"화면을 가득 채웁니다","fullNo":"이 화면에서는 쓸 수 없습니다","jump":"장 이동","locked":" · 아직","sndOn":"소리 켜짐","sndOff":"소리 꺼짐","sndS":"배경음과 효과음","emo":"감정 연출","emoS":"표정에 따라 장면의 빛과 효과가 바뀝니다","speed":"글자 속도","slow":"느리게","normal":"보통","fast":"빠르게","instant":"한 번에","volB":"배경음 크기","volS":"효과음 크기","close":"닫기","keys":"키보드: Space·Enter 넘기기, Esc 메뉴, A 자동, L 지난 대사, H 그림만 보기","lang":"언어","choice":"선택","choiceLog":"선택","think":"속마음","sms":"문자","reply":"답장","smsTag":"(문자) ","replyTag":"(답장) ","q":"어떻게 할까.","eCount":"고른 갈래에 따라 닿는 엔딩입니다. 찾은 엔딩 {0} / {1}","rollAlbum":"앨범","aCount":"엔딩을 보면 사진이 여기에 붙습니다. {0} / {1}","gCount":"이야기에서 본 장면이 여기에 모입니다. {0} / {1}","endN":"엔딩 {0}","notYet":"아직 걷지 않은 길","unseen":"아직 보지 못한 장면","rollPeople":"함께한 사람들","rollStory":"이야기","rollArt":"그림","rollSound":"소리","rollTrans":"","rollJourney":"이번 여정","rollJourneyV":"찾은 엔딩 {0} / {4} · 마음 {1} / 10 · 본 장면 {2} / {3}","rollAll":"모든 갈래를 걸었습니다","rollThanks":"함께해 주셔서 고맙습니다","title":"무명검","tagline":"내공을 쌓지 못하는 몸으로, 숨 하나로 서는 검. 사랑과 배신, 그리고 이름 없는 검에 닿기까지. 서장과 전 6장, 엔딩 넷.","bookLab":"쪽지","bookName":"쪽지","rollArtV":"ElevenLabs (이벤트 컷)","rollSoundV":"ElevenLabs (대사 음성)","rollTransV":"","rollLast":"이름 붙일 것이 남아 있으면, 아직 다 비우지 못한 것이다."},"en":{"continue":"Continue","newGame":"New Game","newNote":"Tap again to erase your save and start over","gallery":"Gallery","settings":"Settings","autoBadge":"Auto","gearLabel":"Open menu","boxLabel":"Next line","tapStart":"Tap to begin","playAgain":"Play Again","toTitle":"Back to Title","endings":"Endings","scenes":"Scenes","menuH":"Paused","selfWorth":"Chivalry","resume":"Resume","auto":"Auto-advance","autoS":"Lines advance on their own","skip":"Skip read text","skipS":"Fast-forwards lines you have seen (stops at new lines and choices)","skipBadge":"Skip","log":"Backlog","logS":"Reread earlier lines","bare":"Hide Text","bareS":"Hide the text box for a moment","full":"Full Screen","fullS":"Fill the whole screen","fullNo":"Not available here","jump":"Jump to Chapter","locked":" · locked","sndOn":"Sound On","sndOff":"Sound Off","sndS":"Music and sound effects","emo":"Emotion Effects","emoS":"Scene light and effects follow the faces","speed":"Text Speed","slow":"Slow","normal":"Normal","fast":"Fast","instant":"Instant","volB":"Music Volume","volS":"Effects Volume","close":"Close","keys":"Keyboard: Space/Enter next, Esc menu, A auto, L backlog, H hide text","lang":"Language","choice":"choice","choiceLog":"Choice","think":"thinking","sms":"text","reply":"reply","smsTag":"(text) ","replyTag":"(reply) ","q":"What should I do?","eCount":"Which ending you reach depends on the paths you choose. Found {0} / {1}","rollAlbum":"Album","aCount":"Photos are pinned here as you reach endings. {0} / {1}","gCount":"Scenes you’ve seen in the story gather here. {0} / {1}","endN":"Ending {0}","notYet":"A path not yet taken","unseen":"Not seen yet","rollPeople":"Cast","rollStory":"Chapters","rollArt":"Art","rollSound":"Sound","rollTrans":"Translation","rollJourney":"This Journey","rollJourneyV":"Endings found {0} / {4} · Heart {1} / 10 · Scenes seen {2} / {3}","rollAll":"You’ve walked every path","rollThanks":"Thank you for playing","title":"The Nameless Sword","tagline":"A body that cannot hold inner energy, and a sword that stands on a single breath. Love, betrayal, and the road to a sword with no name. A prologue, six chapters, four endings.","bookLab":"Note","bookName":"Note","rollArtV":"ElevenLabs (event art)","rollSoundV":"ElevenLabs (voice lines)","rollTransV":"English translation: Claude","rollLast":"If anything is left to name, you have not yet emptied yourself."}},"NAMES":{"en":{"무진":"Mujin","설하":"Seolha","백리현":"Baekri Hyeon","취옹":"Chwiong","남궁혁":"Namgung Hyeok","아버지":"Father","사형":"Senior Brother","흑의인":"Man in Black","삿갓 노인":"Old Man in a Straw Hat","점소이":"Inn Boy"}},"BGN":{"en":{"gate":"Cheongun Sect · A Night of Snow","hut":"Mount Unmu · The Hut","peak":"Mount Unmu · The Cliff","inn":"Maehwa Village Inn","bamboo":"Bamboo Path · Night","luoyang":"Luoyang · The Martial Alliance","arena":"Alliance Sparring Stage","garden":"Alliance Back Garden · Night","pavilion":"Cliffside Pavilion · Midnight","valley":"Snow Plum Valley","hall":"Alliance Great Hall · Year’s End","endA":"The Dawn Road","endB":"The Empty Throne","endC":"The Nameless Apothecary","endD":"Beneath the Plum Tree"}},"BGMN":{"en":{"theme":"The Nameless Sword","calm":"Morning on Mount Unmu","love":"Plum Blossoms in the Snow","dark":"New Moon","sorrow":"A Hundred and Twenty Names","battle":"Clash of Blades","final":"Nameless in the Snow","ending":"The Dawn Road"}},"ENDS":{"en":{"A":{"t":"Chivalry (俠) — The Nameless Sword","got":"You trusted Seolha, and spared the Alliance Leader to face the world.","hint":"Trust her, and sheathe your sword at the very end."},"B":{"t":"Dominion (覇) — A Name Written in Blood","got":"You cut down the Alliance Leader in your father’s name.","hint":"Where you arrive if you carry revenge all the way through."},"C":{"t":"Seclusion (隱) — Plum Blossom in the Snow","got":"You laid down revenge and the martial world, and left your sword standing in the snow.","hint":"At the end, let go of what you hold. The deeper your heart, the more likely someone stays by your side."},"D":{"t":"Sorrow (悲) — The Plum Blossoms Fall","got":"In Snow Plum Valley, you could not bring yourself to trust her.","hint":"Where you arrive if you push away Seolha’s confession."}}},"AGE":{"en":{"1":"The 17th year of Daeha, last month · Mujin, age twelve","2":"Eight years later · Mount Unmu","3":"On the road to Luoyang","4":"Luoyang · Ten days before the Heroes’ Assembly","5":"Midnight · The pavilion at the cliff’s edge","6":"Snow Plum Valley · Deep winter","7":"Luoyang · The Heroes’ Assembly"}}};
+const I18N = {"UI":{"ko":{"continue":"이어하기","newGame":"처음부터","newNote":"한 번 더 누르면 저장을 지우고 시작","gallery":"갤러리","settings":"설정","autoBadge":"자동","gearLabel":"메뉴 열기","boxLabel":"다음 대사로 넘기기","tapStart":"눌러서 시작","playAgain":"처음부터 다시","toTitle":"타이틀로","endings":"엔딩","scenes":"장면","menuH":"잠시 멈춤","selfWorth":"협의","resume":"이어서 보기","auto":"자동 넘김","autoS":"대사를 저절로 넘깁니다","skip":"읽은 대사 건너뛰기","skipS":"이미 본 대사를 빠르게 넘깁니다(처음 보는 대사·선택지에서 멈춤)","skipBadge":"건너뛰기","log":"지난 대사","logS":"지나온 대사 다시 읽기","bare":"그림만 보기","bareS":"대사창을 잠시 숨깁니다","full":"전체 화면","fullS":"화면을 가득 채웁니다","fullNo":"이 화면에서는 쓸 수 없습니다","jump":"장 이동","locked":" · 아직","sndOn":"소리 켜짐","sndOff":"소리 꺼짐","sndS":"배경음과 효과음","emo":"감정 연출","emoS":"표정에 따라 장면의 빛과 효과가 바뀝니다","speed":"글자 속도","slow":"느리게","normal":"보통","fast":"빠르게","instant":"한 번에","volB":"배경음 크기","volS":"효과음 크기","close":"닫기","keys":"키보드: Space·Enter 넘기기, Esc 메뉴, A 자동, L 지난 대사, H 그림만 보기","lang":"언어","choice":"선택","choiceLog":"선택","think":"속마음","sms":"문자","reply":"답장","smsTag":"(문자) ","replyTag":"(답장) ","q":"어떻게 할까.","eCount":"고른 갈래에 따라 닿는 엔딩입니다. 찾은 엔딩 {0} / {1}","rollAlbum":"앨범","aCount":"엔딩을 보면 사진이 여기에 붙습니다. {0} / {1}","gCount":"이야기에서 본 장면이 여기에 모입니다. {0} / {1}","endN":"엔딩 {0}","notYet":"아직 걷지 않은 길","unseen":"아직 보지 못한 장면","rollPeople":"함께한 사람들","rollStory":"이야기","rollArt":"그림","rollSound":"소리","rollTrans":"","rollJourney":"이번 여정","rollJourneyV":"찾은 엔딩 {0} / {4} · 마음 {1} / 10 · 본 장면 {2} / {3}","rollAll":"모든 갈래를 걸었습니다","rollThanks":"함께해 주셔서 고맙습니다","slots":"저장 칸","slotEmpty":"비어 있음","slotSave":"저장","slotLoad":"불러오기","slotSaved":"저장했습니다","routes":"갈림길 지도","routesNote":"엔딩을 가르는 선택만 모았습니다. 지나온 갈림길에서 바로 다시 시작할 수 있습니다.","replayHere":"여기서 다시","notReached":"아직 오지 않은 갈림길","title":"무명검","tagline":"내공을 쌓지 못하는 몸으로, 숨 하나로 서는 검. 사랑과 배신, 그리고 이름 없는 검에 닿기까지. 서장과 전 6장, 엔딩 넷.","bookLab":"쪽지","bookName":"쪽지","rollArtV":"ElevenLabs (이벤트 컷)","rollSoundV":"ElevenLabs (대사 음성)","rollTransV":"","rollLast":"이름 붙일 것이 남아 있으면, 아직 다 비우지 못한 것이다."},"en":{"continue":"Continue","newGame":"New Game","newNote":"Tap again to erase your save and start over","gallery":"Gallery","settings":"Settings","autoBadge":"Auto","gearLabel":"Open menu","boxLabel":"Next line","tapStart":"Tap to begin","playAgain":"Play Again","toTitle":"Back to Title","endings":"Endings","scenes":"Scenes","menuH":"Paused","selfWorth":"Chivalry","resume":"Resume","auto":"Auto-advance","autoS":"Lines advance on their own","skip":"Skip read text","skipS":"Fast-forwards lines you have seen (stops at new lines and choices)","skipBadge":"Skip","log":"Backlog","logS":"Reread earlier lines","bare":"Hide Text","bareS":"Hide the text box for a moment","full":"Full Screen","fullS":"Fill the whole screen","fullNo":"Not available here","jump":"Jump to Chapter","locked":" · locked","sndOn":"Sound On","sndOff":"Sound Off","sndS":"Music and sound effects","emo":"Emotion Effects","emoS":"Scene light and effects follow the faces","speed":"Text Speed","slow":"Slow","normal":"Normal","fast":"Fast","instant":"Instant","volB":"Music Volume","volS":"Effects Volume","close":"Close","keys":"Keyboard: Space/Enter next, Esc menu, A auto, L backlog, H hide text","lang":"Language","choice":"choice","choiceLog":"Choice","think":"thinking","sms":"text","reply":"reply","smsTag":"(text) ","replyTag":"(reply) ","q":"What should I do?","eCount":"Which ending you reach depends on the paths you choose. Found {0} / {1}","rollAlbum":"Album","aCount":"Photos are pinned here as you reach endings. {0} / {1}","gCount":"Scenes you’ve seen in the story gather here. {0} / {1}","endN":"Ending {0}","notYet":"A path not yet taken","unseen":"Not seen yet","rollPeople":"Cast","rollStory":"Chapters","rollArt":"Art","rollSound":"Sound","rollTrans":"Translation","rollJourney":"This Journey","rollJourneyV":"Endings found {0} / {4} · Heart {1} / 10 · Scenes seen {2} / {3}","rollAll":"You’ve walked every path","rollThanks":"Thank you for playing","slots":"Save slots","slotEmpty":"Empty","slotSave":"Save","slotLoad":"Load","slotSaved":"Saved","routes":"Route map","routesNote":"Only the choices that decide the ending. Replay from any branch you have reached.","replayHere":"Replay from here","notReached":"Not reached yet","title":"The Nameless Sword","tagline":"A body that cannot hold inner energy, and a sword that stands on a single breath. Love, betrayal, and the road to a sword with no name. A prologue, six chapters, four endings.","bookLab":"Note","bookName":"Note","rollArtV":"ElevenLabs (event art)","rollSoundV":"ElevenLabs (voice lines)","rollTransV":"English translation: Claude","rollLast":"If anything is left to name, you have not yet emptied yourself."}},"NAMES":{"en":{"무진":"Mujin","설하":"Seolha","백리현":"Baekri Hyeon","취옹":"Chwiong","남궁혁":"Namgung Hyeok","아버지":"Father","사형":"Senior Brother","흑의인":"Man in Black","삿갓 노인":"Old Man in a Straw Hat","점소이":"Inn Boy"}},"BGN":{"en":{"gate":"Cheongun Sect · A Night of Snow","hut":"Mount Unmu · The Hut","peak":"Mount Unmu · The Cliff","inn":"Maehwa Village Inn","bamboo":"Bamboo Path · Night","luoyang":"Luoyang · The Martial Alliance","arena":"Alliance Sparring Stage","garden":"Alliance Back Garden · Night","pavilion":"Cliffside Pavilion · Midnight","valley":"Snow Plum Valley","hall":"Alliance Great Hall · Year’s End","endA":"The Dawn Road","endB":"The Empty Throne","endC":"The Nameless Apothecary","endD":"Beneath the Plum Tree"}},"BGMN":{"en":{"theme":"The Nameless Sword","calm":"Morning on Mount Unmu","love":"Plum Blossoms in the Snow","dark":"New Moon","sorrow":"A Hundred and Twenty Names","battle":"Clash of Blades","final":"Nameless in the Snow","ending":"The Dawn Road"}},"ENDS":{"en":{"A":{"t":"Chivalry (俠) — The Nameless Sword","got":"You trusted Seolha, and spared the Alliance Leader to face the world.","hint":"Trust her, and sheathe your sword at the very end."},"B":{"t":"Dominion (覇) — A Name Written in Blood","got":"You cut down the Alliance Leader in your father’s name.","hint":"Where you arrive if you carry revenge all the way through."},"C":{"t":"Seclusion (隱) — Plum Blossom in the Snow","got":"You laid down revenge and the martial world, and left your sword standing in the snow.","hint":"At the end, let go of what you hold. The deeper your heart, the more likely someone stays by your side."},"D":{"t":"Sorrow (悲) — The Plum Blossoms Fall","got":"In Snow Plum Valley, you could not bring yourself to trust her.","hint":"Where you arrive if you push away Seolha’s confession."}}},"AGE":{"en":{"1":"The 17th year of Daeha, last month · Mujin, age twelve","2":"Eight years later · Mount Unmu","3":"On the road to Luoyang","4":"Luoyang · Ten days before the Heroes’ Assembly","5":"Midnight · The pavilion at the cliff’s edge","6":"Snow Plum Valley · Deep winter","7":"Luoyang · The Heroes’ Assembly"}}};
 /* ===== 2. 엔진 ===== */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const READK = CFG.id + "-read", SAVE = CFG.id + "-save", SEEN = CFG.id + "-seen", CONF = CFG.id + "-conf", ENDK = CFG.id + "-endings", MAXK = CFG.id + "-maxch";
+const PICKK = CFG.id + "-picks", SLOTK = CFG.id + "-slot", READK = CFG.id + "-read", SAVE = CFG.id + "-save", SEEN = CFG.id + "-seen", CONF = CFG.id + "-conf", ENDK = CFG.id + "-endings", MAXK = CFG.id + "-maxch";
 const load = (k, d) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? d; }catch(e){ return d; } };
 const store = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
 const fresh = () => ({i:0, reply:null, ri:0, score:0, log:[], f:{}, obg:null});
@@ -1097,7 +1122,10 @@ let conf = Object.assign({speed:22, volB:45, volS:70, sound:true, emo:true}, loa
 let seen = new Set(load(SEEN, []));
 /* 읽은 대사: 위치(대본 번호, 응답 줄 번호)를 기억해 두고, 건너뛰기를 켜면 이미 본 줄만 빠르게 넘긴다.
    처음 보는 줄·선택지·엔딩·연출(전투 등)에서는 멈춘다. 엔딩이 넷이라 두 번째 길부터 필요하다 */
-const readSet = new Set(load(READK, [])); let readDirty = 0, skipOn = false, skipT = null;
+const readSet = new Set(load(READK, []));
+/* 고른 선택지: "장.몇 번째 선택지:고른 번호"로 기억한다(대본 번호가 바뀌어도 맞게). 갈림길 지도가 쓴다 */
+const picks = new Set(load(PICKK, []));
+const CHREF = (() => { const m = {}; let ch = 0, k = 0; S.forEach((n,i)=>{ if(n && n.ch){ ch = n.ch; k = 0; } if(n && n.c){ k++; m[i] = ch + "." + k; } }); return m; })(); let readDirty = 0, skipOn = false, skipT = null;
 const posKey = () => st.reply ? st.i + "." + st.ri : String(st.i);
 function markRead(){ const k = posKey(); if(!readSet.has(k)){ readSet.add(k); if(!readDirty) readDirty = setTimeout(()=>{ readDirty = 0; store(READK, [...readSet]); }, 800); } }
 function setSkip(on){ skipOn = !!on; clearTimeout(skipT); $("skipBadge").hidden = !skipOn; $("skipBtn").setAttribute("aria-pressed", String(skipOn)); if(skipOn){ setAuto(false); if(view==="play") skipStep(); } }
@@ -1708,6 +1736,7 @@ function showChoices(node){
       sfx("choice"); remember(U("choiceLog"), o.t); b.classList.add("picked");
       [...wrap.children].forEach(x=>{ if(x!==b) x.classList.add("gone"); });
       st.score = (st.score||0) + o.d; applyFlags(o.f); heartPop(o.d);
+      if(CHREF[st.i]){ picks.add(CHREF[st.i] + ":" + i); store(PICKK, [...picks]); }
       setTimeout(()=>{ st.reply = o.r; st.ri = 0; render(); }, reduce?0:450);
     };
     wrap.appendChild(b);
@@ -1788,6 +1817,7 @@ function drawMenu(){
   $("emoBtn").setAttribute("aria-pressed", String(conf.emo));
   document.querySelectorAll("#speedSeg button").forEach(b=>b.setAttribute("aria-pressed", String(Number(b.dataset.s)===conf.speed)));
   $("volB").value = conf.volB; $("volS").value = conf.volS;
+  drawSlots(inGame);
   if(inGame){
     const c = lookBack("ch"); $("menuWhere").textContent = (c ? c.t.replace(/\s{2,}/," · ") : "") + (curBg ? " · " + BG[curBg].name : "");
     let t = ""; for(let k=0;k<10;k++) t += '<i class="'+(k<heart()?"on":"")+'"></i>'; $("ticks").innerHTML = t;
@@ -1802,6 +1832,7 @@ function closeMenu(){ $("menu").hidden = true; if(view==="play"){ $("box").focus
 function setBare(on){ bare = on; $("game").classList.toggle("bare", on); }
 function setAuto(on){ if(on && skipOn) setSkip(false); auto = on; $("badge").hidden = !on; $("auto").setAttribute("aria-pressed", String(on)); }
 function drawGallery(){
+  drawRoutes();
   $("eCount").textContent = U("eCount", endsSeen.size, Object.keys(ENDS).length);
   document.querySelectorAll("[data-album]").forEach(el=>el.hidden = !hasAlbum());
   $("egrid").innerHTML = Object.keys(ENDS).map(k=>{ const E = ENDS[k], on = endsSeen.has(k);
@@ -1818,6 +1849,66 @@ function drawGallery(){
     ? '<button type="button" class="tile" data-k="'+k+'"><img src="'+BG[k].img+'" alt="" loading="lazy"><span>'+esc(BG[k].name)+'</span></button>'
     : '<button type="button" class="tile" disabled><div class="lock">?</div><span>'+esc(U("unseen"))+'</span></button>').join("");
 }
+
+/* 저장 칸 3개: 자동 저장과 따로, 원하는 자리를 남겨 두고 다른 길을 본 뒤 돌아온다 */
+function drawSlots(inGame){
+  const fmt = t => { try{ return new Date(t).toLocaleString(L, {month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"}); }catch(e){ return ""; } };
+  $("slots").innerHTML = [0,1,2].map(k => { const d = load(SLOTK + k, null);
+    return '<div class="slot" data-k="'+k+'"><span class="sn">'+(k+1)+'</span><span class="sm">'+(d ? esc(d.where || "") + '<small>'+esc(fmt(d.t))+'</small>' : '<small>'+esc(U("slotEmpty"))+'</small>')+'</span>' +
+      '<button type="button" class="pillbtn" data-save="'+k+'"'+(inGame ? '' : ' disabled')+'>'+esc(U("slotSave"))+'</button>' +
+      '<button type="button" class="pillbtn" data-load="'+k+'"'+(d ? '' : ' disabled')+'>'+esc(U("slotLoad"))+'</button></div>'; }).join("");
+}
+$("slots").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.save !== undefined){
+    if(view!=="play") return;
+    const c = lookBack("ch"), where = (c ? c.t.replace(/\s{2,}/," · ") : "") + (curBg ? " · " + BG[curBg].name : "");
+    store(SLOTK + b.dataset.save, {st: JSON.parse(JSON.stringify(st)), where, t: Date.now()});
+    drawSlots(true); const row = $("slots").querySelector('[data-k="'+b.dataset.save+'"]'); if(row) row.classList.add("flash");
+  }
+  if(b.dataset.load !== undefined){
+    const d = load(SLOTK + b.dataset.load, null); if(!d || !d.st) return;
+    st = d.st; store(SAVE, st); setSkip(false);
+    if(view==="play"){ closeMenu(); cardOn = false; if(window.VNBattle) window.VNBattle.stop(); $("battle").hidden = true; actOn = false; actSkip = null; $("game").classList.remove("acting","battling"); fx.pause(false); render(); }
+    else { $("menu").hidden = true; location.hash = "#play"; }
+  }
+});
+
+/* 갈림길 지도: game.json routes 를 나무 모양으로 그린다. 고른 적 있는 선택은 밝게, 안 와 본 갈림길은 '?'.
+   '여기서 다시'는 처음 상태에서 그 갈림길까지 가는 길의 선택(각 갈래의 첫 선택지)을 적용하고, 그 갈림길이 있는 장면 처음으로 간다 */
+function routePath(target){
+  const R = CFG.routes, walk = (id, path) => { if(id===target) return path; const nd = R.nodes[id]; for(let e=0;e<nd.out.length;e++){ const o = nd.out[e]; if(o.next){ const r = walk(o.next, path.concat([[id, e]])); if(r) return r; } } return null; };
+  return walk(R.start, []);
+}
+function drawRoutes(){
+  const R = CFG.routes, has = !!R; document.querySelectorAll("[data-routes]").forEach(el=>el.hidden = !has); if(!has) return;
+  const chOf = i => { for(let k=i;k>=0;k--) if(S[k] && S[k].ch) return S[k]; return null; };
+  // reached: 이 갈림길로 오는 갈래를 고른 적이 있는가(같은 선택지가 두 길에 나와도 지나온 길에서만 밝게)
+  const node = (id, reached) => {
+    const nd = R.nodes[id], n = S[nd.i], ref = nd.at, seenN = reached && n.c.some((_,k)=>picks.has(ref+":"+k)), ch = chOf(nd.i), chOk = ch && ch.ch <= maxCh;
+    const box = '<div class="rbox'+(seenN ? '' : ' off')+'"><small>'+esc(ch ? ch.t.replace(/\s{2,}/," · ") : "")+'</small><b>'+esc(seenN ? (n.q || U("q")) : U("notReached"))+'</b>' +
+      (seenN && chOk ? '<button type="button" class="pillbtn" data-node="'+id+'">'+esc(U("replayHere"))+'</button>' : '') + '</div>';
+    const kids = nd.out.map(o => {
+      const took = seenN && o.opts.some(k => picks.has(ref+":"+k));
+      const chips = o.opts.map(k => { const on = seenN && picks.has(ref+":"+k); return '<span class="chip'+(on?' on':'')+'">'+esc(seenN ? n.c[k].t : "?")+'</span>'; }).join("");
+      let tail;
+      if(o.next) tail = node(o.next, took);
+      else { const E = ENDS[o.end], on = endsSeen.has(o.end); tail = '<div class="rend'+(on?'':' off')+'"><small>'+esc(U("endN", o.end))+'</small><b>'+esc(on ? E.t : U("notYet"))+'</b>'+(on ? '' : '<small class="h">'+esc(E.hint)+'</small>')+'</div>'; }
+      return '<div class="re"><div class="ro">'+chips+'</div>'+tail+'</div>';
+    }).join("");
+    return '<div class="rn">'+box+'<div class="rk">'+kids+'</div></div>';
+  };
+  $("rmap").innerHTML = node(R.start, true);
+}
+$("rmap").addEventListener("click", e => {
+  const b = e.target.closest("button[data-node]"); if(!b) return;
+  const R = CFG.routes, nd = R.nodes[b.dataset.node], path = routePath(b.dataset.node); if(!nd || !path) return;
+  st = fresh();
+  path.forEach(([id, e]) => { const p = R.nodes[id], o = S[p.i].c[p.out[e].opts[0]]; st.score = (st.score||0) + (o.d||0); applyFlags(o.f); });
+  // 시작 자리: 갈림길 앞에서 가장 가까운 장면 시작·라벨·장 표지, 또는 바로 앞 연출(전투) 다음 줄. 전투를 다시 보지 않고 맥락만 읽고 고르게
+  let k = nd.i - 1; for(; k > 0; k--){ const n = S[k]; if(!n || Array.isArray(n)) continue; if(n.bg || n.lb || n.ch) break; if(n.act){ k++; break; } }
+  st.i = k; store(SAVE, st); location.hash = "#play";
+});
 
 /* ===== 4. 입력과 화면 전환 ===== */
 $("game").addEventListener("click", e => {

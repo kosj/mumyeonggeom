@@ -796,5 +796,76 @@
  },
  "head": "<meta name=\"claude:search\" content=\"The Nameless Sword (Mumyeonggeom) is a wuxia visual novel you play in the browser, in English or Korean. Read a prologue and six chapters, make choices that lead to four endings, and watch real-time 3D sword fights between chapters. Ink-and-paper visuals, living character portraits, brush-calligraphy titles. 무명검, 무협 비주얼 노벨.\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap\">",
  "ink": true,
- "default_lang": "en"
+ "default_lang": "en",
+ "routes": {
+  "_comment": "갈림길 지도(갤러리). at = \"장 번호.그 장의 몇 번째 선택지(1부터)\". out: 고른 선택지 번호(0부터) → 다음 갈림길(next) 또는 엔딩(end). 같은 선택지가 두 길에 나오면 노드를 따로 둔다",
+  "start": "trust",
+  "nodes": {
+   "trust": {
+    "at": "6.1",
+    "out": [
+     {
+      "opts": [
+       0,
+       1
+      ],
+      "next": "hyunT"
+     },
+     {
+      "opts": [
+       2
+      ],
+      "next": "hyunA"
+     }
+    ]
+   },
+   "hyunT": {
+    "at": "7.1",
+    "out": [
+     {
+      "opts": [
+       0,
+       1
+      ],
+      "next": "last"
+     }
+    ]
+   },
+   "hyunA": {
+    "at": "7.1",
+    "out": [
+     {
+      "opts": [
+       0,
+       1
+      ],
+      "end": "D"
+     }
+    ]
+   },
+   "last": {
+    "at": "7.2",
+    "out": [
+     {
+      "opts": [
+       0
+      ],
+      "end": "A"
+     },
+     {
+      "opts": [
+       1
+      ],
+      "end": "B"
+     },
+     {
+      "opts": [
+       2
+      ],
+      "end": "C"
+     }
+    ]
+   }
+  }
+ }
 }
