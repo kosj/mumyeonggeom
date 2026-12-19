@@ -1,0 +1,438 @@
+{
+ "_comment": "주요 대사 음성 기록(2026-12-19). ElevenLabs eleven_v4, 한 줄에 한 테이크. 대본 줄 끝의 !v_lNN 이 이 파일의 id다. 다시 만들 때 같은 voice_id·태그를 쓴다. 후처리: 앞뒤 무음 자르기 → loudnorm I=-18 → 모노 80kbps mp3.",
+ "flow": {
+  "elevenlabs_flow_id": "OcdWusNbNfMblGNMX582",
+  "model_id": "eleven_v4"
+ },
+ "voices": {
+  "fa": {
+   "ko": "8G6jifm9f1BhHXadvwOt",
+   "en": "88GwWRsawoO01iRL6NA7"
+  },
+  "mj": {
+   "ko": "5V2uWsOsumN3Tb0gFgeS",
+   "en": "kU0SNMyM92RlG0SDPUml"
+  },
+  "sh": {
+   "ko": "C8wapvyN9l4hpcV2PDTf",
+   "en": "5pJCjxbI4KUCCmh7dXJO"
+  },
+  "bh": {
+   "ko": "bLwpKRyJxTJRXrOyGgDl",
+   "en": "toTLHHnxCSz4zybqGt9v"
+  },
+  "co": {
+   "ko": "UmYoqGlufKxhJ6NCx5Mv",
+   "en": "lgg47H5WgxU4qMHWAnPb"
+  },
+  "ng": {
+   "ko": "w5lItzLdYvX99qFNZg2J",
+   "en": "6Mji9XXj7rDk1fdwYIhZ"
+  }
+ },
+ "lines": [
+  {
+   "id": "v_l01",
+   "s_index": 8,
+   "who": "아버지",
+   "voice": "fa",
+   "tags": "calm, low, fatherly, gentle",
+   "ko": "그래. 무서울수록 길게 내쉬는 거다. 검은 그다음이야.",
+   "en": "Good. The more afraid you are, the longer you breathe out. The sword comes after.",
+   "gen": {
+    "ko": "IiMPupS58i2b8bBUm7ST",
+    "en": "zSkH7yJF98Vcps9VgUjW"
+   }
+  },
+  {
+   "id": "v_l02",
+   "s_index": 27,
+   "who": "사형",
+   "voice": "bh",
+   "tags": "urgent, young man, shouting over fire, desperate",
+   "ko": "돌아보지 마. 넌 살아야 한다, 무진아.",
+   "en": "Don't look back. You have to live, Mujin.",
+   "gen": {
+    "ko": "sm9XYGn6PDSs5HAPilfm",
+    "en": "Dom3rUHfpfqcl8tOLpcG"
+   }
+  },
+  {
+   "id": "v_l03",
+   "s_index": 35,
+   "who": "삿갓 노인",
+   "voice": "co",
+   "tags": "old man, gruff, low, firm",
+   "ko": "가면 죽는다. 죽은 놈은 아무것도 못 해.",
+   "en": "Go and you die. A dead boy can't do a thing.",
+   "gen": {
+    "ko": "AS8uSvJzCx1you0MbM0U",
+    "en": "xCOTvdrFLgOaHQXrh4bO"
+   }
+  },
+  {
+   "id": "v_l04",
+   "s_index": 59,
+   "who": "취옹",
+   "voice": "co",
+   "tags": "old man, serious, slow, teaching",
+   "ko": "내공으로 치는 놈은 힘이 다하면 끝이다. 숨으로 치는 놈은 숨이 붙어 있는 한 끝이 없지.",
+   "en": "A man who strikes with inner energy is finished when his strength runs out. A man who strikes with breath never runs out, as long as he breathes.",
+   "gen": {
+    "ko": "UsjJ3q2xuL6KPWVwQrid",
+    "en": "wfpPxooEVrqvLWrx77Ki"
+   }
+  },
+  {
+   "id": "v_l05",
+   "s_index": 69,
+   "who": "무진",
+   "voice": "mj",
+   "tags": "young man, breathless, overjoyed",
+   "ko": "됐다… 됐습니다, 스승님!",
+   "en": "I did it... I did it, Master!",
+   "gen": {
+    "ko": "HK3QvGbnKdkiCfXchLkD",
+    "en": "tRasj3iWsUo0lLdneemN"
+   }
+  },
+  {
+   "id": "v_l06",
+   "s_index": 78,
+   "who": "취옹",
+   "voice": "co",
+   "tags": "old man, grave, quiet",
+   "ko": "하나만 약속해라. 낙양엔 가지 마라. 무림맹 근처엔 얼씬도 마.",
+   "en": "Promise me one thing. Don't go to Luoyang. Don't go anywhere near the Martial Alliance.",
+   "gen": {
+    "ko": "AuoyiuE2A5OWmX3bzJLh",
+    "en": "gpaEgSifD57bw5SHr8kr"
+   }
+  },
+  {
+   "id": "v_l07",
+   "s_index": 99,
+   "who": "설하",
+   "voice": "sh",
+   "tags": "young woman, gentle, warm, slightly surprised",
+   "ko": "됐어요. 고마워요. 손이… 따뜻하네요. 아이가 덜 무서워했어요.",
+   "en": "There. Thank you. Your hands... are warm. He was less frightened.",
+   "gen": {
+    "ko": "KLqLr2dTQBnPZadTVWtu",
+    "en": "qW7sqmXccvkErjFuFBbg"
+   }
+  },
+  {
+   "id": "v_l08",
+   "s_index": 103,
+   "who": "무진",
+   "voice": "mj",
+   "tags": "hesitant, quiet",
+   "ko": "연… 무진입니다. 그냥, 무진.",
+   "en": "Yeon... Mujin. Just Mujin.",
+   "gen": {
+    "ko": "snkwuLRpwsg7bws7S2Ph",
+    "en": "c4FHJJIiGg9pyKXmqRFA"
+   }
+  },
+  {
+   "id": "v_l09",
+   "s_index": 120,
+   "who": "무진",
+   "voice": "mj",
+   "tags": "firm, protective, low",
+   "ko": "물러서 계십시오, 설하 님.",
+   "en": "Stand back, Lady Seolha.",
+   "gen": {
+    "ko": "5SmpdU0dt2fSkuFNfOTp",
+    "en": "BvjfYeD8Tdp9g4RkgoLM"
+   }
+  },
+  {
+   "id": "v_l10",
+   "s_index": 135,
+   "who": "설하",
+   "voice": "sh",
+   "tags": "serious, quiet, certain",
+   "ko": "누가 막은 거예요. 아주 정교하게, 일부러. 침 놓는 사람은 알아요. 이건 사람 손이에요.",
+   "en": "Someone sealed it. Very precisely, on purpose. Anyone who works with needles can tell. This was done by a human hand.",
+   "gen": {
+    "ko": "vpvBeCDyqass4atEfjyo",
+    "en": "lsCkf2VsPLGhLObNObnH"
+   }
+  },
+  {
+   "id": "v_l11",
+   "s_index": 156,
+   "who": "백리현",
+   "voice": "bh",
+   "tags": "choked with tears, trembling",
+   "ko": "살아 있었구나. 살아 있었어. 나는 너까지 잃은 줄 알고…",
+   "en": "You're alive. You're alive. I thought I'd lost you too...",
+   "gen": {
+    "ko": "nq3cserz9pW7TAveTSpV",
+    "en": "mqXGbccUNGd7ahjvH4wC"
+   }
+  },
+  {
+   "id": "v_l12",
+   "s_index": 170,
+   "who": "백리현",
+   "voice": "bh",
+   "tags": "confident, warm, a little condescending",
+   "ko": "내공은 삼 할만 쓰마. 마음껏 들어오너라.",
+   "en": "I'll use only thirty percent of my inner energy. Come at me with everything you have.",
+   "gen": {
+    "ko": "PhAZD4THnLM6ZhIP9Z9s",
+    "en": "0oEE0H2PwgRGhsjEOvRk"
+   }
+  },
+  {
+   "id": "v_l13",
+   "s_index": 182,
+   "who": "무진",
+   "voice": "mj",
+   "tags": "angry, hurt",
+   "ko": "무슨 말입니까. 사형은 내게 남은 단 하나의 가족입니다.",
+   "en": "What are you saying? He's the only family I have left.",
+   "gen": {
+    "ko": "i1MCMzw1A261PPeHru70",
+    "en": "GveHafW0aG7amACg40hL"
+   }
+  },
+  {
+   "id": "v_l14",
+   "s_index": 191,
+   "who": "설하",
+   "voice": "sh",
+   "tags": "soft, wistful, smiling through tears",
+   "ko": "아무도 내 성을 묻지 않는 곳에서.",
+   "en": "Somewhere no one asks my family name.",
+   "gen": {
+    "ko": "Pl1DyjOemfqJfb5qcns2",
+    "en": "EKh9WQuPMrRHaVSk0gJM"
+   }
+  },
+  {
+   "id": "v_l15",
+   "s_index": 217,
+   "who": "무진",
+   "voice": "mj",
+   "tags": "sobbing, betrayed, desperate",
+   "ko": "사형이… 사형이 그 손으로 날 살렸잖아…!",
+   "en": "You... you saved me with that hand...!",
+   "gen": {
+    "ko": "I6a6UhAna2mY4JYml7FF",
+    "en": "xEhTms45EtWmElERsUUr"
+   }
+  },
+  {
+   "id": "v_l16",
+   "s_index": 218,
+   "who": "백리현",
+   "voice": "bh",
+   "tags": "cold, quiet, smirking",
+   "ko": "살렸지. 네가 비급일지도 몰랐으니까.",
+   "en": "I did. Because you might have been the manual.",
+   "gen": {
+    "ko": "dLKdxOewWctBy0w4MMys",
+    "en": "psiBCm9T0rZDvvqSlaNa"
+   }
+  },
+  {
+   "id": "v_l17",
+   "s_index": 222,
+   "who": "무진",
+   "voice": "mj",
+   "tags": "screaming in rage and grief",
+   "ko": "백리현—!!",
+   "en": "Baekri Hyeon—!!",
+   "gen": {
+    "ko": "qFG71rrxsZwUfgHDkL7o",
+    "en": "1zHLTaSLOTux0GJPsKIv"
+   }
+  },
+  {
+   "id": "v_l18",
+   "s_index": 227,
+   "who": "백리현",
+   "voice": "bh",
+   "tags": "cold, mocking, unhurried",
+   "ko": "숨으로 치는 검이라. 재미있었다. 허나 강호는 내공이다, 무진아.",
+   "en": "A sword that strikes with breath. Amusing. But the martial world runs on inner energy, Mujin.",
+   "gen": {
+    "ko": "mYfE3wyiUgGeNA4NAOYa",
+    "en": "Hc3u93QvlspkZwbJuTuG"
+   }
+  },
+  {
+   "id": "v_l19",
+   "s_index": 250,
+   "who": "설하",
+   "voice": "sh",
+   "tags": "serious, steady, bracing herself",
+   "ko": "그리고 나는 그냥 설하가 아니에요. 월설하. 흑월교주의 딸이에요.",
+   "en": "And I'm not just Seolha. I'm Wol Seolha. The daughter of the Black Moon Cult's leader.",
+   "gen": {
+    "ko": "1AhtxAeJY53ijBz746Nf",
+    "en": "5nWxSafvZhnZ3snYRPdv"
+   }
+  },
+  {
+   "id": "v_l20",
+   "s_index": 254,
+   "who": "설하",
+   "voice": "sh",
+   "tags": "crying softly, ashamed",
+   "ko": "처음부터 말했어야 했는데… 당신이 그런 눈으로 날 볼까 봐, 무서워서.",
+   "en": "I should have told you from the start... I was afraid you'd look at me with those eyes.",
+   "gen": {
+    "ko": "pmoT4EF3IJoT5LstulnF",
+    "en": "nyyJxrLEr0i1I44Pr4yg"
+   }
+  },
+  {
+   "id": "v_l21",
+   "s_index": 270,
+   "who": "취옹",
+   "voice": "co",
+   "tags": "old man, grave, deliberate",
+   "ko": "네 단전을 막은 것은 네 아비다. 살리려고 막은 것이 아니다. 완성하려고 막은 것이다.",
+   "en": "It was your father who sealed your dantian. Not to save you. To complete you.",
+   "gen": {
+    "ko": "yMB7UgiNU1SPrvDT6Bd5",
+    "en": "brDQctKOUJLfu0iuudpr"
+   }
+  },
+  {
+   "id": "v_l22",
+   "s_index": 272,
+   "who": "취옹",
+   "voice": "co",
+   "tags": "old man, calm, solemn",
+   "ko": "무명검결에는 책이 없다. '내공을 버린 자만이 닿는 검.' 그게 전부다.",
+   "en": "The Nameless Sword Manual has no book. 'A sword only those who abandon inner energy can reach.' That is all it is.",
+   "gen": {
+    "ko": "wFHY6vTobuYnCZvJsUeO",
+    "en": "5HuytGk5gBdtPI2loWad"
+   }
+  },
+  {
+   "id": "v_l23",
+   "s_index": 291,
+   "who": "남궁혁",
+   "voice": "ng",
+   "tags": "booming, commanding, addressing a crowd of thousands",
+   "ko": "흑월교의 죄는 하늘에 닿았다! 청운문 일백이십의 원혼이 아직 눈을 감지 못했다!",
+   "en": "The Black Moon Cult's crimes reach to the heavens! The hundred and twenty souls of the Cheongun Sect still cannot rest!",
+   "gen": {
+    "ko": "zfkuuyPTTDc5thZUaced",
+    "en": "ijSgTFr5JyUvXMXnzPOl"
+   }
+  },
+  {
+   "id": "v_l24",
+   "s_index": 306,
+   "who": "백리현",
+   "voice": "bh",
+   "tags": "screaming, broken, sobbing",
+   "ko": "나는 다 버렸다! 사부도, 문중도, 너도! 다 버리고 얻은 내공인데!",
+   "en": "I gave up everything! Master, the sect, you! I gave it all up for this inner energy!",
+   "gen": {
+    "ko": "5OA2wMIoY9La3ValaAy2",
+    "en": "JOH2fMsY9NKYwbb4PZtU"
+   }
+  },
+  {
+   "id": "v_l25",
+   "s_index": 307,
+   "who": "무진",
+   "voice": "mj",
+   "tags": "quiet, sad, gentle",
+   "ko": "사형은 버린 게 아니야. 쥔 거지. 너무 많이.",
+   "en": "You didn't give anything up, Brother. You grabbed. Too much.",
+   "gen": {
+    "ko": "fDrLs4PoxLkVHo0jYDft",
+    "en": "GU1fSvKyGK7baY0otHvO"
+   }
+  },
+  {
+   "id": "v_l26",
+   "s_index": 313,
+   "who": "남궁혁",
+   "voice": "ng",
+   "tags": "cold, arrogant, menacing calm",
+   "ko": "연태경도 그 검으로 나를 이기지 못했다. 서른다섯의 칼과 벗의 배신 앞에선 숨 쉴 틈이 없었거든.",
+   "en": "Yeon Taegyeong couldn't beat me with that sword either. Against thirty-five blades and a friend's betrayal, he had no room to breathe.",
+   "gen": {
+    "ko": "yPNCl5l2sTKTbb8GL9Hu",
+    "en": "qJfuuLWnKNuDT7s87Neu"
+   }
+  },
+  {
+   "id": "v_l27",
+   "s_index": 325,
+   "who": "무진",
+   "voice": "mj",
+   "tags": "anguished scream, crying",
+   "ko": "설하! 왜… 내가 당신을 믿지 않았는데, 왜!",
+   "en": "Seolha! Why... I didn't trust you, so why!",
+   "gen": {
+    "ko": "Tcow1hWEL41m9NSKYJxU",
+    "en": "jO7qWG46lMnRe6KAzx5e"
+   }
+  },
+  {
+   "id": "v_l28",
+   "s_index": 326,
+   "who": "설하",
+   "voice": "sh",
+   "tags": "dying, faint whisper, smiling",
+   "ko": "의원은… 환자를, 끝까지…",
+   "en": "A physician... sees her patient... through to the...",
+   "gen": {
+    "ko": "tzU4setoJudAKcm2yV3g",
+    "en": "OtpnyUobHSXWtN5yXuag"
+   }
+  },
+  {
+   "id": "v_l29",
+   "s_index": 339,
+   "who": "남궁혁",
+   "voice": "ng",
+   "tags": "furious, spitting, defeated",
+   "ko": "네 이놈… 죽여라. 죽여서 네 아비 곁에 이름이라도 올려 봐라!",
+   "en": "You little... Kill me. Kill me, and maybe your name goes up beside your father's!",
+   "gen": {
+    "ko": "bWt1a2qyupjRrpxo8zJK",
+    "en": "vailgysLr9vPYG3asZFa"
+   }
+  },
+  {
+   "id": "v_l30",
+   "s_index": 359,
+   "who": "설하",
+   "voice": "sh",
+   "tags": "crying, quiet, heartbroken",
+   "ko": "나는 이름 없던 당신이 좋았는데.",
+   "en": "I liked you better when you had no name.",
+   "gen": {
+    "ko": "q2PDweXoxmEFbxWYRWMX",
+    "en": "VgH5u8F6ziLZ0YMT7cz8"
+   }
+  },
+  {
+   "id": "v_l31",
+   "s_index": "255.0.2",
+   "who": "설하",
+   "voice": "sh",
+   "tags": "crying and laughing at once, tender",
+   "ko": "바보… 정말, 바보 같은 사람.",
+   "en": "Idiot... You really are an idiot.",
+   "gen": {
+    "ko": "qqzufi3237yjhDBQuxEn",
+    "en": "exT3HObpQfAa5ZFB21hJ"
+   }
+  }
+ ]
+}

@@ -98,7 +98,8 @@
      "sad",
      "ang",
      "sur",
-     "ser"
+     "ser",
+     "cry"
     ],
     "side": "left",
     "blink": true,
@@ -107,17 +108,23 @@
      "emb": "s",
      "thk": "ser",
      "tir": "sad",
-     "cry": "sad",
      "l": "s"
     },
     "noblink": [
      "sad",
      "ang",
      "sur",
-     "ser"
+     "ser",
+     "cry"
     ],
     "bex": [
      "s"
+    ],
+    "mex": [
+     "n",
+     "s",
+     "sad",
+     "cry"
     ]
    },
    "names": {
@@ -133,13 +140,13 @@
      "sad",
      "sur",
      "ser",
-     "emb"
+     "emb",
+     "cry",
+     "tsm"
     ],
     "side": "right",
     "blink": true,
     "map": {
-     "tsm": "s",
-     "cry": "sad",
      "wor": "sad",
      "tir": "sad",
      "thk": "ser",
@@ -147,12 +154,20 @@
     },
     "noblink": [
      "sur",
-     "ser"
+     "ser",
+     "cry",
+     "tsm"
     ],
     "bex": [
      "s",
      "sad",
      "emb"
+    ],
+    "mex": [
+     "s",
+     "ser",
+     "cry",
+     "tsm"
     ]
    },
    "names": {
@@ -166,24 +181,31 @@
      "n",
      "s",
      "smk",
-     "ang"
+     "ang",
+     "sur",
+     "cry"
     ],
     "side": "right",
     "blink": true,
     "map": {
      "tsm": "s",
-     "cry": "ang",
-     "pan": "ang",
-     "sur": "n",
+     "pan": "sur",
      "thk": "n",
      "ser": "n"
     },
     "noblink": [
      "smk",
-     "ang"
+     "ang",
+     "sur",
+     "cry"
     ],
     "bex": [
      "s"
+    ],
+    "mex": [
+     "n",
+     "smk",
+     "cry"
     ]
    },
    "names": {
@@ -212,7 +234,11 @@
      "cry": "sad",
      "thk": "ser"
     },
-    "bex": []
+    "bex": [],
+    "mex": [
+     "n",
+     "ser"
+    ]
    },
    "names": {
     "en": "Chwiong"
@@ -236,6 +262,9 @@
     ],
     "bex": [
      "smk"
+    ],
+    "mex": [
+     "n"
     ]
    },
    "names": {
@@ -568,6 +597,254 @@
   "v_name_en": {
    "file": "audio/v_name_en.mp3",
    "vol": 1
+  },
+  "v_l01": {
+   "file": "audio/v_l01.mp3",
+   "vol": 1
+  },
+  "v_l01_en": {
+   "file": "audio/v_l01_en.mp3",
+   "vol": 1
+  },
+  "v_l02": {
+   "file": "audio/v_l02.mp3",
+   "vol": 1
+  },
+  "v_l02_en": {
+   "file": "audio/v_l02_en.mp3",
+   "vol": 1
+  },
+  "v_l03": {
+   "file": "audio/v_l03.mp3",
+   "vol": 1
+  },
+  "v_l03_en": {
+   "file": "audio/v_l03_en.mp3",
+   "vol": 1
+  },
+  "v_l04": {
+   "file": "audio/v_l04.mp3",
+   "vol": 1
+  },
+  "v_l04_en": {
+   "file": "audio/v_l04_en.mp3",
+   "vol": 1
+  },
+  "v_l05": {
+   "file": "audio/v_l05.mp3",
+   "vol": 1
+  },
+  "v_l05_en": {
+   "file": "audio/v_l05_en.mp3",
+   "vol": 1
+  },
+  "v_l06": {
+   "file": "audio/v_l06.mp3",
+   "vol": 1
+  },
+  "v_l06_en": {
+   "file": "audio/v_l06_en.mp3",
+   "vol": 1
+  },
+  "v_l07": {
+   "file": "audio/v_l07.mp3",
+   "vol": 1
+  },
+  "v_l07_en": {
+   "file": "audio/v_l07_en.mp3",
+   "vol": 1
+  },
+  "v_l08": {
+   "file": "audio/v_l08.mp3",
+   "vol": 1
+  },
+  "v_l08_en": {
+   "file": "audio/v_l08_en.mp3",
+   "vol": 1
+  },
+  "v_l09": {
+   "file": "audio/v_l09.mp3",
+   "vol": 1
+  },
+  "v_l09_en": {
+   "file": "audio/v_l09_en.mp3",
+   "vol": 1
+  },
+  "v_l10": {
+   "file": "audio/v_l10.mp3",
+   "vol": 1
+  },
+  "v_l10_en": {
+   "file": "audio/v_l10_en.mp3",
+   "vol": 1
+  },
+  "v_l11": {
+   "file": "audio/v_l11.mp3",
+   "vol": 1
+  },
+  "v_l11_en": {
+   "file": "audio/v_l11_en.mp3",
+   "vol": 1
+  },
+  "v_l12": {
+   "file": "audio/v_l12.mp3",
+   "vol": 1
+  },
+  "v_l12_en": {
+   "file": "audio/v_l12_en.mp3",
+   "vol": 1
+  },
+  "v_l13": {
+   "file": "audio/v_l13.mp3",
+   "vol": 1
+  },
+  "v_l13_en": {
+   "file": "audio/v_l13_en.mp3",
+   "vol": 1
+  },
+  "v_l14": {
+   "file": "audio/v_l14.mp3",
+   "vol": 1
+  },
+  "v_l14_en": {
+   "file": "audio/v_l14_en.mp3",
+   "vol": 1
+  },
+  "v_l15": {
+   "file": "audio/v_l15.mp3",
+   "vol": 1
+  },
+  "v_l15_en": {
+   "file": "audio/v_l15_en.mp3",
+   "vol": 1
+  },
+  "v_l16": {
+   "file": "audio/v_l16.mp3",
+   "vol": 1
+  },
+  "v_l16_en": {
+   "file": "audio/v_l16_en.mp3",
+   "vol": 1
+  },
+  "v_l17": {
+   "file": "audio/v_l17.mp3",
+   "vol": 1
+  },
+  "v_l17_en": {
+   "file": "audio/v_l17_en.mp3",
+   "vol": 1
+  },
+  "v_l18": {
+   "file": "audio/v_l18.mp3",
+   "vol": 1
+  },
+  "v_l18_en": {
+   "file": "audio/v_l18_en.mp3",
+   "vol": 1
+  },
+  "v_l19": {
+   "file": "audio/v_l19.mp3",
+   "vol": 1
+  },
+  "v_l19_en": {
+   "file": "audio/v_l19_en.mp3",
+   "vol": 1
+  },
+  "v_l20": {
+   "file": "audio/v_l20.mp3",
+   "vol": 1
+  },
+  "v_l20_en": {
+   "file": "audio/v_l20_en.mp3",
+   "vol": 1
+  },
+  "v_l21": {
+   "file": "audio/v_l21.mp3",
+   "vol": 1
+  },
+  "v_l21_en": {
+   "file": "audio/v_l21_en.mp3",
+   "vol": 1
+  },
+  "v_l22": {
+   "file": "audio/v_l22.mp3",
+   "vol": 1
+  },
+  "v_l22_en": {
+   "file": "audio/v_l22_en.mp3",
+   "vol": 1
+  },
+  "v_l23": {
+   "file": "audio/v_l23.mp3",
+   "vol": 1
+  },
+  "v_l23_en": {
+   "file": "audio/v_l23_en.mp3",
+   "vol": 1
+  },
+  "v_l24": {
+   "file": "audio/v_l24.mp3",
+   "vol": 1
+  },
+  "v_l24_en": {
+   "file": "audio/v_l24_en.mp3",
+   "vol": 1
+  },
+  "v_l25": {
+   "file": "audio/v_l25.mp3",
+   "vol": 1
+  },
+  "v_l25_en": {
+   "file": "audio/v_l25_en.mp3",
+   "vol": 1
+  },
+  "v_l26": {
+   "file": "audio/v_l26.mp3",
+   "vol": 1
+  },
+  "v_l26_en": {
+   "file": "audio/v_l26_en.mp3",
+   "vol": 1
+  },
+  "v_l27": {
+   "file": "audio/v_l27.mp3",
+   "vol": 1
+  },
+  "v_l27_en": {
+   "file": "audio/v_l27_en.mp3",
+   "vol": 1
+  },
+  "v_l28": {
+   "file": "audio/v_l28.mp3",
+   "vol": 1
+  },
+  "v_l28_en": {
+   "file": "audio/v_l28_en.mp3",
+   "vol": 1
+  },
+  "v_l29": {
+   "file": "audio/v_l29.mp3",
+   "vol": 1
+  },
+  "v_l29_en": {
+   "file": "audio/v_l29_en.mp3",
+   "vol": 1
+  },
+  "v_l30": {
+   "file": "audio/v_l30.mp3",
+   "vol": 1
+  },
+  "v_l30_en": {
+   "file": "audio/v_l30_en.mp3",
+   "vol": 1
+  },
+  "v_l31": {
+   "file": "audio/v_l31.mp3",
+   "vol": 1
+  },
+  "v_l31_en": {
+   "file": "audio/v_l31_en.mp3",
+   "vol": 1
   }
  },
  "chapters": {
@@ -731,6 +1008,12 @@
     0.1377,
     0.1993,
     0.0596
+   ],
+   "mouth": [
+    0.408,
+    0.181,
+    0.1563,
+    0.0781
    ]
   },
   "sh": {
@@ -746,6 +1029,12 @@
     0.1495,
     0.2531,
     0.0858
+   ],
+   "mouth": [
+    0.395,
+    0.2126,
+    0.1649,
+    0.0749
    ]
   },
   "bh": {
@@ -761,6 +1050,12 @@
     0.1409,
     0.2038,
     0.062
+   ],
+   "mouth": [
+    0.4091,
+    0.175,
+    0.1758,
+    0.0895
    ]
   },
   "co": {
@@ -776,6 +1071,12 @@
     0.1175,
     0.2038,
     0.062
+   ],
+   "mouth": [
+    0.3746,
+    0.144,
+    0.2127,
+    0.1383
    ]
   },
   "ng": {
@@ -791,6 +1092,12 @@
     0.1493,
     0.2016,
     0.05
+   ],
+   "mouth": [
+    0.423,
+    0.1738,
+    0.1497,
+    0.0977
    ]
   }
  },

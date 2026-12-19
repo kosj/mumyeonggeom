@@ -664,6 +664,7 @@ html[lang=en] .polaroid span{font-size:clamp(14px,1.6vw,19px);line-height:1.15;b
     </div>
     <label class="field" for="volB"><span data-i="volB">배경음 크기</span><input type="range" id="volB" min="0" max="100" step="5"></label>
     <label class="field" for="volS"><span data-i="volS">효과음 크기</span><input type="range" id="volS" min="0" max="100" step="5"></label>
+    <label class="field" for="volV"><span data-i="volV">음성 크기</span><input type="range" id="volV" min="0" max="100" step="5"></label>
     <div class="foot">
       <button type="button" class="pillbtn" id="toTitle" data-game data-i="toTitle">타이틀로</button>
       <button type="button" class="pillbtn" id="menuClose" aria-pressed="true" data-i="close">닫기</button>
@@ -686,7 +687,7 @@ html[lang=en] .polaroid span{font-size:clamp(14px,1.6vw,19px);line-height:1.15;b
 <script>
 /* ===== 1. 데이터 ===== */
 // 이 부분은 tools/build.py 가 game.json, script/, i18n/ 으로 만듭니다. 직접 고치지 마세요.
-const CFG = {"id":"mumyeonggeom","langs":["ko","en"],"default_lang":"en","protagonist":"무진","book_speaker":"쪽지","cover":"peak","default_bgm":"calm","heart":{"start":3,"range":7,"high":6,"show":true},"album":[],"cast":[],"sprites":{"무진":{"set":"mj","ex":["n","s","sad","ang","sur","ser"],"side":"left","blink":true,"map":{"pout":"ser","emb":"s","thk":"ser","tir":"sad","cry":"sad","l":"s"},"noblink":["sad","ang","sur","ser"],"bex":["s"]},"설하":{"set":"sh","ex":["n","s","sad","sur","ser","emb"],"side":"right","blink":true,"map":{"tsm":"s","cry":"sad","wor":"sad","tir":"sad","thk":"ser","smk":"s"},"noblink":["sur","ser"],"bex":["s","sad","emb"]},"백리현":{"set":"bh","ex":["n","s","smk","ang"],"side":"right","blink":true,"map":{"tsm":"s","cry":"ang","pan":"ang","sur":"n","thk":"n","ser":"n"},"noblink":["smk","ang"],"bex":["s"]},"취옹":{"set":"co","ex":["n","s","ser","sad"],"side":"right","blink":true,"noblink":["s","ser","sad"],"map":{"smk":"s","tsm":"s","cry":"sad","thk":"ser"},"bex":[]},"남궁혁":{"set":"ng","ex":["n","ang","smk"],"side":"right","blink":true,"map":{"ser":"n"},"noblink":["ang"],"bex":["smk"]}},"ink":true,"battles":{"train":{"arena":"peak","bgm":"calm","a":"mj","b":null},"bamboo":{"arena":"bamboo","bgm":"battle","a":"mj","b":"ink"},"spar":{"arena":"arena","bgm":"battle","a":"mj","b":"bh"},"betray":{"arena":"pavilion","bgm":"battle","a":"mj","b":"bh"},"awaken":{"arena":"valley","bgm":"love","a":"mjb","b":null},"hyun":{"arena":"hall","bgm":"battle","a":"mjh","b":"bh"},"final":{"arena":"hall","bgm":"final","a":"mjh","b":"ng"}},"stage_meta":{"mj":{"head":[0.4861,0.1733,0.0677],"neck":0.2604,"waist":0.6,"eye":[0.3815,0.1377,0.1993,0.0596]},"sh":{"head":[0.4896,0.2008,0.0918],"neck":0.3183,"waist":0.6,"eye":[0.3533,0.1495,0.2531,0.0858]},"bh":{"head":[0.4852,0.179,0.0766],"neck":0.2706,"waist":0.6,"eye":[0.3818,0.1409,0.2038,0.062]},"co":{"head":[0.4809,0.1547,0.0677],"neck":0.2487,"waist":0.6,"eye":[0.3623,0.1175,0.2038,0.062]},"ng":{"head":[0.5113,0.1637,0.0695],"neck":0.2498,"waist":0.6,"eye":[0.3888,0.1493,0.2016,0.05]}},"stage_off":["gate","endA","endB","endC","endD"],"routes":{"start":"trust","nodes":{"trust":{"i":255,"at":"6.1","out":[{"opts":[0,1],"next":"hyunT"},{"opts":[2],"next":"hyunA"}]},"hyunT":{"i":310,"at":"7.1","out":[{"opts":[0,1],"next":"last"}]},"hyunA":{"i":310,"at":"7.1","out":[{"opts":[0,1],"end":"D"}]},"last":{"i":341,"at":"7.2","out":[{"opts":[0],"end":"A"},{"opts":[1],"end":"B"},{"opts":[2],"end":"C"}]}}}};
+const CFG = {"id":"mumyeonggeom","langs":["ko","en"],"default_lang":"en","protagonist":"무진","book_speaker":"쪽지","cover":"peak","default_bgm":"calm","heart":{"start":3,"range":7,"high":6,"show":true},"album":[],"cast":[],"sprites":{"무진":{"set":"mj","ex":["n","s","sad","ang","sur","ser","cry"],"side":"left","blink":true,"map":{"pout":"ser","emb":"s","thk":"ser","tir":"sad","l":"s"},"noblink":["sad","ang","sur","ser","cry"],"bex":["s"],"mex":["n","s","sad","cry"]},"설하":{"set":"sh","ex":["n","s","sad","sur","ser","emb","cry","tsm"],"side":"right","blink":true,"map":{"wor":"sad","tir":"sad","thk":"ser","smk":"s"},"noblink":["sur","ser","cry","tsm"],"bex":["s","sad","emb"],"mex":["s","ser","cry","tsm"]},"백리현":{"set":"bh","ex":["n","s","smk","ang","sur","cry"],"side":"right","blink":true,"map":{"tsm":"s","pan":"sur","thk":"n","ser":"n"},"noblink":["smk","ang","sur","cry"],"bex":["s"],"mex":["n","smk","cry"]},"취옹":{"set":"co","ex":["n","s","ser","sad"],"side":"right","blink":true,"noblink":["s","ser","sad"],"map":{"smk":"s","tsm":"s","cry":"sad","thk":"ser"},"bex":[],"mex":["n","ser"]},"남궁혁":{"set":"ng","ex":["n","ang","smk"],"side":"right","blink":true,"map":{"ser":"n"},"noblink":["ang"],"bex":["smk"],"mex":["n"]}},"ink":true,"battles":{"train":{"arena":"peak","bgm":"calm","a":"mj","b":null},"bamboo":{"arena":"bamboo","bgm":"battle","a":"mj","b":"ink"},"spar":{"arena":"arena","bgm":"battle","a":"mj","b":"bh"},"betray":{"arena":"pavilion","bgm":"battle","a":"mj","b":"bh"},"awaken":{"arena":"valley","bgm":"love","a":"mjb","b":null},"hyun":{"arena":"hall","bgm":"battle","a":"mjh","b":"bh"},"final":{"arena":"hall","bgm":"final","a":"mjh","b":"ng"}},"stage_meta":{"mj":{"head":[0.4861,0.1733,0.0677],"neck":0.2604,"waist":0.6,"eye":[0.3815,0.1377,0.1993,0.0596],"mouth":[0.408,0.181,0.1563,0.0781]},"sh":{"head":[0.4896,0.2008,0.0918],"neck":0.3183,"waist":0.6,"eye":[0.3533,0.1495,0.2531,0.0858],"mouth":[0.395,0.2126,0.1649,0.0749]},"bh":{"head":[0.4852,0.179,0.0766],"neck":0.2706,"waist":0.6,"eye":[0.3818,0.1409,0.2038,0.062],"mouth":[0.4091,0.175,0.1758,0.0895]},"co":{"head":[0.4809,0.1547,0.0677],"neck":0.2487,"waist":0.6,"eye":[0.3623,0.1175,0.2038,0.062],"mouth":[0.3746,0.144,0.2127,0.1383]},"ng":{"head":[0.5113,0.1637,0.0695],"neck":0.2498,"waist":0.6,"eye":[0.3888,0.1493,0.2016,0.05],"mouth":[0.423,0.1738,0.1497,0.0977]}},"stage_off":["gate","endA","endB","endC","endD"],"routes":{"start":"trust","nodes":{"trust":{"i":255,"at":"6.1","out":[{"opts":[0,1],"next":"hyunT"},{"opts":[2],"next":"hyunA"}]},"hyunT":{"i":310,"at":"7.1","out":[{"opts":[0,1],"next":"last"}]},"hyunA":{"i":310,"at":"7.1","out":[{"opts":[0,1],"end":"D"}]},"last":{"i":341,"at":"7.2","out":[{"opts":[0],"end":"A"},{"opts":[1],"end":"B"},{"opts":[2],"end":"C"}]}}}};
 const S = [
   {"bg":"gate","fx":"snow"},
   {"ch":1,"t":"서장  눈 오는 밤"},
@@ -696,7 +697,7 @@ const S = [
   {"v":"father","cut":1},
   ["아버지","무진아. 숨을 세어라.","v_father"],
   ["무진","…하나. 둘. 셋."],
-  ["아버지","그래. 무서울수록 길게 내쉬는 거다. 검은 그다음이야."],
+  ["아버지","그래. 무서울수록 길게 내쉬는 거다. 검은 그다음이야.","v_l01"],
   ["","아버지의 손이 내 등을 짚었다. 배꼽 뒤, 한 뼘 아래. 불에 덴 듯 뜨거웠다."],
   ["무진","아버지, 아파요…!"],
   ["아버지","참아라. 이것이 네게 주는 마지막 가르침이다."],
@@ -715,7 +716,7 @@ const S = [
   ["","백리현 사형이었다. 열여섯. 문중에서 가장 재주 있고, 가장 다정했던 사람."],
   ["","사형의 손이 내 손목을 쥐었다. 따뜻했다. 나는 그 온기를 오래 의지했다."],
   ["무진","사형, 아버지가… 아버지가 아직…!"],
-  ["사형","돌아보지 마. 넌 살아야 한다, 무진아."],
+  ["사형","돌아보지 마. 넌 살아야 한다, 무진아.","v_l02"],
   ["","뒤뜰 담장 앞에서 복면 하나가 길을 막았다. 사형이 나를 눈밭으로 밀쳤다."],
   ["","구르다 고개를 들었을 때, 사형의 모습은 불길 너머로 사라지고 없었다.","fire"],
   {"c":[{"t":"아버지를 부르며 돌아선다","d":1,"r":[["","돌아섰다. 다리가 먼저 움직였다. 죽으러 가는 걸음인 줄 알면서도."],["","그때, 삿갓 쓴 그림자가 내 뒷덜미를 낚아챘다."]]},{"t":"숨을 센다. 하나, 둘, 셋","d":2,"r":[["","하나. 둘. 셋. 아버지가 시킨 대로 길게 내쉬었다. 떨림이 조금 멎었다."],["","그때, 삿갓 쓴 그림자가 소리 없이 내 앞에 내려섰다."]]},{"t":"눈 속에 웅크려 숨는다","d":0,"r":[["","눈더미에 얼굴을 묻었다. 살고 싶었다. 그것이 부끄러웠다."],["","그때, 삿갓 쓴 그림자가 눈을 헤치고 나를 꺼냈다."]]}],"q":"불타는 문중을 등지고—"},
@@ -723,7 +724,7 @@ const S = [
   ["","술 냄새가 났다. 삿갓 아래로 보이는 것은 잿빛 수염뿐이었다."],
   ["삿갓 노인","…살아 있는 게 하나는 있군."],
   ["무진","놔! 아버지한테 갈 거야!"],
-  ["삿갓 노인","가면 죽는다. 죽은 놈은 아무것도 못 해."],
+  ["삿갓 노인","가면 죽는다. 죽은 놈은 아무것도 못 해.","v_l03"],
   ["","노인은 나를 짐짝처럼 옆구리에 끼고 담을 넘었다."],
   ["","그 손이 떨리고 있었다는 것을, 나는 한참 뒤에야 떠올렸다."],
   ["","청운문 일백이십 명. 살아남은 것은 나 하나라고 했다."],
@@ -747,7 +748,7 @@ const S = [
   {"v":"","cut":1},
   ["취옹","왜 빨라졌는지 아느냐.","","n"],
   {"c":[{"t":"힘이 세졌으니까요","d":0,"r":[["취옹","틀렸다. 네 팔뚝은 세 해 전이나 지금이나 그 굵기야.","","smk"],["취옹","힘을 뺐기 때문이다. 내쉴 때 치고, 들이쉴 때 거두니까.","","n"]]},{"t":"숨에 맞춰 쳤으니까요","d":2,"r":[["취옹","호오. 반은 맞혔구나.","","s"],["취옹","내쉴 때 치고, 들이쉴 때 거둔다. 힘이 아니라 때로 치는 거다.","","n"]]},{"t":"나무가 불쌍해서, 빨리 끝내 주려고요","d":1,"r":[["취옹","푸흐흐. 그 대답은 삼십 년 만에 처음 듣는다.","","s"],["취옹","농이 아니라면 더 좋고. 쓸데없이 아프게 하지 않는 것, 그게 솜씨다.","","n"]]}],"q":"왜 빨라졌을까"},
-  ["취옹","내공으로 치는 놈은 힘이 다하면 끝이다. 숨으로 치는 놈은 숨이 붙어 있는 한 끝이 없지.","","ser"],
+  ["취옹","내공으로 치는 놈은 힘이 다하면 끝이다. 숨으로 치는 놈은 숨이 붙어 있는 한 끝이 없지.","v_l04","ser"],
   ["무진","…그게, 검입니까?","","sur"],
   ["취옹","나뭇가지 하나 주워 와라.","","n"],
   {"bg":"peak","fx":"leaf"},
@@ -757,7 +758,7 @@ const S = [
   ["취옹","숨이 다 나갔을 때, 딱 그때 벤다. 이르면 힘이 들어가고, 늦으면 숨이 찬다.","","n"],
   {"act":"battle","a":"train"},
   ["","나뭇가지 끝에서 낙엽 한 장이 둘로 갈라져 떨어졌다. 소리가 없었다."],
-  ["무진","됐다… 됐습니다, 스승님!","","l"],
+  ["무진","됐다… 됐습니다, 스승님!","v_l05","l"],
   ["취옹","팔 년 걸려 낙엽 한 장이냐. 느려 터졌군.","","s"],
   ["","그렇게 말하면서 노인은 호리병을 오래 기울였다. 웃는 얼굴을 가리려는 것처럼."],
   {"bg":"hut"},
@@ -766,7 +767,7 @@ const S = [
   {"v":"","cut":1},
   ["취옹","무진아. 넌 산을 내려가면 뭘 할 거냐.","","n"],
   {"c":[{"t":"그 밤의 복면들을 찾아 벱니다","d":-1,"r":[["취옹","…그래. 그 눈으로 팔 년을 버텼지.","","ser"],["취옹","허나 원수를 베는 검은, 원수가 죽으면 갈 데가 없다. 그건 기억해 둬라.","","n"]]},{"t":"왜 그런 일이 있었는지 알고 싶습니다","d":2,"r":[["취옹","…왜, 라.","","sad"],["취옹","아는 것이 베는 것보다 아플 때도 있다. 그래도 알고 싶으냐.","","n"],["무진","예.","","ser"]]},{"t":"모르겠습니다. 다만, 다시는 숨지 않겠습니다","d":1,"r":[["취옹","정직해서 좋구나.","","s"],["취옹","숨지 않는 것. 그것 하나만 지켜도 협객 소리는 듣는다.","","n"]]}],"q":"산을 내려가면—"},
-  ["취옹","하나만 약속해라. 낙양엔 가지 마라. 무림맹 근처엔 얼씬도 마.","","ser"],
+  ["취옹","하나만 약속해라. 낙양엔 가지 마라. 무림맹 근처엔 얼씬도 마.","v_l06","ser"],
   ["무진","왜입니까? 흑월교를 치겠다는 곳이 무림맹이잖습니까.","","thk"],
   ["취옹","…술이 떨어졌다. 자라.","","n"],
   ["","이튿날 아침, 노인은 없었다."],
@@ -787,11 +788,11 @@ const S = [
   ["설하","여기 칼 찬 사람이 또 있나요. 어깨를 눌러요. 살살, 하지만 단단히.","","n"],
   ["","아이의 가는 팔에 은침이 꽂혔다. 한 치의 떨림도 없는 손이었다."],
   ["","검은 피가 침 끝에 맺혔다. 아이의 숨이 고르게 돌아왔다."],
-  ["설하","됐어요. 고마워요. 손이… 따뜻하네요. 아이가 덜 무서워했어요.","","s"],
+  ["설하","됐어요. 고마워요. 손이… 따뜻하네요. 아이가 덜 무서워했어요.","v_l07","s"],
   ["무진","아, 아닙니다. 저는 그냥 잡고만…","","emb"],
   {"v":"","cut":1},
   ["설하","설하라고 해요. 떠돌이 의원이고요.","","n"],
-  ["무진","연… 무진입니다. 그냥, 무진.","","n"],
+  ["무진","연… 무진입니다. 그냥, 무진.","v_l08","n"],
   ["설하","성을 삼키는 사람은 둘 중 하나죠. 쫓기거나, 쫓거나.","","thk"],
   {"c":[{"t":"쫓는 쪽입니다","d":0,"r":[["설하","솔직하네요. 그럼 누굴 쫓는지는 묻지 않을게요.","","n"],["설하","대신 쫓다가 다치면 와요. 반값에 고쳐 줄 테니.","","s"]]},{"t":"의원님이야말로 이름뿐이시잖습니까","d":1,"r":[["설하","…어머.","","sur"],["설하","한 방 먹었네. 좋아요, 비긴 걸로 하죠. 그냥 무진, 그냥 설하.","","s"]],"f":[["love","+",1]]},{"t":"(대답 대신) 다음 환자는 어디입니까","d":2,"r":[["설하","…말보다 손이 먼저 가는 사람이군요. 그런 사람, 드물어요.","","s"],["설하","저쪽 할머니부터요. 따라와요.","","n"]],"f":[["love","+",1]]}],"q":"설하의 말에—"},
   ["","해 질 녘까지 서른한 명. 그녀는 한 번도 앉지 않았고, 약값을 한 푼도 받지 않았다."],
@@ -808,7 +809,7 @@ const S = [
   ["흑의인","의원 계집. 쓸데없이 사람을 살렸더군."],
   ["","복면. 검은 옷. 팔 년 전 그 밤과 같은 차림이었다."],
   ["","손이 떨렸다. 하나. 둘. 셋. …길게 내쉬었다."],
-  ["무진","물러서 계십시오, 설하 님.","","ang"],
+  ["무진","물러서 계십시오, 설하 님.","v_l09","ang"],
   {"act":"battle","a":"bamboo"},
   ["","복면이 대숲 너머로 사라졌다. 바닥에 패 하나가 떨어져 있었다."],
   ["","초승달 문양. 흑월교의 표식이라고들 하는 것."],
@@ -823,7 +824,7 @@ const S = [
   ["설하","무진. 당신 단전…","","sur"],
   ["무진","압니다. 막혔습니다. 날 때부터 그런 모양입니다.","","sad"],
   ["설하","아니에요. 이건 날 때부터가 아니에요.","","ser"],
-  ["설하","누가 막은 거예요. 아주 정교하게, 일부러. 침 놓는 사람은 알아요. 이건 사람 손이에요.","","ser"],
+  ["설하","누가 막은 거예요. 아주 정교하게, 일부러. 침 놓는 사람은 알아요. 이건 사람 손이에요.","v_l10","ser"],
   ["","대숲이 조용해졌다. 반딧불만 떠다녔다."],
   ["","등 뒤, 한 뼘 아래. 팔 년 전 아버지의 손이 닿았던 자리가 다시 뜨거워졌다."],
   {"c":[{"t":"그럴 리 없습니다. 아버지는 그런 분이…","d":0,"r":[["설하","미안해요. 내가 함부로 말했어요.","","sad"],["설하","하지만 막은 손에 미움은 없었어요. 맥에 남은 결이 조심스러워요. 아끼는 걸 싸매듯이.","","n"]]},{"t":"풀 수 있습니까","d":1,"r":[["설하","풀 수는 있어요. 그런데 풀고 싶지 않아요.","","thk"],["설하","이렇게 공들여 막았다면 이유가 있을 거예요. 이유도 모르고 푸는 건 의원이 할 짓이 아니에요.","","n"]]},{"t":"왜 막았는지, 같이 찾아 주시겠습니까","d":2,"r":[["설하","…같이요?","","sur"],["설하","낙양까지는 방향이 같으니까. 그, 그 정도는 해 줄 수 있죠.","","emb"]],"f":[["love","+",1]]}],"q":"설하의 말을 듣고—"},
@@ -844,7 +845,7 @@ const S = [
   ["백리현","무진이냐. 정말… 정말 너냐.","","tsm"],
   ["무진","사… 형?","","sur"],
   ["","그가 달려와 나를 안았다. 팔 년 전 손목을 쥐던, 그 온기였다."],
-  ["백리현","살아 있었구나. 살아 있었어. 나는 너까지 잃은 줄 알고…","","cry"],
+  ["백리현","살아 있었구나. 살아 있었어. 나는 너까지 잃은 줄 알고…","v_l11","cry"],
   ["무진","사형이야말로… 그 불 속에서 어떻게…","","cry"],
   {"v":"","cut":1},
   ["백리현","맹주님께서 거두어 주셨다. 지금은 맹주님의 양자로 검대를 맡고 있지.","","s"],
@@ -858,7 +859,7 @@ const S = [
   {"bg":"arena","fx":"petal"},
   ["","사흘 뒤, 사형은 나를 비무대로 불렀다. 구경하는 무사가 수백이었다."],
   ["백리현","겁먹지 마라. 사제의 솜씨를 사람들 앞에서 세워 주려는 거다.","","s"],
-  ["백리현","내공은 삼 할만 쓰마. 마음껏 들어오너라.","","n"],
+  ["백리현","내공은 삼 할만 쓰마. 마음껏 들어오너라.","v_l12","n"],
   ["무진","…가르침을 청합니다, 사형.","","ser"],
   {"act":"battle","a":"spar"},
   ["","비무대가 조용했다. 내 낡은 검 끝이 사형의 목 한 치 앞에 멈춰 있었다."],
@@ -870,7 +871,7 @@ const S = [
   {"bg":"garden","fx":"firefly"},
   ["","그날 밤. 후원의 연못가."],
   ["설하","무진. 당신 사형, 조심해요.","","ser"],
-  ["무진","무슨 말입니까. 사형은 내게 남은 단 하나의 가족입니다.","","ang"],
+  ["무진","무슨 말입니까. 사형은 내게 남은 단 하나의 가족입니다.","v_l13","ang"],
   ["설하","알아요. 그래서 말하는 거예요.","","sad"],
   ["설하","그 옥패… 맹주가 '큰 공을 세운 자'에게만 내리는 거예요. 열여섯 살 고아가 무슨 공으로 받았을까요.","","n"],
   {"c":[{"t":"사형을 의심하지 마십시오","d":0,"r":[["설하","…미안해요. 당신한테 그 사람은 팔 년 치 그리움이겠죠.","","sad"],["설하","그럼 이것만. 등 뒤는 내가 볼게요. 당신은 앞만 봐요.","","n"]]},{"t":"…이유를 더 말해 주십시오","d":2,"r":[["설하","비무가 끝났을 때, 그 사람 손이 떨렸어요. 기뻐서가 아니라.","","n"],["설하","나는 의원이에요. 두려워하는 손과 탐내는 손은 구별해요. 그건 탐내는 손이었어요.","","ser"],["설하","등 뒤는 내가 볼게요. 당신은 앞만 봐요.","","n"]],"f":[["love","+",1]]},{"t":"왜 그렇게까지 저를 걱정합니까","d":1,"r":[["설하","그, 그건…","","sur"],["설하","환자니까요! 맥을 짚은 사람은 끝까지 책임지는 거예요. 등 뒤는 내가 볼 테니, 당신은 앞만 봐요.","","emb"]],"f":[["love","+",1]]}],"q":"설하의 경고에—"},
@@ -879,7 +880,7 @@ const S = [
   ["설하","무진은 복수가 끝나면 뭘 하고 싶어요?","","n"],
   ["무진","…생각해 본 적 없습니다.","","thk"],
   ["설하","나는 있어요. 눈 많이 오는 골짜기에 약방을 내는 거예요. 매화나무 한 그루 심고.","","s"],
-  ["설하","아무도 내 성을 묻지 않는 곳에서.","","tsm"],
+  ["설하","아무도 내 성을 묻지 않는 곳에서.","v_l14","tsm"],
   ["","그녀도 성을 삼킨 사람이라는 것을, 나는 그제야 떠올렸다."],
   ["","묻지 않았다. 대신 곁에 앉았다. 흩어졌던 달이 다시 둥글게 모였다."],
   {"v":"","cut":1},
@@ -905,17 +906,17 @@ const S = [
   ["","강물 소리가 멎은 것 같았다."],
   ["백리현","맹주님이 약속하셨지. 문을 열면 무명검결을 함께 보게 해 주겠다고. 천하제일로 만들어 주겠다고.","","n"],
   ["백리현","나는 열여섯에 이미 문중의 누구보다 빨랐다! 그런데 사부님은 끝내 그 검을 내게 주지 않으셨어! 단전도 못 여는 아들에게는 주면서!","","ang"],
-  ["무진","사형이… 사형이 그 손으로 날 살렸잖아…!","","cry"],
-  ["백리현","살렸지. 네가 비급일지도 몰랐으니까.","","smk"],
+  ["무진","사형이… 사형이 그 손으로 날 살렸잖아…!","v_l15","cry"],
+  ["백리현","살렸지. 네가 비급일지도 몰랐으니까.","v_l16","smk"],
   ["백리현","팔 년을 찾았다. 그 늙은이가 널 숨긴 줄도 모르고. 그런데 네 발로 걸어왔구나.","","n"],
   ["","그가 웃었다. 정문 앞에서 나를 안던 그 얼굴 그대로."],
   ["","손목에 남아 있던 팔 년 전의 온기가, 그 순간 얼음이 되었다."],
-  ["무진","백리현—!!","","ang"],
+  ["무진","백리현—!!","v_l17","ang"],
   {"act":"battle","a":"betray"},
   {"v":"fall","cut":1},
   ["","검이 부러졌다. 아버지의 검이."],
   ["","삼 할이 아니었다. 십 할의 내공은 숨으로 받아낼 수 있는 것이 아니었다."],
-  ["백리현","숨으로 치는 검이라. 재미있었다. 허나 강호는 내공이다, 무진아.","","n"],
+  ["백리현","숨으로 치는 검이라. 재미있었다. 허나 강호는 내공이다, 무진아.","v_l18","n"],
   ["백리현","비급이 책이 아니라면 네 몸 어딘가에 있겠지. 시신은 천천히 건져서 살펴보마.","","s"],
   ["","발끝이 가슴을 찼다. 난간이 부서졌다.","thud"],
   ["","떨어지는 동안 달이 보였다. 연못에 떠 있던 것과 같은 달이었다."],
@@ -938,12 +939,12 @@ const S = [
   ["","달은, 왼쪽으로 기울어 있었다."],
   ["무진","설하. 이곳은…","","sur"],
   ["설하","…설매곡. 강호가 '흑월교 총단'이라고 부르는 곳이에요.","","sad"],
-  ["설하","그리고 나는 그냥 설하가 아니에요. 월설하. 흑월교주의 딸이에요.","","ser"],
+  ["설하","그리고 나는 그냥 설하가 아니에요. 월설하. 흑월교주의 딸이에요.","v_l19","ser"],
   ["","흑월교. 팔 년 동안 내가 원수라고 믿어 온 이름이었다."],
   ["설하","우리는 독을 풀지 않아요. 약을 지어요. 흑월은 '검은 달'이 아니라, 달 없는 밤에도 문을 여는 약방이라는 뜻이에요.","","n"],
   ["설하","청운문의 밤에 우리는 없었어요. 하지만 믿으라고는 못 해요. 당신에겐 증거가 없으니까.","","sad"],
-  ["설하","처음부터 말했어야 했는데… 당신이 그런 눈으로 날 볼까 봐, 무서워서.","","cry"],
-  {"c":[{"t":"믿습니다. 당신 손은 사람을 살리는 손이었습니다","d":2,"r":[["설하","…증거도 없이요?","","sur"],["무진","서른한 명을 앉지도 않고 살린 사람입니다. 그게 증거입니다.","","s"],["설하","바보… 정말, 바보 같은 사람.","","cry"]],"f":[["trust","+",1],["love","+",1]]},{"t":"증거를 보여 주십시오. 믿고 싶습니다","d":1,"r":[["설하","…그게 맞아요. 그래야 당신이에요.","","n"],["설하","그 밤 총단의 출입 장부, 약재 장부, 전부 보여 줄게요.","","ser"],["설하","그리고 한 사람. 당신이 만나야 할 사람이 와 있어요.","","n"]],"f":[["trust","+",1]]},{"t":"또 속았군요. 사형에게도, 당신에게도","d":-2,"r":[["설하","…","","cry"],["설하","그렇게 생각해도 돼요. 다만 뼈가 다 붙을 때까지만 여기 있어요. 그건 의원으로서 하는 부탁이에요.","","sad"],["","그녀는 문을 닫고 나갔다. 문 너머의 발소리는 한참 동안 멀어지지 않았다."]],"f":[["love","-",1]]}],"q":"그녀의 고백에—"},
+  ["설하","처음부터 말했어야 했는데… 당신이 그런 눈으로 날 볼까 봐, 무서워서.","v_l20","cry"],
+  {"c":[{"t":"믿습니다. 당신 손은 사람을 살리는 손이었습니다","d":2,"r":[["설하","…증거도 없이요?","","sur"],["무진","서른한 명을 앉지도 않고 살린 사람입니다. 그게 증거입니다.","","s"],["설하","바보… 정말, 바보 같은 사람.","v_l31","cry"]],"f":[["trust","+",1],["love","+",1]]},{"t":"증거를 보여 주십시오. 믿고 싶습니다","d":1,"r":[["설하","…그게 맞아요. 그래야 당신이에요.","","n"],["설하","그 밤 총단의 출입 장부, 약재 장부, 전부 보여 줄게요.","","ser"],["설하","그리고 한 사람. 당신이 만나야 할 사람이 와 있어요.","","n"]],"f":[["trust","+",1]]},{"t":"또 속았군요. 사형에게도, 당신에게도","d":-2,"r":[["설하","…","","cry"],["설하","그렇게 생각해도 돼요. 다만 뼈가 다 붙을 때까지만 여기 있어요. 그건 의원으로서 하는 부탁이에요.","","sad"],["","그녀는 문을 닫고 나갔다. 문 너머의 발소리는 한참 동안 멀어지지 않았다."]],"f":[["love","-",1]]}],"q":"그녀의 고백에—"},
   {"v":"master","cut":1},
   ["","골짜기 끝 매화나무 아래. 삿갓 쓴 노인이 눈 속에 무릎을 꿇고 있었다."],
   ["무진","스승님…?! 어떻게 여기에…","","sur"],
@@ -958,9 +959,9 @@ const S = [
   ["","팔 년 동안 나를 먹이고, 입히고, 장작을 패게 한 손. 그 손이, 그 밤의 칼 가운데 하나였다."],
   {"c":[{"t":"팔 년 동안 나를 키운 것도 당신입니다","d":2,"r":[["취옹","…그런 말을 들을 자격이 없다.","","cry"],["무진","자격은 제가 정합니다. 일어나십시오. 눈이 찹니다.","","sad"]],"f":[["mercy","+",1]]},{"t":"왜 이제야 말합니까. 왜 팔 년을 숨겼습니까","d":1,"r":[["취옹","네가 내 밥을 먹고 웃는 걸 보는 게… 좋았다. 그게 죄인 줄 알면서.","","sad"],["취옹","그리고 네 검이 익기 전에 말하면, 넌 검 대신 원한을 들 테니까.","","n"]]},{"t":"…아버지의 검으로 당신을 베어야 합니까","d":-1,"r":[["취옹","베어라. 그러려고 왔다.","","n"],["","손이 허리로 갔다. 검집은 비어 있었다. 아버지의 검은 단애각에서 부러졌다."],["무진","…벨 검도 없습니다. 그러니 살아서 갚으십시오.","","cry"]]}],"q":"무릎 꿇은 스승 앞에서—"},
   {"v":"","cut":1},
-  ["취옹","네 단전을 막은 것은 네 아비다. 살리려고 막은 것이 아니다. 완성하려고 막은 것이다.","","ser"],
+  ["취옹","네 단전을 막은 것은 네 아비다. 살리려고 막은 것이 아니다. 완성하려고 막은 것이다.","v_l21","ser"],
   ["무진","완성…?","","sur"],
-  ["취옹","무명검결에는 책이 없다. '내공을 버린 자만이 닿는 검.' 그게 전부다.","","n"],
+  ["취옹","무명검결에는 책이 없다. '내공을 버린 자만이 닿는 검.' 그게 전부다.","v_l22","n"],
   ["취옹","내공이 있으면 사람은 힘에 기댄다. 기댈 것이 없어야 숨만 남는다. 숨만 남아야 때가 보인다.","","n"],
   ["취옹","맹주가 그 검을 두려워한 까닭을 알겠느냐. 내공 이 갑자를 쌓은 자가, 숨 쉴 줄만 아는 농부에게 질 수 있다는 뜻이니까.","","ser"],
   ["","삼백 년 강호의 질서가, 깨진 독 같은 내 단전 안에 있었다."],
@@ -979,7 +980,7 @@ const S = [
   {"ch":7,"t":"제6장  무명검"},
   ["","섣달. 낙양에 눈이 내렸다. 팔 년 전 그 밤처럼."],
   ["","무림맹 대전 앞마당에 천하의 문파가 모였다. 삼천의 눈이 단상을 보고 있었다."],
-  ["남궁혁","흑월교의 죄는 하늘에 닿았다! 청운문 일백이십의 원혼이 아직 눈을 감지 못했다!","","ser"],
+  ["남궁혁","흑월교의 죄는 하늘에 닿았다! 청운문 일백이십의 원혼이 아직 눈을 감지 못했다!","v_l23","ser"],
   ["남궁혁","본 맹주는 오늘 토벌을 결의하고자 한다. 이의 있는 자는 나서라.","","n"],
   ["","아무도 나서지 않았다. 눈 밟는 소리 하나만이 사람들 사이를 갈랐다."],
   ["무진","이의 있습니다.","v_object","ser"],
@@ -994,14 +995,14 @@ const S = [
   ["","사형의 검이 눈 위에 떨어졌다. 십 할의 내공이 실린 검은, 한 번도 내게 닿지 못했다."],
   ["","받지 않았다. 맞서지 않았다. 눈이 얹히면 놓는 가지처럼 비켜서, 한 번 내쉬었을 뿐이다."],
   ["백리현","어째서… 단전도 없는 놈이, 어째서…!","","pan"],
-  ["백리현","나는 다 버렸다! 사부도, 문중도, 너도! 다 버리고 얻은 내공인데!","","cry"],
-  ["무진","사형은 버린 게 아니야. 쥔 거지. 너무 많이.","","sad"],
+  ["백리현","나는 다 버렸다! 사부도, 문중도, 너도! 다 버리고 얻은 내공인데!","v_l24","cry"],
+  ["무진","사형은 버린 게 아니야. 쥔 거지. 너무 많이.","v_l25","sad"],
   ["","반 토막 검 끝이 그의 목에 닿아 있었다."],
   ["","손목을 쥐던 온기. 문을 열던 손. 둘 다 이 사람이었다."],
   {"c":[{"t":"검을 거둔다. \"죗값은 살아서 치러\"","d":2,"r":[["백리현","…왜.","","sur"],["무진","그 밤 내 손목을 잡은 손만은 진짜였다고, 나는 믿기로 했으니까.","","n"],["","사형이 눈 위에 무너져 울었다. 열여섯 살 아이처럼."]],"f":[["mercy","+",1],["hyun","+",1]]},{"t":"벤다. \"청운문 일백이십의 이름으로\"","d":-2,"r":[["","숨을 내쉬었다. 검이 지나갔다. 소리가 없었다."],["백리현","…그래. 이게, 사부님의 검이구나.","","tsm"],["","그는 끝내 그 검을 보았다. 제 목으로."]],"f":[["kill","+",1]]}],"q":"검 끝에서—"},
   ["남궁혁","쓸모없는 것!","","ang"],
   ["","단상이 갈라졌다. 맹주가 내려섰다. 걸음마다 눈이 녹아 김이 올랐다. 내공 이 갑자."],
-  ["남궁혁","연태경도 그 검으로 나를 이기지 못했다. 서른다섯의 칼과 벗의 배신 앞에선 숨 쉴 틈이 없었거든.","","n"],
+  ["남궁혁","연태경도 그 검으로 나를 이기지 못했다. 서른다섯의 칼과 벗의 배신 앞에선 숨 쉴 틈이 없었거든.","v_l26","n"],
   ["무진","오늘은 혼자 오셨군요. 그리고 저는, 배신이라면 이미 한 번 건너왔습니다.","","ser"],
   {"act":"title","a":"雪裏無名","b":"설리무명 — 눈 속에 이름은 없다"},
   {"act":"battle","a":"final"},
@@ -1013,8 +1014,8 @@ const S = [
   ["","흰 옷자락이 내 뒤를 막아섰다."],
   ["설하","…등 뒤는, 내가 본다고 했잖아요.","v_back","tsm"],
   ["","혼자 왔다고 생각했다. 눈 위의 발자국이 하나뿐이라고. 그녀는 내 발자국만 밟으며 따라온 것이다."],
-  ["무진","설하! 왜… 내가 당신을 믿지 않았는데, 왜!","","cry"],
-  ["설하","의원은… 환자를, 끝까지…","","s"],
+  ["무진","설하! 왜… 내가 당신을 믿지 않았는데, 왜!","v_l27","cry"],
+  ["설하","의원은… 환자를, 끝까지…","v_l28","s"],
   ["","그녀의 손이 내 뺨에서 미끄러졌다. 따뜻했다. 처음 만난 날, 그녀가 내 손을 두고 했던 말처럼."],
   ["","그 뒤의 일은 잘 기억나지 않는다. 눈이 붉었고, 맹주는 다시 일어나지 못했다."],
   ["","사람들은 내 검을 '무명검'이라 불렀다. 나는 그 이름이 싫었다."],
@@ -1027,7 +1028,7 @@ const S = [
   ["취옹","증인도 있다. 위청풍. 그 밤의 서른여섯 번째 복면이다. 내 목을 걸고 말한다. 시킨 자는 남궁혁이다.","","ser"],
   ["","삼천의 웅성거림이 눈보라처럼 일었다."],
   {"v":"kneel","cut":1},
-  ["남궁혁","네 이놈… 죽여라. 죽여서 네 아비 곁에 이름이라도 올려 봐라!","","ang"],
+  ["남궁혁","네 이놈… 죽여라. 죽여서 네 아비 곁에 이름이라도 올려 봐라!","v_l29","ang"],
   ["","검 끝이 그의 이마 앞에 있었다. 팔 년이, 이 한 뼘에 있었다."],
   {"c":[{"t":"살려 둔다. 천하 앞에서 죗값을 치르게 한다","d":2,"r":[["무진","당신은 죽어서 편해질 자격이 없다. 삼천 명 앞에서, 일백이십 번 이름을 불러라.","","ser"],["","검을 거두었다. 손이 떨리지 않았다."]],"f":[["spare","+",1]]},{"t":"벤다. 아버지의 이름으로","d":-2,"r":[["","숨을 내쉬었다. 그리고 벴다."],["","눈이 붉게 물들었다. 삼천의 눈이, 이번에는 나를 두려워하며 보았다."]],"f":[["slay","+",1]]},{"t":"검을 내려놓는다. 복수도, 강호도","d":0,"r":[["","손을 폈다. 반 토막 검이 눈 속에 꽂혔다."],["무진","죗값은 여러분이 물으십시오. 제 검은 여기까지입니다.","","n"]],"f":[["leave","+",1]]}],"q":"팔 년의 끝에서—"},
   {"go":"endB","if":["slay>=1"]},
@@ -1047,7 +1048,7 @@ const S = [
   ["","삼천이 무릎을 꿇었다. 두려움으로. 팔 년 동안 맹주 앞에서 그랬던 것처럼."],
   ["","원수를 베는 검은, 원수가 죽으면 갈 데가 없다. 스승의 말이 떠올랐다."],
   ["설하","무진. 그 검… 이제 이름이 생겼어요. 사람들이 붙였어요. 두려워서.","","sad"],
-  ["설하","나는 이름 없던 당신이 좋았는데.","","cry"],
+  ["설하","나는 이름 없던 당신이 좋았는데.","v_l30","cry"],
   ["","그녀는 약 꾸러미 하나를 옥좌 곁에 내려놓고 눈 속으로 걸어갔다. 나는 부르지 못했다."],
   ["","손에 쥔 것이 너무 많아서."],
   {"end":"B"},
@@ -1077,7 +1078,7 @@ const BG = {
   "endD":{"name":"매화 아래","img":"images/anim/bg_endD.jpg","fx":"petal"}
 };
 const BGM = {"theme":{"name":"무명검","file":"audio/theme.mp3"},"calm":{"name":"운무산의 아침","file":"audio/calm.mp3"},"love":{"name":"눈 속의 매화","file":"audio/love.mp3"},"dark":{"name":"그믐","file":"audio/dark.mp3"},"sorrow":{"name":"일백이십의 이름","file":"audio/sorrow.mp3"},"battle":{"name":"검격","file":"audio/battle.mp3"},"final":{"name":"설리무명","file":"audio/final.mp3"},"ending":{"name":"새벽길","file":"audio/ending.mp3"}};
-const SFX = {"choice":{"file":"audio/choice.mp3","vol":0.8},"chapter":{"file":"audio/gong.mp3","vol":0.7},"clash":{"file":"audio/clash.mp3","vol":0.9,"fx":"flash"},"clash2":{"file":"audio/clash2.mp3","vol":0.9},"draw":{"file":"audio/draw.mp3","vol":0.85},"slash":{"file":"audio/slash.mp3","vol":0.9},"whoosh":{"file":"audio/whoosh.mp3","vol":0.8},"hit":{"file":"audio/hit.mp3","vol":0.9},"thud":{"file":"audio/thud.mp3","vol":0.9},"fire":{"file":"audio/fire.mp3","vol":0.7},"wind":{"file":"audio/wind.mp3","vol":0.6},"splash":{"file":"audio/splash.mp3","vol":0.9,"fx":"flash"},"brush":{"file":"audio/brush.mp3","vol":0.8},"breath":{"file":"audio/breath.mp3","vol":0.8},"v_open":{"file":"audio/v_open.mp3","vol":1},"v_me":{"file":"audio/v_me.mp3","vol":1},"v_object":{"file":"audio/v_object.mp3","vol":1},"v_father":{"file":"audio/v_father.mp3","vol":1},"v_back":{"file":"audio/v_back.mp3","vol":1},"v_back2":{"file":"audio/v_back2.mp3","vol":1},"v_name":{"file":"audio/v_name.mp3","vol":1},"v_open_en":{"file":"audio/v_open_en.mp3","vol":1},"v_me_en":{"file":"audio/v_me_en.mp3","vol":1},"v_object_en":{"file":"audio/v_object_en.mp3","vol":1},"v_father_en":{"file":"audio/v_father_en.mp3","vol":1},"v_back_en":{"file":"audio/v_back_en.mp3","vol":1},"v_back2_en":{"file":"audio/v_back2_en.mp3","vol":1},"v_name_en":{"file":"audio/v_name_en.mp3","vol":1}};
+const SFX = {"choice":{"file":"audio/choice.mp3","vol":0.8},"chapter":{"file":"audio/gong.mp3","vol":0.7},"clash":{"file":"audio/clash.mp3","vol":0.9,"fx":"flash"},"clash2":{"file":"audio/clash2.mp3","vol":0.9},"draw":{"file":"audio/draw.mp3","vol":0.85},"slash":{"file":"audio/slash.mp3","vol":0.9},"whoosh":{"file":"audio/whoosh.mp3","vol":0.8},"hit":{"file":"audio/hit.mp3","vol":0.9},"thud":{"file":"audio/thud.mp3","vol":0.9},"fire":{"file":"audio/fire.mp3","vol":0.7},"wind":{"file":"audio/wind.mp3","vol":0.6},"splash":{"file":"audio/splash.mp3","vol":0.9,"fx":"flash"},"brush":{"file":"audio/brush.mp3","vol":0.8},"breath":{"file":"audio/breath.mp3","vol":0.8},"v_open":{"file":"audio/v_open.mp3","vol":1},"v_me":{"file":"audio/v_me.mp3","vol":1},"v_object":{"file":"audio/v_object.mp3","vol":1},"v_father":{"file":"audio/v_father.mp3","vol":1},"v_back":{"file":"audio/v_back.mp3","vol":1},"v_back2":{"file":"audio/v_back2.mp3","vol":1},"v_name":{"file":"audio/v_name.mp3","vol":1},"v_open_en":{"file":"audio/v_open_en.mp3","vol":1},"v_me_en":{"file":"audio/v_me_en.mp3","vol":1},"v_object_en":{"file":"audio/v_object_en.mp3","vol":1},"v_father_en":{"file":"audio/v_father_en.mp3","vol":1},"v_back_en":{"file":"audio/v_back_en.mp3","vol":1},"v_back2_en":{"file":"audio/v_back2_en.mp3","vol":1},"v_name_en":{"file":"audio/v_name_en.mp3","vol":1},"v_l01":{"file":"audio/v_l01.mp3","vol":1},"v_l01_en":{"file":"audio/v_l01_en.mp3","vol":1},"v_l02":{"file":"audio/v_l02.mp3","vol":1},"v_l02_en":{"file":"audio/v_l02_en.mp3","vol":1},"v_l03":{"file":"audio/v_l03.mp3","vol":1},"v_l03_en":{"file":"audio/v_l03_en.mp3","vol":1},"v_l04":{"file":"audio/v_l04.mp3","vol":1},"v_l04_en":{"file":"audio/v_l04_en.mp3","vol":1},"v_l05":{"file":"audio/v_l05.mp3","vol":1},"v_l05_en":{"file":"audio/v_l05_en.mp3","vol":1},"v_l06":{"file":"audio/v_l06.mp3","vol":1},"v_l06_en":{"file":"audio/v_l06_en.mp3","vol":1},"v_l07":{"file":"audio/v_l07.mp3","vol":1},"v_l07_en":{"file":"audio/v_l07_en.mp3","vol":1},"v_l08":{"file":"audio/v_l08.mp3","vol":1},"v_l08_en":{"file":"audio/v_l08_en.mp3","vol":1},"v_l09":{"file":"audio/v_l09.mp3","vol":1},"v_l09_en":{"file":"audio/v_l09_en.mp3","vol":1},"v_l10":{"file":"audio/v_l10.mp3","vol":1},"v_l10_en":{"file":"audio/v_l10_en.mp3","vol":1},"v_l11":{"file":"audio/v_l11.mp3","vol":1},"v_l11_en":{"file":"audio/v_l11_en.mp3","vol":1},"v_l12":{"file":"audio/v_l12.mp3","vol":1},"v_l12_en":{"file":"audio/v_l12_en.mp3","vol":1},"v_l13":{"file":"audio/v_l13.mp3","vol":1},"v_l13_en":{"file":"audio/v_l13_en.mp3","vol":1},"v_l14":{"file":"audio/v_l14.mp3","vol":1},"v_l14_en":{"file":"audio/v_l14_en.mp3","vol":1},"v_l15":{"file":"audio/v_l15.mp3","vol":1},"v_l15_en":{"file":"audio/v_l15_en.mp3","vol":1},"v_l16":{"file":"audio/v_l16.mp3","vol":1},"v_l16_en":{"file":"audio/v_l16_en.mp3","vol":1},"v_l17":{"file":"audio/v_l17.mp3","vol":1},"v_l17_en":{"file":"audio/v_l17_en.mp3","vol":1},"v_l18":{"file":"audio/v_l18.mp3","vol":1},"v_l18_en":{"file":"audio/v_l18_en.mp3","vol":1},"v_l19":{"file":"audio/v_l19.mp3","vol":1},"v_l19_en":{"file":"audio/v_l19_en.mp3","vol":1},"v_l20":{"file":"audio/v_l20.mp3","vol":1},"v_l20_en":{"file":"audio/v_l20_en.mp3","vol":1},"v_l21":{"file":"audio/v_l21.mp3","vol":1},"v_l21_en":{"file":"audio/v_l21_en.mp3","vol":1},"v_l22":{"file":"audio/v_l22.mp3","vol":1},"v_l22_en":{"file":"audio/v_l22_en.mp3","vol":1},"v_l23":{"file":"audio/v_l23.mp3","vol":1},"v_l23_en":{"file":"audio/v_l23_en.mp3","vol":1},"v_l24":{"file":"audio/v_l24.mp3","vol":1},"v_l24_en":{"file":"audio/v_l24_en.mp3","vol":1},"v_l25":{"file":"audio/v_l25.mp3","vol":1},"v_l25_en":{"file":"audio/v_l25_en.mp3","vol":1},"v_l26":{"file":"audio/v_l26.mp3","vol":1},"v_l26_en":{"file":"audio/v_l26_en.mp3","vol":1},"v_l27":{"file":"audio/v_l27.mp3","vol":1},"v_l27_en":{"file":"audio/v_l27_en.mp3","vol":1},"v_l28":{"file":"audio/v_l28.mp3","vol":1},"v_l28_en":{"file":"audio/v_l28_en.mp3","vol":1},"v_l29":{"file":"audio/v_l29.mp3","vol":1},"v_l29_en":{"file":"audio/v_l29_en.mp3","vol":1},"v_l30":{"file":"audio/v_l30.mp3","vol":1},"v_l30_en":{"file":"audio/v_l30_en.mp3","vol":1},"v_l31":{"file":"audio/v_l31.mp3","vol":1},"v_l31_en":{"file":"audio/v_l31_en.mp3","vol":1}};
 const SCENE_AUDIO = {"gate":["sorrow",""],"hut":["calm",""],"peak":["calm",""],"inn":["calm",""],"bamboo":["dark",""],"luoyang":["theme",""],"arena":["theme",""],"garden":["love",""],"pavilion":["dark",""],"valley":["love",""],"hall":["dark",""],"endA":["ending",""],"endB":["sorrow",""],"endC":["ending",""],"endD":["sorrow",""]};
 const ENDS = {"A":{"t":"협(俠) — 이름 없는 검","img":"endA","fx":"snow","bgm":"ending","got":"설하를 믿고, 맹주를 살려 천하 앞에 세운 길.","hint":"믿어 주고, 끝에서 검을 거두어 보세요."},"B":{"t":"패(覇) — 피로 쓴 이름","img":"endB","fx":"snow","bgm":"sorrow","got":"아버지의 이름으로 맹주를 벤 길.","hint":"복수를 끝까지 밀고 가면 닿는 자리.","sad":true},"C":{"t":"은(隱) — 눈 속의 매화","img":"endC","fx":"petal","bgm":"ending","got":"복수도 강호도 내려놓고 검을 눈 속에 꽂은 길.","hint":"마지막에 쥔 것을 놓아 보세요. 마음이 깊을수록 곁에 누가 남습니다."},"D":{"t":"비(悲) — 매화는 지고","img":"endD","fx":"petal","bgm":"sorrow","got":"설매곡에서 그녀를 믿지 못한 길.","hint":"설하의 고백을 밀어내면 닿는 자리.","sad":true}};
 const AGE = {"1":"대하 17년 섣달 · 무진 열두 살","2":"팔 년 뒤 · 운무산","3":"낙양으로 가는 길","4":"낙양 · 영웅대회 열흘 전","5":"자시 · 벼랑 끝의 누각","6":"설매곡 · 깊은 겨울","7":"낙양 · 영웅대회"};
@@ -1085,7 +1086,7 @@ const AVS = new Set(["images/anim/bg_arena.jpg","images/anim/bg_bamboo.jpg","ima
 const OLD = "";
 const FACESETS = {};
 const FACE = Object.fromEntries(Object.entries(FACESETS).map(([w, l]) => [w, ch => (l.find(x => ch <= x[0]) || l[l.length - 1])[1]]));
-const I18N = {"UI":{"ko":{"continue":"이어하기","newGame":"처음부터","newNote":"한 번 더 누르면 저장을 지우고 시작","gallery":"갤러리","settings":"설정","autoBadge":"자동","gearLabel":"메뉴 열기","boxLabel":"다음 대사로 넘기기","tapStart":"눌러서 시작","playAgain":"처음부터 다시","toTitle":"타이틀로","endings":"엔딩","scenes":"장면","menuH":"잠시 멈춤","selfWorth":"협의","resume":"이어서 보기","auto":"자동 넘김","autoS":"대사를 저절로 넘깁니다","skip":"읽은 대사 건너뛰기","skipS":"이미 본 대사를 빠르게 넘깁니다(처음 보는 대사·선택지에서 멈춤)","skipBadge":"건너뛰기","log":"지난 대사","logS":"지나온 대사 다시 읽기","bare":"그림만 보기","bareS":"대사창을 잠시 숨깁니다","full":"전체 화면","fullS":"화면을 가득 채웁니다","fullNo":"이 화면에서는 쓸 수 없습니다","jump":"장 이동","locked":" · 아직","sndOn":"소리 켜짐","sndOff":"소리 꺼짐","sndS":"배경음과 효과음","emo":"감정 연출","emoS":"표정에 따라 장면의 빛과 효과가 바뀝니다","speed":"글자 속도","slow":"느리게","normal":"보통","fast":"빠르게","instant":"한 번에","volB":"배경음 크기","volS":"효과음 크기","close":"닫기","keys":"키보드: Space·Enter 넘기기, Esc 메뉴, A 자동, L 지난 대사, H 그림만 보기","lang":"언어","choice":"선택","choiceLog":"선택","think":"속마음","sms":"문자","reply":"답장","smsTag":"(문자) ","replyTag":"(답장) ","q":"어떻게 할까.","eCount":"고른 갈래에 따라 닿는 엔딩입니다. 찾은 엔딩 {0} / {1}","rollAlbum":"앨범","aCount":"엔딩을 보면 사진이 여기에 붙습니다. {0} / {1}","gCount":"이야기에서 본 장면이 여기에 모입니다. {0} / {1}","endN":"엔딩 {0}","notYet":"아직 걷지 않은 길","unseen":"아직 보지 못한 장면","rollPeople":"함께한 사람들","rollStory":"이야기","rollArt":"그림","rollSound":"소리","rollTrans":"","rollJourney":"이번 여정","rollJourneyV":"찾은 엔딩 {0} / {4} · 마음 {1} / 10 · 본 장면 {2} / {3}","rollAll":"모든 갈래를 걸었습니다","rollThanks":"함께해 주셔서 고맙습니다","slots":"저장 칸","slotEmpty":"비어 있음","slotSave":"저장","slotLoad":"불러오기","slotSaved":"저장했습니다","routes":"갈림길 지도","routesNote":"엔딩을 가르는 선택만 모았습니다. 지나온 갈림길에서 바로 다시 시작할 수 있습니다.","replayHere":"여기서 다시","notReached":"아직 오지 않은 갈림길","title":"무명검","tagline":"내공을 쌓지 못하는 몸으로, 숨 하나로 서는 검. 사랑과 배신, 그리고 이름 없는 검에 닿기까지. 서장과 전 6장, 엔딩 넷.","bookLab":"쪽지","bookName":"쪽지","rollArtV":"ElevenLabs (이벤트 컷)","rollSoundV":"ElevenLabs (대사 음성)","rollTransV":"","rollLast":"이름 붙일 것이 남아 있으면, 아직 다 비우지 못한 것이다."},"en":{"continue":"Continue","newGame":"New Game","newNote":"Tap again to erase your save and start over","gallery":"Gallery","settings":"Settings","autoBadge":"Auto","gearLabel":"Open menu","boxLabel":"Next line","tapStart":"Tap to begin","playAgain":"Play Again","toTitle":"Back to Title","endings":"Endings","scenes":"Scenes","menuH":"Paused","selfWorth":"Chivalry","resume":"Resume","auto":"Auto-advance","autoS":"Lines advance on their own","skip":"Skip read text","skipS":"Fast-forwards lines you have seen (stops at new lines and choices)","skipBadge":"Skip","log":"Backlog","logS":"Reread earlier lines","bare":"Hide Text","bareS":"Hide the text box for a moment","full":"Full Screen","fullS":"Fill the whole screen","fullNo":"Not available here","jump":"Jump to Chapter","locked":" · locked","sndOn":"Sound On","sndOff":"Sound Off","sndS":"Music and sound effects","emo":"Emotion Effects","emoS":"Scene light and effects follow the faces","speed":"Text Speed","slow":"Slow","normal":"Normal","fast":"Fast","instant":"Instant","volB":"Music Volume","volS":"Effects Volume","close":"Close","keys":"Keyboard: Space/Enter next, Esc menu, A auto, L backlog, H hide text","lang":"Language","choice":"choice","choiceLog":"Choice","think":"thinking","sms":"text","reply":"reply","smsTag":"(text) ","replyTag":"(reply) ","q":"What should I do?","eCount":"Which ending you reach depends on the paths you choose. Found {0} / {1}","rollAlbum":"Album","aCount":"Photos are pinned here as you reach endings. {0} / {1}","gCount":"Scenes you’ve seen in the story gather here. {0} / {1}","endN":"Ending {0}","notYet":"A path not yet taken","unseen":"Not seen yet","rollPeople":"Cast","rollStory":"Chapters","rollArt":"Art","rollSound":"Sound","rollTrans":"Translation","rollJourney":"This Journey","rollJourneyV":"Endings found {0} / {4} · Heart {1} / 10 · Scenes seen {2} / {3}","rollAll":"You’ve walked every path","rollThanks":"Thank you for playing","slots":"Save slots","slotEmpty":"Empty","slotSave":"Save","slotLoad":"Load","slotSaved":"Saved","routes":"Route map","routesNote":"Only the choices that decide the ending. Replay from any branch you have reached.","replayHere":"Replay from here","notReached":"Not reached yet","title":"The Nameless Sword","tagline":"A body that cannot hold inner energy, and a sword that stands on a single breath. Love, betrayal, and the road to a sword with no name. A prologue, six chapters, four endings.","bookLab":"Note","bookName":"Note","rollArtV":"ElevenLabs (event art)","rollSoundV":"ElevenLabs (voice lines)","rollTransV":"English translation: Claude","rollLast":"If anything is left to name, you have not yet emptied yourself."}},"NAMES":{"en":{"무진":"Mujin","설하":"Seolha","백리현":"Baekri Hyeon","취옹":"Chwiong","남궁혁":"Namgung Hyeok","아버지":"Father","사형":"Senior Brother","흑의인":"Man in Black","삿갓 노인":"Old Man in a Straw Hat","점소이":"Inn Boy"}},"BGN":{"en":{"gate":"Cheongun Sect · A Night of Snow","hut":"Mount Unmu · The Hut","peak":"Mount Unmu · The Cliff","inn":"Maehwa Village Inn","bamboo":"Bamboo Path · Night","luoyang":"Luoyang · The Martial Alliance","arena":"Alliance Sparring Stage","garden":"Alliance Back Garden · Night","pavilion":"Cliffside Pavilion · Midnight","valley":"Snow Plum Valley","hall":"Alliance Great Hall · Year’s End","endA":"The Dawn Road","endB":"The Empty Throne","endC":"The Nameless Apothecary","endD":"Beneath the Plum Tree"}},"BGMN":{"en":{"theme":"The Nameless Sword","calm":"Morning on Mount Unmu","love":"Plum Blossoms in the Snow","dark":"New Moon","sorrow":"A Hundred and Twenty Names","battle":"Clash of Blades","final":"Nameless in the Snow","ending":"The Dawn Road"}},"ENDS":{"en":{"A":{"t":"Chivalry (俠) — The Nameless Sword","got":"You trusted Seolha, and spared the Alliance Leader to face the world.","hint":"Trust her, and sheathe your sword at the very end."},"B":{"t":"Dominion (覇) — A Name Written in Blood","got":"You cut down the Alliance Leader in your father’s name.","hint":"Where you arrive if you carry revenge all the way through."},"C":{"t":"Seclusion (隱) — Plum Blossom in the Snow","got":"You laid down revenge and the martial world, and left your sword standing in the snow.","hint":"At the end, let go of what you hold. The deeper your heart, the more likely someone stays by your side."},"D":{"t":"Sorrow (悲) — The Plum Blossoms Fall","got":"In Snow Plum Valley, you could not bring yourself to trust her.","hint":"Where you arrive if you push away Seolha’s confession."}}},"AGE":{"en":{"1":"The 17th year of Daeha, last month · Mujin, age twelve","2":"Eight years later · Mount Unmu","3":"On the road to Luoyang","4":"Luoyang · Ten days before the Heroes’ Assembly","5":"Midnight · The pavilion at the cliff’s edge","6":"Snow Plum Valley · Deep winter","7":"Luoyang · The Heroes’ Assembly"}}};
+const I18N = {"UI":{"ko":{"continue":"이어하기","newGame":"처음부터","newNote":"한 번 더 누르면 저장을 지우고 시작","gallery":"갤러리","settings":"설정","autoBadge":"자동","gearLabel":"메뉴 열기","boxLabel":"다음 대사로 넘기기","tapStart":"눌러서 시작","playAgain":"처음부터 다시","toTitle":"타이틀로","endings":"엔딩","scenes":"장면","menuH":"잠시 멈춤","selfWorth":"협의","resume":"이어서 보기","auto":"자동 넘김","autoS":"대사를 저절로 넘깁니다","skip":"읽은 대사 건너뛰기","skipS":"이미 본 대사를 빠르게 넘깁니다(처음 보는 대사·선택지에서 멈춤)","skipBadge":"건너뛰기","log":"지난 대사","logS":"지나온 대사 다시 읽기","bare":"그림만 보기","bareS":"대사창을 잠시 숨깁니다","full":"전체 화면","fullS":"화면을 가득 채웁니다","fullNo":"이 화면에서는 쓸 수 없습니다","jump":"장 이동","locked":" · 아직","sndOn":"소리 켜짐","sndOff":"소리 꺼짐","sndS":"배경음과 효과음","emo":"감정 연출","emoS":"표정에 따라 장면의 빛과 효과가 바뀝니다","speed":"글자 속도","slow":"느리게","normal":"보통","fast":"빠르게","instant":"한 번에","volB":"배경음 크기","volS":"효과음 크기","volV":"음성 크기","close":"닫기","keys":"키보드: Space·Enter 넘기기, Esc 메뉴, A 자동, L 지난 대사, H 그림만 보기","lang":"언어","choice":"선택","choiceLog":"선택","think":"속마음","sms":"문자","reply":"답장","smsTag":"(문자) ","replyTag":"(답장) ","q":"어떻게 할까.","eCount":"고른 갈래에 따라 닿는 엔딩입니다. 찾은 엔딩 {0} / {1}","rollAlbum":"앨범","aCount":"엔딩을 보면 사진이 여기에 붙습니다. {0} / {1}","gCount":"이야기에서 본 장면이 여기에 모입니다. {0} / {1}","endN":"엔딩 {0}","notYet":"아직 걷지 않은 길","unseen":"아직 보지 못한 장면","rollPeople":"함께한 사람들","rollStory":"이야기","rollArt":"그림","rollSound":"소리","rollTrans":"","rollJourney":"이번 여정","rollJourneyV":"찾은 엔딩 {0} / {4} · 마음 {1} / 10 · 본 장면 {2} / {3}","rollAll":"모든 갈래를 걸었습니다","rollThanks":"함께해 주셔서 고맙습니다","slots":"저장 칸","slotEmpty":"비어 있음","slotSave":"저장","slotLoad":"불러오기","slotSaved":"저장했습니다","routes":"갈림길 지도","routesNote":"엔딩을 가르는 선택만 모았습니다. 지나온 갈림길에서 바로 다시 시작할 수 있습니다.","replayHere":"여기서 다시","notReached":"아직 오지 않은 갈림길","title":"무명검","tagline":"내공을 쌓지 못하는 몸으로, 숨 하나로 서는 검. 사랑과 배신, 그리고 이름 없는 검에 닿기까지. 서장과 전 6장, 엔딩 넷.","bookLab":"쪽지","bookName":"쪽지","rollArtV":"ElevenLabs (이벤트 컷)","rollSoundV":"ElevenLabs (대사 음성)","rollTransV":"","rollLast":"이름 붙일 것이 남아 있으면, 아직 다 비우지 못한 것이다."},"en":{"continue":"Continue","newGame":"New Game","newNote":"Tap again to erase your save and start over","gallery":"Gallery","settings":"Settings","autoBadge":"Auto","gearLabel":"Open menu","boxLabel":"Next line","tapStart":"Tap to begin","playAgain":"Play Again","toTitle":"Back to Title","endings":"Endings","scenes":"Scenes","menuH":"Paused","selfWorth":"Chivalry","resume":"Resume","auto":"Auto-advance","autoS":"Lines advance on their own","skip":"Skip read text","skipS":"Fast-forwards lines you have seen (stops at new lines and choices)","skipBadge":"Skip","log":"Backlog","logS":"Reread earlier lines","bare":"Hide Text","bareS":"Hide the text box for a moment","full":"Full Screen","fullS":"Fill the whole screen","fullNo":"Not available here","jump":"Jump to Chapter","locked":" · locked","sndOn":"Sound On","sndOff":"Sound Off","sndS":"Music and sound effects","emo":"Emotion Effects","emoS":"Scene light and effects follow the faces","speed":"Text Speed","slow":"Slow","normal":"Normal","fast":"Fast","instant":"Instant","volB":"Music Volume","volS":"Effects Volume","volV":"Voice Volume","close":"Close","keys":"Keyboard: Space/Enter next, Esc menu, A auto, L backlog, H hide text","lang":"Language","choice":"choice","choiceLog":"Choice","think":"thinking","sms":"text","reply":"reply","smsTag":"(text) ","replyTag":"(reply) ","q":"What should I do?","eCount":"Which ending you reach depends on the paths you choose. Found {0} / {1}","rollAlbum":"Album","aCount":"Photos are pinned here as you reach endings. {0} / {1}","gCount":"Scenes you’ve seen in the story gather here. {0} / {1}","endN":"Ending {0}","notYet":"A path not yet taken","unseen":"Not seen yet","rollPeople":"Cast","rollStory":"Chapters","rollArt":"Art","rollSound":"Sound","rollTrans":"Translation","rollJourney":"This Journey","rollJourneyV":"Endings found {0} / {4} · Heart {1} / 10 · Scenes seen {2} / {3}","rollAll":"You’ve walked every path","rollThanks":"Thank you for playing","slots":"Save slots","slotEmpty":"Empty","slotSave":"Save","slotLoad":"Load","slotSaved":"Saved","routes":"Route map","routesNote":"Only the choices that decide the ending. Replay from any branch you have reached.","replayHere":"Replay from here","notReached":"Not reached yet","title":"The Nameless Sword","tagline":"A body that cannot hold inner energy, and a sword that stands on a single breath. Love, betrayal, and the road to a sword with no name. A prologue, six chapters, four endings.","bookLab":"Note","bookName":"Note","rollArtV":"ElevenLabs (event art)","rollSoundV":"ElevenLabs (voice lines)","rollTransV":"English translation: Claude","rollLast":"If anything is left to name, you have not yet emptied yourself."}},"NAMES":{"en":{"무진":"Mujin","설하":"Seolha","백리현":"Baekri Hyeon","취옹":"Chwiong","남궁혁":"Namgung Hyeok","아버지":"Father","사형":"Senior Brother","흑의인":"Man in Black","삿갓 노인":"Old Man in a Straw Hat","점소이":"Inn Boy"}},"BGN":{"en":{"gate":"Cheongun Sect · A Night of Snow","hut":"Mount Unmu · The Hut","peak":"Mount Unmu · The Cliff","inn":"Maehwa Village Inn","bamboo":"Bamboo Path · Night","luoyang":"Luoyang · The Martial Alliance","arena":"Alliance Sparring Stage","garden":"Alliance Back Garden · Night","pavilion":"Cliffside Pavilion · Midnight","valley":"Snow Plum Valley","hall":"Alliance Great Hall · Year’s End","endA":"The Dawn Road","endB":"The Empty Throne","endC":"The Nameless Apothecary","endD":"Beneath the Plum Tree"}},"BGMN":{"en":{"theme":"The Nameless Sword","calm":"Morning on Mount Unmu","love":"Plum Blossoms in the Snow","dark":"New Moon","sorrow":"A Hundred and Twenty Names","battle":"Clash of Blades","final":"Nameless in the Snow","ending":"The Dawn Road"}},"ENDS":{"en":{"A":{"t":"Chivalry (俠) — The Nameless Sword","got":"You trusted Seolha, and spared the Alliance Leader to face the world.","hint":"Trust her, and sheathe your sword at the very end."},"B":{"t":"Dominion (覇) — A Name Written in Blood","got":"You cut down the Alliance Leader in your father’s name.","hint":"Where you arrive if you carry revenge all the way through."},"C":{"t":"Seclusion (隱) — Plum Blossom in the Snow","got":"You laid down revenge and the martial world, and left your sword standing in the snow.","hint":"At the end, let go of what you hold. The deeper your heart, the more likely someone stays by your side."},"D":{"t":"Sorrow (悲) — The Plum Blossoms Fall","got":"In Snow Plum Valley, you could not bring yourself to trust her.","hint":"Where you arrive if you push away Seolha’s confession."}}},"AGE":{"en":{"1":"The 17th year of Daeha, last month · Mujin, age twelve","2":"Eight years later · Mount Unmu","3":"On the road to Luoyang","4":"Luoyang · Ten days before the Heroes’ Assembly","5":"Midnight · The pavilion at the cliff’s edge","6":"Snow Plum Valley · Deep winter","7":"Luoyang · The Heroes’ Assembly"}}};
 /* ===== 2. 엔진 ===== */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1118,7 +1119,7 @@ const NCH = S.filter(n=>n && n.ch).length;
 const HEART = Object.assign({start:3, range:7, high:7}, CFG.heart||{});
 const heart = () => Math.max(0, Math.min(10, Math.round(HEART.start + (st.score||0)*HEART.range/Math.max(1, MAXS))));
 const BOOK = CFG.book_speaker || "\u0000";   // 이 이름의 대사는 책 페이지처럼 보여 줍니다
-let conf = Object.assign({speed:22, volB:45, volS:70, sound:true, emo:true}, load(CONF, {}));
+let conf = Object.assign({speed:22, volB:45, volS:70, volV:85, sound:true, emo:true}, load(CONF, {}));
 let seen = new Set(load(SEEN, []));
 /* 읽은 대사: 위치(대본 번호, 응답 줄 번호)를 기억해 두고, 건너뛰기를 켜면 이미 본 줄만 빠르게 넘긴다.
    처음 보는 줄·선택지·엔딩·연출(전투 등)에서는 멈춘다. 엔딩이 넷이라 두 번째 길부터 필요하다 */
@@ -1305,7 +1306,7 @@ function mixTick(){
     const t = tracks[f]; if(t.from===undefined) continue;
     const k = Math.min(1, (now - t.t0) / t.dur);
     t.g = t.to >= t.from ? t.from + (t.to - t.from)*Math.sin(k*Math.PI/2) : t.to + (t.from - t.to)*Math.cos(k*Math.PI/2);
-    t.a.volume = Math.max(0, Math.min(1, t.g*conf.volB/100));
+    t.a.volume = Math.max(0, Math.min(1, t.g*conf.volB/100*duck));
     if(k >= 1){ t.from = undefined; if(t.g <= .001){ t.g = 0; t.a.pause(); } } else busy = true;
   }
   if(!busy){ clearInterval(mixT); mixT = 0; }
@@ -1323,7 +1324,14 @@ function bgmTo(file, dur){
   fadeTo(nu, 1, dur); curTrack = nu; lastSwitch = performance.now();
 }
 function bgmStop(dur){ clearTimeout(pendT); for(const f in tracks){ const t = tracks[f]; if(t.g>0 || t.from!==undefined) fadeTo(t, 0, reduce ? 1 : (dur || 1800)); } curTrack = null; }
-function bgmVol(){ for(const f in tracks){ const t = tracks[f]; t.a.volume = Math.max(0, Math.min(1, t.g*conf.volB/100)); } }
+function bgmVol(){ for(const f in tracks){ const t = tracks[f]; t.a.volume = Math.max(0, Math.min(1, t.g*conf.volB/100*duck)); } }
+/* 음성이 나오는 동안 배경음을 조금 줄였다가(0.55배) 끝나면 0.6초에 걸쳐 되돌린다 */
+let duck = 1, duckT = 0;
+function duckTo(v){
+  clearInterval(duckT); const from = duck, t0 = performance.now(), dur = v < from ? 250 : 600;
+  if(Math.abs(v - from) < .01){ duck = v; return; }
+  duckT = setInterval(() => { const k = Math.min(1, (performance.now() - t0)/dur); duck = from + (v - from)*k; bgmVol(); if(k >= 1) clearInterval(duckT); }, 40);
+}
 function bgmWake(){ if(curTrack && curTrack.a.paused && conf.sound && view==="play") curTrack.a.play().catch(()=>{}); }
 function setBgm(id){
   const t = BGM[id]; if(!t) return;
@@ -1398,9 +1406,10 @@ function sfxWarm(){ for(const id in SFX){ const f = SFX[id]; if(f && f.file && !
 document.addEventListener("pointerdown", function w(){ document.removeEventListener("pointerdown", w, true); if(conf.sound) sfxWarm(); }, true);
 function sfx(id){
   const f = (L!==SRC && SFX[id + "_" + L]) || SFX[id];   // 음성은 언어마다 따로 둘 수 있다(v_open_en)
+  if(/^v_/.test(id)){ if(conf.sound && view==="play" && f && f.file && !away && !skipOn) voicePlay(f); return; }   // 건너뛰는 중에는 음성을 내지 않는다
   if(!conf.sound || view!=="play" || !f || !f.file || !conf.volS || away) return;
   const vol = Math.min(1, conf.volS/100*(f.vol||1));
-  if(!/^v_/.test(id)){
+  {
     const buf = sfxBuf[f.file];
     if(buf && actx && actx.state === "running"){ const src = actx.createBufferSource(), g = actx.createGain(); g.gain.value = vol; src.buffer = buf; src.connect(g).connect(actx.destination); src.start(); return; }
     sfxLoad(f.file);   // 아직 안 풀렸으면 이번만 <audio>로 내고 다음부터 버퍼로
@@ -1409,6 +1418,48 @@ function sfx(id){
   sfxLive.add(a); a.onended = () => sfxLive.delete(a);   // 긴 효과음(징, 음성)도 화면을 벗어나면 멈췄다가 돌아오면 이어지게 기억해 둔다
 }
 const sfxLive = new Set();
+/* 음성: 한 번에 한 줄만 낸다. 다음 줄로 넘기면 끊고(여느 비주얼 노벨처럼), 자동 넘김은 음성이 끝난 뒤에 넘긴다.
+   몇 줄 앞의 음성을 미리 풀어 두고(ahead), 소리 크기 곡선(1/60초마다)으로 스탠딩의 입을 여닫는다.
+   풀어 둔 소리가 없으면(file:// 등) <audio>로 내고, 입은 소리가 나는 동안 일정하게 여닫는다. */
+let voice = null, lastSaid = ""; const vOrder = [];
+function voiceSrc(id){ const f = (L!==SRC && SFX[id + "_" + L]) || SFX[id]; return f && f.file; }
+function voiceWarm(id){
+  const file = voiceSrc(id); if(!file || !conf.sound) return;
+  if(!vOrder.includes(file)){ vOrder.push(file); while(vOrder.length > 12){ const old = vOrder.shift(); if(!voice || voice.file!==old){ delete sfxBuf[old]; delete sfxLoading[old]; } } }
+  sfxLoad(file);
+}
+function envOf(buf){
+  if(buf.env) return buf.env;
+  const d = buf.getChannelData(0), hop = Math.max(1, Math.round(buf.sampleRate/60)), n = Math.ceil(d.length/hop), e = new Float32Array(n);
+  let mx = 1e-4;
+  for(let i=0; i<n; i++){ let s = 0; const a = i*hop, b = Math.min(d.length, a+hop); for(let j=a; j<b; j++) s += d[j]*d[j]; e[i] = Math.sqrt(s/Math.max(1, b-a)); if(e[i] > mx) mx = e[i]; }
+  for(let i=0; i<n; i++) e[i] = Math.min(1, e[i]/mx*1.4);
+  return buf.env = e;
+}
+function voiceDone(v){ if(voice!==v) return; voice = null; duckTo(1); }
+function voiceStop(){ const v = voice; if(!v) return; voice = null; try{ v.stop(); }catch(e){} duckTo(1); }
+function voicePlay(f){
+  voiceStop();
+  const vol = Math.min(1, conf.volV/100*(f.vol||1)); if(vol <= 0) return;
+  const buf = sfxBuf[f.file]; let v;
+  if(buf && actx && actx.state==="running"){
+    const src = actx.createBufferSource(), g = actx.createGain(), env = envOf(buf), t0 = actx.currentTime;
+    g.gain.value = vol; src.buffer = buf; src.connect(g).connect(actx.destination);
+    v = {file:f.file, stop:() => src.stop(), vol:x => { g.gain.value = Math.min(1, x*(f.vol||1)); },
+         left:() => Math.max(0, (buf.duration - (actx.currentTime - t0))*1000),
+         lvl:() => { const k = Math.floor((actx.currentTime - t0)*60); return k >= 0 && k < env.length ? env[k] : 0; }};
+    src.onended = () => voiceDone(v); src.start();
+  } else {
+    sfxLoad(f.file);
+    const a = new Audio(f.file); a.volume = vol; a.play().catch(()=>{});
+    v = {file:f.file, a, stop:() => { a.pause(); sfxLive.delete(a); }, vol:x => { a.volume = Math.min(1, x*(f.vol||1)); },
+         left:() => a.ended ? 0 : isFinite(a.duration) && a.duration ? Math.max(0, (a.duration - a.currentTime)*1000) : 1500,
+         lvl:() => a.paused ? 0 : (performance.now()/95 % 2 < 1 ? .8 : .1)};
+    a.onended = () => { sfxLive.delete(a); voiceDone(v); }; sfxLive.add(a);
+  }
+  voice = v; duckTo(.55);
+}
+window.voiceLevel = () => voice ? voice.lvl() : 0;
 function once(key, id){ if(key===lastSfxKey) return; lastSfxKey=key; sfx(id); effect(id); }
 /* 화면을 벗어나면(휴대폰 홈 버튼·앱 전환·화면 잠금, 다른 탭) 음악·빗소리·효과음과 자동 넘김을 멈추고,
    돌아오면 듣던 곡을 그 자리부터 이어 틉니다. 모바일 브라우저는 숨겨진 페이지의 소리를 스스로 멈추지 않습니다. */
@@ -1550,6 +1601,7 @@ function render(){
 function say(n){
   const who = n[0], raw = n[1], sx = n[2]||"", ex = n[3]||"n";
   let txt = raw;
+  if(raw!==lastSaid){ voiceStop(); lastSaid = raw; }   // 다른 줄로 옮겨 가면(선택지·장 이동·저장 칸 불러오기 포함) 앞 줄의 음성을 끊는다
   if(sx) once(raw, sx);
   remember(NAME(who), raw);
   Stage.say(who===BOOK ? "" : who, ex);
@@ -1579,8 +1631,9 @@ function finishType(){ clearInterval(timer); if(typeEl) typeEl.textContent = ful
 function afterType(){
   clearTimeout(autoT); const n = cur();
   if(skipOn){ skipStep(); return; }
-  if(auto && !away && view==="play" && $("menu").hidden && !(n && (n.c||n.end))) autoT = setTimeout(()=>{ if(auto && !away) advance(); }, 1400+full.length*55);
+  if(auto && !away && view==="play" && $("menu").hidden && !(n && (n.c||n.end))) autoT = setTimeout(autoGo, 1400+full.length*55);
 }
+function autoGo(){ if(!auto || away) return; const l = voice ? voice.left() : 0; if(l > 60){ autoT = setTimeout(autoGo, l + 600); return; } advance(); }
 function advance(){
   if(view!=="play" || !$("menu").hidden || !$("logm").hidden || endOn) return;
   if(actOn){ if(actSkip) actSkip(); return; }
@@ -1588,13 +1641,14 @@ function advance(){
   clearTimeout(autoT);
   if(typing){ finishType(); return; }
   if(cardOn) hideCard();
+  voiceStop();
   markRead();
   const node = S[st.i];
   if(st.reply){ st.ri++; if(st.ri>=st.reply.length){ st.reply=null; st.ri=0; st.i++; } return render(); }
   if(node.c || node.end) return;
   st.i++; render();
 }
-function restart(){ st = fresh(); lastSfxKey = ""; curBg = ""; curVar = ""; curFx = ""; setMood(""); endOn = false; $("ending").hidden = true; efx.stop(); store(SAVE, st); render(); }
+function restart(){ voiceStop(); st = fresh(); lastSfxKey = ""; curBg = ""; curVar = ""; curFx = ""; setMood(""); endOn = false; $("ending").hidden = true; efx.stop(); store(SAVE, st); render(); }
 
 /* 장면의 감정 연출: 표정 → 화면 분위기(대사가 바뀌어도 다음 표정이 올 때까지 남음) + 한 번 터지는 효과 */
 const MOOD = {sad:"blue", cry:"blue", tsm:"warm", s:"joy", l:"joy", ang:"ang", emb:"emb", wor:"dim", tir:"dim", thk:"think", ser:"ser", n:"", smk:"", pout:""};
@@ -1677,9 +1731,9 @@ function hideFace(){ $("face").hidden = true; $("box").classList.remove("hasface
 const fetched = new Set();
 function fetchImg(src){ if(!src || fetched.has(src)) return; fetched.add(src); const im = new Image(); im.decoding = "async"; im.src = src; }
 function ahead(){
-  let ch = chNow(), key = curBg;
+  let ch = chNow(), key = curBg, n = 0;
   const one = x => {
-    if(Array.isArray(x)){ if(FACE[x[0]]) fetchImg(IMG("images/face_"+FACE[x[0]](ch)+"_"+(x[3]||"n")+".webp")); return; }
+    if(Array.isArray(x)){ if(FACE[x[0]]) fetchImg(IMG("images/face_"+FACE[x[0]](ch)+"_"+(x[3]||"n")+".webp")); if(x[2] && /^v_/.test(x[2]) && n < 8) voiceWarm(x[2]); return; }
     if(!x) return;
     if(x.bg && BG[x.bg]){ key = x.bg; fetchImg(BG[x.bg].img); }
     if(x.v && key) fetchImg(bgSrc(key, x.v));
@@ -1689,7 +1743,7 @@ function ahead(){
     if(x.iff) x.iff.forEach(one);
   };
   if(st.reply) st.reply.slice(st.ri).forEach(one);
-  for(let k=st.i, n=0; k<S.length && n<36; k++, n++) one(S[k]);
+  for(let k=st.i; k<S.length && n<36; k++, n++) one(S[k]);
 }
 
 /* 책 */
@@ -1816,7 +1870,7 @@ function drawMenu(){
   $("snd").setAttribute("aria-pressed", String(conf.sound)); $("snd").firstChild.textContent = conf.sound ? U("sndOn") : U("sndOff");
   $("emoBtn").setAttribute("aria-pressed", String(conf.emo));
   document.querySelectorAll("#speedSeg button").forEach(b=>b.setAttribute("aria-pressed", String(Number(b.dataset.s)===conf.speed)));
-  $("volB").value = conf.volB; $("volS").value = conf.volS;
+  $("volB").value = conf.volB; $("volS").value = conf.volS; $("volV").value = conf.volV;
   drawSlots(inGame);
   if(inGame){
     const c = lookBack("ch"); $("menuWhere").textContent = (c ? c.t.replace(/\s{2,}/," · ") : "") + (curBg ? " · " + BG[curBg].name : "");
@@ -1951,6 +2005,7 @@ $("speedSeg").addEventListener("click", e => { const b = e.target.closest("butto
 $("volB").oninput = e => { conf.volB = Number(e.target.value); bgmVol(); store(CONF, conf); };
 $("volS").oninput = e => { conf.volS = Number(e.target.value); store(CONF, conf); ambVol(); };
 $("volS").onchange = () => { if(view==="play") sfx("choice"); };
+$("volV").oninput = e => { conf.volV = Number(e.target.value); store(CONF, conf); if(voice) voice.vol(conf.volV/100); };
 $("jump").onchange = e => { const v = Number(e.target.value); if(v>maxCh) return; const k = S.findIndex(n=>n.ch===v); if(k<0) return; st.i = k; st.reply = null; st.ri = 0; st.obg = null; closeMenu(); cardOn = false; render(); };
 $("toTitle").onclick = () => { $("menu").hidden = true; location.hash = "#title"; };
 $("mContinue").onclick = () => { location.hash = "#play"; };
@@ -2110,6 +2165,8 @@ void main(){ vec2 uv = gl_FragCoord.xy / uRes; vec2 p = (uv - 0.5) * vec2(uRes.x
    game.json: characters.<이름>.sprite = {set, ex:[가진 표정], side:"left|right", map:{표정:대신 쓸 표정}, blink:true, noblink:[눈 안 감는 표정], bex:[제 눈 감은 그림이 있는 표정]}
               stage_meta.<set> = {head:[cx,cy,r], neck, waist, eye:[x,y,w,h]}  (그림 높이·너비를 1로 본 좌표)
               scenes.<키>.stage = false 면 그 장면에서는 스탠딩을 숨긴다.
+              sprite.mex = [입 벌린 그림이 있는 표정] → images/ch/<set>_<표정>_o.webp, stage_meta.<set>.mouth = [x,y,w,h]
+              음성(v_*)이 나오는 동안 말하는 사람의 입 상자 안만 소리 크기에 따라 닫힌 입 ↔ 벌린 입으로 바꿔 그린다(립싱크).
    그림: images/ch/<set>_<표정>.webp, images/ch/<set>_blink.webp (중립 표정의 눈 감은 그림, 같은 크기), images/ch/<set>_<표정>_blink.webp (bex 표정)
    눈 감은 그림은 그 표정 그림에서 '눈만' 바꾼 것이어야 한다. 다른 표정의 눈 감은 그림을 쓰면 깜박일 때 눈썹이 그 표정으로 튄다. */
 const Stage = (() => {
@@ -2122,11 +2179,11 @@ const Stage = (() => {
     return sp.ex.includes(e) ? e : "n";
   };
   const file = (set, e) => "images/ch/" + set + "_" + e + ".webp";
-  let gl = null, c2 = null, prog = null, U_ = {}, nIdx = 0, raf = 0, last = 0, hidden = false, speaker = null, lost = false;
+  let gl = null, c2 = null, prog = null, U_ = {}, nIdx = 0, raf = 0, last = 0, hidden = false, speaker = null, talker = null, lost = false;
   const tex = new Map();
   const mk = side => ({side, who:"", set:"", cur:"", a:0, ta:0, dim:1, tdim:1, A:null, B:null, K:null, mix:1, meta:DEF,
     yaw:0, vyaw:0, tyaw:0, pit:0, vpit:0, tpit:0, rol:0, vrol:0, trol:0, hair:0, vhair:0, nod:0, ph:Math.random()*4, per:3.7+Math.random()*.9,
-    look:1+Math.random()*2, bl:0, blT:2+Math.random()*3, blink:false});
+    look:1+Math.random()*2, bl:0, blT:2+Math.random()*3, blink:false, M:null, mo:0, mt:0});
   const slots = {left: mk("left"), right: mk("right")};
   const VS = `attribute vec2 aUV; uniform vec4 uRect; uniform vec3 uHead; uniform vec2 uBody; uniform vec4 uMove; uniform vec3 uLife; uniform float uAsp; varying vec2 vUV;
 void main(){ vec2 p = aUV; vUV = aUV; float neck = uBody.x, waist = uBody.y;
@@ -2149,9 +2206,10 @@ void main(){ vec2 p = aUV; vUV = aUV; float neck = uBody.x, waist = uBody.y;
   float low = smoothstep(waist, 1.0, aUV.y);
   p.x += sin(uLife.z * 1.1 + aUV.y * 7.0) * 0.0035 * low * (0.3 + abs(aUV.x - uHead.x) * 3.0);
   gl_Position = vec4(uRect.x + p.x * uRect.z, uRect.y - p.y * uRect.w, 0.0, 1.0); }`;
-  const FS = `precision mediump float; varying vec2 vUV; uniform sampler2D uA, uB, uK; uniform float uMix, uAlpha, uDim, uBlink; uniform vec4 uEye;
+  const FS = `precision mediump float; varying vec2 vUV; uniform sampler2D uA, uB, uK, uM; uniform float uMix, uAlpha, uDim, uBlink, uTalk; uniform vec4 uEye, uMouth;
 void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
   if(uBlink > 0.0){ vec2 e = (vUV - uEye.xy) / uEye.zw; float m = smoothstep(0.0, 0.2, e.x) * smoothstep(1.0, 0.8, e.x) * smoothstep(0.0, 0.25, e.y) * smoothstep(1.0, 0.75, e.y); c = mix(c, texture2D(uK, vUV), m * uBlink); }
+  if(uTalk > 0.0){ vec2 e = (vUV - uMouth.xy) / uMouth.zw; float m = smoothstep(0.0, 0.3, e.x) * smoothstep(1.0, 0.7, e.x) * smoothstep(0.0, 0.3, e.y) * smoothstep(1.0, 0.7, e.y); c = mix(c, texture2D(uM, vUV), m * uTalk); }
   c.rgb *= uDim; gl_FragColor = c * uAlpha; }`;
   function init(){
     if(gl || c2 || !cv) return;
@@ -2163,7 +2221,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
       if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("link");
     }catch(e){ console.warn("stage: 셰이더를 만들지 못해 스탠딩을 끕니다", e); gl = null; lost = true; return; }
     gl.useProgram(prog);
-    ["uRect","uHead","uBody","uMove","uLife","uAsp","uA","uB","uK","uMix","uAlpha","uDim","uBlink","uEye"].forEach(k => U_[k] = gl.getUniformLocation(prog, k));
+    ["uRect","uHead","uBody","uMove","uLife","uAsp","uA","uB","uK","uMix","uAlpha","uDim","uBlink","uEye","uM","uTalk","uMouth"].forEach(k => U_[k] = gl.getUniformLocation(prog, k));
     const GX = 28, GY = 38, v = [], ix = [];
     for(let y=0; y<=GY; y++) for(let x=0; x<=GX; x++) v.push(x/GX, y/GY);
     for(let y=0; y<GY; y++) for(let x=0; x<GX; x++){ const a = y*(GX+1)+x, b = a+1, c = a+GX+1, d = c+1; ix.push(a,c,b, b,c,d); }
@@ -2172,7 +2230,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
     const loc = gl.getAttribLocation(prog, "aUV"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.uniform1i(U_.uA, 0); gl.uniform1i(U_.uB, 1); gl.uniform1i(U_.uK, 2);
+    gl.uniform1i(U_.uA, 0); gl.uniform1i(U_.uB, 1); gl.uniform1i(U_.uK, 2); gl.uniform1i(U_.uM, 3);
   }
   if(cv){
     cv.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; });
@@ -2201,7 +2259,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
     im.onerror = () => { o.bad = true; };
     im.src = src;
     if(tex.size > 16){   // 오래 안 쓴 그림부터 버린다
-      const live = new Set(); for(const k in slots){ const s = slots[k]; [s.A, s.B, s.K].forEach(x => x && live.add(x)); }
+      const live = new Set(); for(const k in slots){ const s = slots[k]; [s.A, s.B, s.K, s.M].forEach(x => x && live.add(x)); }
       [...tex.values()].filter(x => !live.has(x)).sort((a,b) => a.used - b.used).slice(0, tex.size - 12).forEach(x => { if(gl && x.t) gl.deleteTexture(x.t); tex.delete(x.src); });
     }
     return o;
@@ -2210,6 +2268,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
     if(!cv) return;
     const sp = SPR[who];
     for(const k in slots) slots[k].tdim = sp ? .5 : (who==="" ? .82 : .62);
+    talker = null;
     if(!sp){ kick(); return; }
     init();
     const s = slots[sp.side==="left" ? "left" : "right"], e = pick(sp, ex), src = file(sp.set, e);
@@ -2218,7 +2277,8 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
       s.blink = !!(sp.blink && s.meta.eye); s.noblink = sp.noblink || [];
     } else if(s.cur!==src){ s.A = s.B; s.B = T(src); s.mix = 0; }
     if(s.blink) s.K = s.noblink.includes(e) ? null : T(file(sp.set, (sp.bex||[]).includes(e) ? e + "_blink" : "blink"));   // 지금 표정의 눈 감은 그림
-    s.cur = src; s.ex = e; s.ta = 1; s.tdim = 1; s.nod = 1; s.trol = (Math.random()-.5)*.03; speaker = s; kick();
+    s.M = (sp.mex||[]).includes(e) && s.meta.mouth ? T(file(sp.set, e + "_o")) : null;   // 이 표정의 입 벌린 그림
+    s.cur = src; s.ex = e; s.ta = 1; s.tdim = 1; s.nod = 1; s.trol = (Math.random()-.5)*.03; speaker = s; talker = s; kick();
   }
   function clear(){ for(const k in slots){ slots[k].ta = 0; slots[k].gone = true; } speaker = null; kick(); }
   function hide(h){ hidden = !!h; kick(); }
@@ -2253,6 +2313,10 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
         if(s.blT <= 0){ s.blT = 2.4 + Math.random()*3.8; if(!s.noblink.includes(s.ex) && s.mix >= 1) s.blA = .15; }   // 표정이 바뀌는 중에는 깜박이지 않는다
         if(s.blA > 0){ s.blA -= dt; const t = .15 - s.blA; s.bl = t < .03 ? t/.03 : t < .10 ? 1 : Math.max(0, 1-(t-.10)/.05); } else s.bl = 0;
       }
+      // 입: 소리가 커지면 열고 작아지면 닫는다(문턱을 둘로 두어 떨지 않게). 45ms 안에 바뀌어 두 입이 겹쳐 보이는 때가 짧다
+      const lv = s===talker && s.M && window.voiceLevel ? window.voiceLevel() : 0;
+      s.mt = lv > .3 ? 1 : lv < .16 ? 0 : s.mt;
+      s.mo += (s.mt - s.mo) * Math.min(1, dt*22); if(s.mo < .01) s.mo = 0;
       if(s.a > .004 || vis > 0) alive = true;
     }
     draw(W, H, portrait, now/1000);
@@ -2273,7 +2337,11 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
     const order = Object.values(slots).filter(s => s.who && s.a > .004 && s.B && s.B.ready).sort((a,b) => (a===speaker) - (b===speaker));
     if(c2){
       c2.clearRect(0, 0, pw, ph);
-      for(const s of order){ const r = rect(s, W, H, portrait); c2.globalAlpha = s.a; c2.filter = "brightness(" + s.dim.toFixed(2) + ")"; c2.drawImage(s.B.im, r[0]*dpr, r[1]*dpr, r[2]*dpr, r[3]*dpr); }
+      for(const s of order){
+        const r = rect(s, W, H, portrait); c2.globalAlpha = s.a; c2.filter = "brightness(" + s.dim.toFixed(2) + ")"; c2.drawImage(s.B.im, r[0]*dpr, r[1]*dpr, r[2]*dpr, r[3]*dpr);
+        const mb = s.meta.mouth, M = s.M;   // 입 벌린 그림은 입 상자 안만 들어 있다
+        if(M && M.ready && s.mo > .5 && mb){ const iw = M.im.naturalWidth, ih = M.im.naturalHeight; c2.drawImage(M.im, mb[0]*iw, mb[1]*ih, mb[2]*iw, mb[3]*ih, (r[0]+mb[0]*r[2])*dpr, (r[1]+mb[1]*r[3])*dpr, mb[2]*r[2]*dpr, mb[3]*r[3]*dpr); }
+      }
       c2.globalAlpha = 1; c2.filter = "none"; return;
     }
     if(!gl || lost) return;
@@ -2286,6 +2354,9 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
       if(bk && window.__blinkTest) s.bl = 1;   // 검사용: 눈 감은 그림을 그대로 보이게
       if(bk){ gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, s.K.t); gl.uniform4f(U_.uEye, m.eye[0], m.eye[1], m.eye[2], m.eye[3]); }
       gl.uniform1f(U_.uBlink, bk ? s.bl : 0);
+      const tk = s.M && s.M.ready && s.mo > 0 && m.mouth && s.mix >= 1;
+      if(tk){ gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, s.M.t); gl.uniform4f(U_.uMouth, m.mouth[0], m.mouth[1], m.mouth[2], m.mouth[3]); }
+      gl.uniform1f(U_.uTalk, tk ? s.mo : 0);
       gl.uniform4f(U_.uRect, r[0]/W*2-1, 1 - r[1]/H*2, r[2]/W*2, r[3]/H*2);
       gl.uniform3f(U_.uHead, m.head[0], m.head[1], m.head[2]); gl.uniform2f(U_.uBody, m.neck, m.waist); gl.uniform1f(U_.uAsp, .75);
       const b = (s.ph % s.per)/s.per, breath = b < .4 ? .5 - .5*Math.cos(b/.4*Math.PI) : .5 + .5*Math.cos((b-.4)/.6*Math.PI);
@@ -2295,7 +2366,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
       gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
     }
   }
-  const info = () => Object.values(slots).filter(s => s.who).map(s => ({who:s.who, ex:s.ex, a:+s.a.toFixed(2), side:s.side}));
+  const info = () => Object.values(slots).filter(s => s.who).map(s => ({who:s.who, ex:s.ex, a:+s.a.toFixed(2), side:s.side, mo:+s.mo.toFixed(2), mouth:!!(s.M && s.M.ready), talk:s===talker, run:!!raf, mt:s.mt}));
   const pre = who => { const sp = SPR[who]; if(sp) fetchImg(file(sp.set, "n")); };
   return {say, clear, hide, stop, kick, info, pre, off: k => OFF.has(k), has: who => !!SPR[who]};
 })();
@@ -2307,7 +2378,7 @@ function route(){
   view = ["play","gallery"].includes(h) ? h : "title";
   $("title").hidden = view!=="title"; $("game").hidden = view!=="play"; $("gallery").hidden = view!=="gallery";
   $("menu").hidden = true; $("logm").hidden = true; $("viewer").hidden = true;
-  clearTimeout(autoT); clearInterval(timer); typing = false;
+  clearTimeout(autoT); clearInterval(timer); typing = false; voiceStop();
   if(view==="play"){
     if(was!=="play") setTimeout(()=>preload(), 800);   // 이야기를 시작하거나 이어 할 때 지금 장·다음 장을 미리 받는다
     const s = load(SAVE, null);

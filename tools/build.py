@@ -503,6 +503,12 @@ def main():
                 if ex not in sp['ex']:
                     sys.exit('설정 오류\n  %s 의 bex 에 ex 에 없는 표정 %s' % (w, ex))
                 need('images/ch/%s_%s_blink.webp' % (sp['set'], ex), 'sprite', set=sp['set'], expr=ex + '_blink')
+        if sp.get('mex') and not (G.get('stage_meta', {}).get(sp['set'], {}) or {}).get('mouth'):
+            sys.exit('설정 오류\n  %s 의 mex(입 벌린 그림)가 있는데 stage_meta.%s.mouth(입 상자)가 없습니다' % (w, sp['set']))
+        for ex in sp.get('mex', []):
+            if ex not in sp['ex']:
+                sys.exit('설정 오류\n  %s 의 mex 에 ex 에 없는 표정 %s' % (w, ex))
+            need('images/ch/%s_%s_o.webp' % (sp['set'], ex), 'sprite', set=sp['set'], expr=ex + '_o')
     for bid, b in G.get('battles', {}).items():
         if b['arena'] not in scenes:
             sys.exit('설정 오류\n  전투 %s 의 arena %s 가 scenes 에 없습니다' % (bid, b['arena']))
