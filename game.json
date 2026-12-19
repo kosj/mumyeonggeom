@@ -72,12 +72,12 @@
    "en": "Chivalry"
   },
   "rollArtV": {
-   "ko": "VARCO 3D (그림 · 3D 모델 · 모션)",
-   "en": "VARCO 3D (art · 3D models · motion) · ElevenLabs (event art)"
+   "ko": "ElevenLabs (이벤트 컷)",
+   "en": "ElevenLabs (event art)"
   },
   "rollSoundV": {
-   "ko": "VARCO Sound · ElevenLabs",
-   "en": "VARCO Sound · ElevenLabs"
+   "ko": "ElevenLabs (대사 음성)",
+   "en": "ElevenLabs (voice lines)"
   },
   "rollTransV": {
    "ko": "",
