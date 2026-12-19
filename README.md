@@ -133,6 +133,7 @@ python3 tools/perf.py --game . --out perf.json     # 휴대폰 흉내(390×844 @
 | 대사 음성 7줄 × 2개 언어 | ElevenLabs (eleven_v4) |
 | 영어 번역 | Claude |
 | 3D 그리기 | [three.js](https://threejs.org/) r187 (MIT) |
+| 3D 모델 압축 해독 | [meshoptimizer](https://github.com/zeux/meshoptimizer) 참조 해독기 (MIT, 저작권 표시는 `battle.js` 안에 남김) |
 | 글꼴 | Google Fonts: Cormorant Garamond, EB Garamond, Gowun Batang, Gowun Dodum, Nanum Brush Script, Nanum Pen Script, Noto Serif KR (SIL OFL) |
 
 만드는 절차와 겪은 문제는 [kosj/sklls](https://github.com/kosj/sklls)의 `game-dev/web-visual-novel`, `game-dev/web-3d-fight-scene` 스킬에 정리했다.
