@@ -125,6 +125,9 @@
      "s",
      "sad",
      "cry"
+    ],
+    "hex": [
+     "s"
     ]
    },
    "names": {
@@ -168,7 +171,12 @@
      "ser",
      "cry",
      "tsm"
-    ]
+    ],
+    "hex": [
+     "s",
+     "emb"
+    ],
+    "layers": true
    },
    "names": {
     "en": "Seolha"
@@ -206,6 +214,9 @@
      "n",
      "smk",
      "cry"
+    ],
+    "hex": [
+     "s"
     ]
    },
    "names": {
@@ -219,18 +230,20 @@
      "n",
      "s",
      "ser",
-     "sad"
+     "sad",
+     "tsm",
+     "smk"
     ],
     "side": "right",
     "blink": true,
     "noblink": [
      "s",
      "ser",
-     "sad"
+     "sad",
+     "tsm",
+     "smk"
     ],
     "map": {
-     "smk": "s",
-     "tsm": "s",
      "cry": "sad",
      "thk": "ser"
     },
@@ -250,15 +263,15 @@
     "ex": [
      "n",
      "ang",
-     "smk"
+     "smk",
+     "ser"
     ],
     "side": "right",
     "blink": true,
-    "map": {
-     "ser": "n"
-    },
+    "map": {},
     "noblink": [
-     "ang"
+     "ang",
+     "ser"
     ],
     "bex": [
      "smk"
