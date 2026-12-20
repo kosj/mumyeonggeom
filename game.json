@@ -128,7 +128,8 @@
     ],
     "hex": [
      "s"
-    ]
+    ],
+    "hw": true
    },
    "names": {
     "en": "Mujin"
@@ -176,7 +177,7 @@
      "s",
      "emb"
     ],
-    "layers": true
+    "hw": true
    },
    "names": {
     "en": "Seolha"
@@ -217,7 +218,8 @@
     ],
     "hex": [
      "s"
-    ]
+    ],
+    "hw": true
    },
    "names": {
     "en": "Baekri Hyeon"
@@ -251,7 +253,8 @@
     "mex": [
      "n",
      "ser"
-    ]
+    ],
+    "hw": true
    },
    "names": {
     "en": "Chwiong"
@@ -278,7 +281,8 @@
     ],
     "mex": [
      "n"
-    ]
+    ],
+    "hw": true
    },
    "names": {
     "en": "Namgung Hyeok"
