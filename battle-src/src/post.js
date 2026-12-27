@@ -11,7 +11,7 @@ float fbm(vec2 p){ return vn(p) * 0.55 + vn(p * 2.1 + 7.0) * 0.28 + vn(p * 4.3 +
 float lum(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }`;
 
 const FINAL = /* glsl */`
-varying vec2 vUv; uniform sampler2D tS, tB; uniform float uT, uAsp, uBloom, uRad, uCA, uVig, uHush, uLines, uDark, uInk, uImp, uSat, uCon, uFade, uShockA; uniform vec2 uC, uInkC, uPx; uniform vec3 uShock, uSh, uHi, uFadeC;
+varying vec2 vUv; uniform sampler2D tS, tB; uniform float uT, uAsp, uBloom, uRad, uCA, uVig, uHush, uLines, uDark, uInk, uImp, uSat, uCon, uFade, uShockA, uImpT; uniform vec2 uC, uInkC, uPx; uniform vec3 uShock, uSh, uHi, uFadeC;
 ${H}
 vec3 enc(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, 0.0), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
 void main(){
@@ -41,7 +41,7 @@ void main(){
     c = mix(c, vec3(0.03), smoothstep(0.075, 0.0, abs(uInk * 1.9 - edge)) * step(uInk, 0.97) * 0.85);   // 번져 나가는 먹의 가장자리
   }
   // 충격 컷: 한두 장만 흑백으로 뒤집힌다(1: 흰 바탕에 검은 사람, 2: 반대)
-  if (uImp > 0.5) { float l = lum(enc(texture2D(tS, uv).rgb)), a = atan(dc.y, dc.x * uAsp), n = vn(vec2(a * 40.0, uImp)); float q = smoothstep(0.42, 0.5, l + (n - 0.5) * smoothstep(0.1, 0.6, r0) * 0.9); q = uImp > 1.5 ? 1.0 - q : q; c = mix(vec3(0.05, 0.04, 0.05), vec3(0.97, 0.95, 0.9), q); }
+  if (uImp > 0.5) { float l = lum(enc(texture2D(tS, uv).rgb)), a = atan(dc.y, dc.x * uAsp), n = vn(vec2(a * 40.0, uImp)); float q = smoothstep(uImpT, uImpT + .06, l + (n - 0.5) * smoothstep(0.22, 0.7, r0) * (.35 + uImpT)); q = uImp > 1.5 ? 1.0 - q : q; c = mix(vec3(0.05, 0.04, 0.05), vec3(0.97, 0.95, 0.9), q); }
   float v = smoothstep(1.25, 0.35, length((vUv - 0.5) * vec2(min(uAsp, 1.35), 1.0)) * 1.55); c *= mix(1.0, v, uVig * (1.0 - 0.6 * uInk));
   c += (hash(vUv * 731.0 + fract(uT) * 13.0) - 0.5) * 0.022;
   c = mix(c, uFadeC, uFade);
@@ -59,7 +59,7 @@ export class Post {
     this.blur = M('varying vec2 vUv; uniform sampler2D t; uniform vec2 d; void main(){ vec3 c = texture2D(t, vUv).rgb * 0.227; c += (texture2D(t, vUv + d * 1.385).rgb + texture2D(t, vUv - d * 1.385).rgb) * 0.316; c += (texture2D(t, vUv + d * 3.231).rgb + texture2D(t, vUv - d * 3.231).rgb) * 0.0703; gl_FragColor = vec4(c, 1.0); }', { t: { value: null }, d: { value: new THREE.Vector2() } });
     this.add = M('varying vec2 vUv; uniform sampler2D a, b, c; void main(){ gl_FragColor = vec4(texture2D(a, vUv).rgb * 0.7 + texture2D(b, vUv).rgb * 0.75 + texture2D(c, vUv).rgb * 0.8, 1.0); }', { a: { value: null }, b: { value: null }, c: { value: null } });
     const V2 = (x, y) => ({ value: new THREE.Vector2(x, y) }), V3 = (x, y, z) => ({ value: new THREE.Vector3(x, y, z) }), F = v => ({ value: v });
-    this.final = M(FINAL, { tS: F(null), tB: F(null), uT: F(0), uAsp: F(1), uBloom: F(0.62), uRad: F(0), uCA: F(0), uVig: F(0.4), uHush: F(0), uLines: F(0), uDark: F(0), uInk: F(0), uImp: F(0), uSat: F(1), uCon: F(1), uFade: F(0), uShockA: F(0), uC: V2(.5, .5), uInkC: V2(.5, .5), uPx: V2(0, 0), uShock: V3(.5, .5, 0), uSh: V3(1, 1, 1), uHi: V3(1, 1, 1), uFadeC: V3(0, 0, 0) });
+    this.final = M(FINAL, { tS: F(null), tB: F(null), uT: F(0), uAsp: F(1), uBloom: F(0.62), uRad: F(0), uCA: F(0), uVig: F(0.4), uHush: F(0), uLines: F(0), uDark: F(0), uInk: F(0), uImp: F(0), uImpT: F(.42), uSat: F(1), uCon: F(1), uFade: F(0), uShockA: F(0), uC: V2(.5, .5), uInkC: V2(.5, .5), uPx: V2(0, 0), uShock: V3(.5, .5, 0), uSh: V3(1, 1, 1), uHi: V3(1, 1, 1), uFadeC: V3(0, 0, 0) });
     this.u = this.final.uniforms; this.black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); this.black.needsUpdate = true;
   }
   size(w, h, samples) {   // w,h: 실제 픽셀

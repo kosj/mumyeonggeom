@@ -376,6 +376,14 @@
    "fx": "petal",
    "bgm": "theme"
   },
+  "guest": {
+   "name": {
+    "ko": "무림맹 객사 · 밤",
+    "en": "Alliance Guest House · Night"
+   },
+   "fx": "motes",
+   "bgm": "calm"
+  },
   "river": {
    "name": {
     "ko": "낙수 · 등 띄우는 밤",

@@ -290,7 +290,7 @@ html[lang=en] .book p{font-size:clamp(23px,3.2vh,30px)}
 @keyframes ebig{0%{opacity:0;letter-spacing:.3em;filter:blur(10px)}28%{opacity:1;letter-spacing:.06em;filter:blur(0)}86%{opacity:1}100%{opacity:0;letter-spacing:.03em}}
 .ending canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ending .etag{position:absolute;left:50%;top:calc(2% + var(--safe-t));transform:translateX(-50%);font-size:13px;letter-spacing:.42em;color:var(--lamp);white-space:nowrap;opacity:0;animation:fadein .8s 1.4s forwards;z-index:1}
-.roll .hint{font-size:15px;color:var(--lamp);max-width:440px;line-height:1.7;padding:0 16px}
+.roll .hint{font-size:17px;color:var(--lamp);max-width:440px;line-height:1.7;padding:0 16px}
 .ltn{position:absolute;inset:0;background:#e4ecff;opacity:0;pointer-events:none;z-index:2;mix-blend-mode:screen}
 .ltn.go{animation:ltn 1.2s ease-out}
 @keyframes ltn{0%{opacity:0}5%{opacity:.8}10%{opacity:.08}16%{opacity:.6}100%{opacity:0}}
@@ -301,9 +301,9 @@ html[lang=en] .book p{font-size:clamp(23px,3.2vh,30px)}
 .rollwin{position:absolute;left:0;right:0;top:calc(8% + min(360px,62vw)*.625 + 80px);bottom:calc(78px + var(--safe-b));overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
 .roll{position:absolute;left:0;right:0;top:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;animation:roll 42s linear 1.6s forwards}
 @keyframes roll{to{transform:translateY(calc(-100% - 60vh))}}
-.roll h3{font-family:var(--display);font-weight:400;font-size:46px;margin:0;line-height:1}
-.roll .k{font-size:12px;letter-spacing:.3em;color:var(--lamp);margin-top:22px}
-.roll .v{font-size:17px}
+.roll h3{font-family:var(--display);font-weight:400;font-size:58px;margin:0;line-height:1}
+.roll .k{font-size:15px;letter-spacing:.26em;color:var(--lamp);margin-top:28px}
+.roll .v{font-size:21px;line-height:1.5;color:#fbf3e2;text-shadow:0 1px 8px rgba(0,0,0,.7)}
 .roll .faces{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:10px;max-width:520px}
 .roll .faces figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px}
 .roll .faces img{width:74px;height:82px;object-fit:cover;object-position:50% 8%;border-radius:10px;border:2px solid var(--paper);background:var(--paper-2)}
@@ -439,7 +439,7 @@ h2{font-family:var(--display);font-weight:400;font-size:38px;line-height:1;margi
   .polaroid{left:calc(26% + var(--safe-l) / 2);top:50%;width:min(320px,38vw,calc((100vh - 130px) * 1.6));width:min(320px,38vw,calc((100dvh - 130px) * 1.6));padding:8px 8px 32px;transform:translate(-50%,-58%) rotate(-3deg)}
   .polaroid span{font-size:22px;bottom:4px}
   .rollwin{left:50%;right:var(--safe-r);top:calc(8px + var(--safe-t));bottom:calc(60px + var(--safe-b))}
-  .roll h3{font-size:36px}
+  .roll h3{font-size:44px}
   .endbtns{bottom:calc(10px + var(--safe-b))}
   .book{top:42%;padding:28px 24px 22px}
 }
@@ -474,7 +474,7 @@ h2{font-family:var(--display);font-weight:400;font-size:38px;line-height:1;margi
 @keyframes stampin{60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:blur(0)}}
 .cal .sub{position:relative;font-family:var(--display);font-size:clamp(24px,4.4vw,40px);line-height:1.2;color:#d8ccb4;opacity:0;text-align:center;padding:0 20px}
 .cal.go .sub{animation:up .7s forwards}
-.cal .seal{position:absolute;right:max(8%,calc(50% - 300px));bottom:20%;width:clamp(40px,7vw,62px);aspect-ratio:1;background:var(--blush);border-radius:4px;opacity:0;transform:rotate(-8deg) scale(1.6);box-shadow:inset 0 0 0 3px rgba(255,230,200,.35);filter:url(#rough)}
+.cal .seal{position:absolute;right:max(8%,calc(50% - 300px));bottom:20%;width:clamp(40px,7vw,62px);aspect-ratio:1;background:var(--blush);border-radius:4px;opacity:0;transform:rotate(-8deg) scale(1.6);box-shadow:inset 0 0 0 3px rgba(255,230,200,.35);filter:url(#rough);display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;font:normal 900 clamp(15px,2.6vw,23px)/1 "Noto Serif KR","Gowun Batang",serif;letter-spacing:.04em;color:#f8e8d2}
 .cal.go .seal{animation:sealin .3s cubic-bezier(.2,1.4,.4,1) forwards}
 @keyframes sealin{to{opacity:.92;transform:rotate(-8deg) scale(1)}}
 @media (max-aspect-ratio:4/5){.cal .big{writing-mode:vertical-rl;font-size:clamp(64px,13vh,130px)}}
@@ -537,7 +537,7 @@ h2{font-family:var(--display);font-weight:400;font-size:38px;line-height:1;margi
     <small data-i="tapStart">눌러서 시작</small>
   </div>
   <canvas id="ink" aria-hidden="true"></canvas>
-  <div class="cal" id="cal" hidden><b class="big" id="calBig"></b><span class="sub" id="calSub"></span><i class="seal" id="calSeal"></i></div>
+  <div class="cal" id="cal" hidden><b class="big" id="calBig"></b><span class="sub" id="calSub"></span><i class="seal" id="calSeal" aria-hidden="true">無名</i></div>
   <div id="battle" hidden></div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035 0.06" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
   <div class="flash" id="flash"></div>

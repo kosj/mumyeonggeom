@@ -84,16 +84,16 @@ export class Arcs {   // 검광: 휘두르는 칼끝 바로 뒤를 따라가는 
     // 재질은 버리지 않고 다시 쓴다: 쓰던 재질을 모두 버리면 three.js가 셰이더 프로그램까지 지워, 다음 검광 때 다시 컴파일하며 휴대폰에서 한 박자 멈췄다
     this.scene = scene; this.items = []; this.pool = [];
     this.mat = new THREE.ShaderMaterial(Object.assign({}, PRE, { side: THREE.DoubleSide,
-      uniforms: { uC: { value: new THREE.Color() }, uA: { value: 1 }, uG: { value: 1 }, uE: { value: 0 }, uDark: { value: 0 }, uS: { value: 0 }, map: { value: brush() } },
-      vertexShader: 'attribute vec2 uv2; varying vec2 vU; void main(){ vU = uv2; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      uniforms: { uC: { value: new THREE.Color() }, uA: { value: 1 }, uG: { value: 1 }, uE: { value: 0 }, uDark: { value: 0 }, uS: { value: 0 }, uD: { value: new THREE.Vector4(0, 0, 0, 1) }, map: { value: brush() } },
+      vertexShader: 'attribute vec2 uv2; uniform vec4 uD; varying vec2 vU; varying float vV; void main(){ vU = uv2; vV = mix(uD.w, 1.0, smoothstep(.2, .46, length((modelMatrix * vec4(position, 1.0)).xz - uD.xy))); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       // 가로(vU.x): 0 꼬리 → 1 칼끝. 세로(vU.y): 0 칼날 안쪽 → 1 칼끝 바깥. 바깥 심은 하얗게 타고(HDR), 안쪽은 마른 붓결이 성기게 남는다. uE = 스러지는 정도, uDark = 먹빛 검
-      fragmentShader: `uniform vec3 uC; uniform float uA, uG, uE, uDark, uS; uniform sampler2D map; varying vec2 vU;
+      fragmentShader: `uniform vec3 uC; uniform float uA, uG, uE, uDark, uS; uniform sampler2D map; varying vec2 vU; varying float vV;
         void main(){ float x = clamp(vU.x, 0.0, 1.0), y = clamp(vU.y, 0.0, 1.0); float b = texture2D(map, vec2(x * .55 + uS, y)).r, al = pow(x, 1.25);
           float edge = 1.0 - smoothstep(.94, 1.0, y), core = exp(-pow((y - .9) / .055, 2.0)) * smoothstep(0.0, .45, x), body = smoothstep(.3, .92, y) * edge;
           float br = smoothstep(.18 + (1.0 - x) * .5 + uE, .55 + (1.0 - x) * .4 + uE, b + y * .28 + x * .18);
           float w = body * br * al * (1.0 - uE), k = core * al * (1.0 - uE * uE);
           vec3 lit = uC * w * .26 * uG + mix(uC, vec3(1.0), .7) * k * 1.4 * uG; float ink = uDark * clamp(w * 1.5, 0.0, 1.0);
-          gl_FragColor = vec4(mix(lit, vec3(.012, .008, .02) * ink + uC * (k * 1.5 + w * (1.0 - br) * .3) * uG, uDark) * uA, clamp(mix(w * .2 + k * .5, ink * .74, uDark), 0.0, 1.0) * uA); }` }));
+          gl_FragColor = vec4(mix(lit, vec3(.012, .008, .02) * ink + uC * (k * 1.5 + w * (1.0 - br) * .3) * uG, uDark) * uA, clamp(mix(w * .2 + k * .5, ink * .74, uDark), 0.0, 1.0) * uA) * vV; }` }));
   }
   // pts: 시간순 [{t: 동작 시각, o: 칼끝 바깥, i: 칼날 안쪽}] (인물 좌표), stop: 머리가 멈추는 동작 시각(막히면 닿는 순간)
   add(f, clip, pts, o = {}) {
@@ -102,7 +102,7 @@ export class Arcs {   // 검광: 휘두르는 칼끝 바로 뒤를 따라가는 
     const idx = []; for (let k = 0; k < n - 1; k++) { const a = k * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx); g.setDrawRange(0, 0);
     const m = this.pool.pop() || this.fresh(), u = m.uniforms; u.uC.value.set(o.color === undefined ? 0xffffff : o.color); u.uA.value = o.a || 1; u.uG.value = o.glow || 1; u.uDark.value = o.dark ? 1 : 0; u.uE.value = 0; u.uS.value = Math.random();
     const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 5; this.scene.add(mesh);
-    this.items.push({ f, clip, pts, mesh, stop: o.stop, tail: o.tail || .15, tau: pts[0].t, e: 0, wo: new THREE.Vector3(), wi: new THREE.Vector3(), cool: this.next = !this.next });
+    this.items.push({ f, clip, pts, mesh, def: o.def, veil: o.veil === undefined ? 1 : o.veil, stop: o.stop, tail: o.tail || .15, tau: pts[0].t, e: 0, wo: new THREE.Vector3(), wi: new THREE.Vector3(), cool: this.next = !this.next });
   }
   fresh() { const m = this.mat.clone(); m.uniforms.map.value = brush(); return m; }
   update(dt, rdt = dt) {
@@ -112,7 +112,7 @@ export class Arcs {   // 검광: 휘두르는 칼끝 바로 뒤를 따라가는 
       it.tau = f.curName === it.clip && f.cur ? f.cur.time : it.tau + dt; const head = Math.min(it.tau, it.stop, P[P.length - 1].t);
       // 머리가 멈춘 뒤에는 꼬리를 거두면서 붓결대로 스러진다: 칼은 지나갔는데 밝은 띠가 허공에 굳어 있지 않게
       if (it.tau > head + 1e-4 || f.curName === it.clip && f.cur && f.cur.paused) it.e += Math.max(dt, rdt * .55) / .2;   // 느린 화면에서도 0.3초 안에 스러진다(허공에 뭉툭한 띠가 남았다)
-      it.mesh.material.uniforms.uE.value = Math.min(1, it.e);
+      it.mesh.material.uniforms.uE.value = Math.min(1, it.e); { const D = it.mesh.material.uniforms.uD.value; if (it.def) D.set(it.def.x + it.def.kx, it.def.z, 0, it.veil); else D.set(0, 99, 0, 1); }   // 받는 사람 앞을 지나는 띠는 옅게: 피했는데 베인 것처럼 덮던 것
       const start = Math.max(P[0].t, it.tau - it.tail, it.tau > head ? head - it.tail + (it.tau - head) * 1.2 : -1);
       if (start >= head - 1e-4 || it.e >= 1) { if (it.tau > P[0].t + .01) { this.scene.remove(it.mesh); it.mesh.geometry.dispose(); this.pool.push(it.mesh.material); this.items.splice(k, 1); } else it.mesh.geometry.setDrawRange(0, 0); continue; }
       const at = t => { let j = 0; while (j < P.length - 2 && P[j + 1].t < t) j++; const a = P[j], b = P[j + 1], u = Math.max(0, Math.min(1, (t - a.t) / ((b.t - a.t) || 1))); return [a.o.clone().lerp(b.o, u), a.i.clone().lerp(b.i, u)]; };
