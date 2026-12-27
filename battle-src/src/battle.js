@@ -24,6 +24,9 @@ CHAR.mjh = Object.assign({}, CHAR.mj, { sword: Object.assign({}, CHAR.mj.sword, 
 // 전투마다 무진이 든 것은 game.json 의 battles.<id>.a 로 고른다: awaken 'mjb', hyun·final 'mjh'
 const TITLE = { mj: '무명 산골의 제자', mjh: '이름 없는 검', bh: '청운문 대사형', mask: '복면의 자객', ng: '무림맹주' };
 const ease = { out: t => 1 - Math.pow(1 - t, 3), io: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, lin: t => t };
+// 닿는 순간은 결과마다 다르다. 막을 때는 머리 위에서 칼이 맞물리지만(clip_table 의 hit), 맞을 때는 칼날이 가슴께를 지나는 때여야 한다.
+// 예전에는 칼이 아직 머리 위에 있을 때 섬광·충격 컷·휘청임이 먼저 터졌다. [동작 시각, 공격자를 당겨 세울 거리]
+const HIT_BODY = { cleave: [.672, .28], sweep: [.95, 0], lunge: [1.3, .16] };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const s_spin = (o, name) => o.spin !== undefined ? o.spin : ({ wide: 0.05, wideR: -0.05, low: 0.07, otsA: 0.05, otsB: -0.05, chaseA: 0.06, chaseB: -0.06 })[name] || 0;   // 구도를 잡은 뒤에도 천천히 돈다(라디안/초)
 const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
@@ -157,6 +160,8 @@ class Battle {
   tween(d, fn, e = ease.out) { return new Promise((res, rej) => this.tweens.push({ t: 0, d: Math.max(0.001, d), fn, e, res, rej })); }
   rtween(d, fn, e = ease.lin) { return new Promise((res, rej) => this.tweens.push({ t: 0, d: Math.max(0.001, d), fn, e, res, rej, real: true })); }
   after(d, fn) { this.real(d).then(fn, () => {}); }
+  // 칼날의 넓은 면이 화면을 보게 손목을 돌린다(모로 서면 칼이 실낱처럼 보였다). 멈춘 자세의 접사에만 쓴다
+  flat(f) { const S = f.sword, Q = THREE.Quaternion, V = THREE.Vector3; f.root.updateMatrixWorld(true); const q = f.blade.getWorldQuaternion(new Q()), n = new V(1, 0, 0).applyQuaternion(q), z = new V(0, 0, 1).applyQuaternion(q), c = new V(Math.sin(this.camT.yaw), 0, Math.cos(this.camT.yaw)); c.addScaledVector(z, -c.dot(z)).normalize(); let a = Math.atan2(new V().crossVectors(n, c).dot(z), n.dot(c)); if (a > Math.PI / 2) a -= Math.PI; if (a < -Math.PI / 2) a += Math.PI; const l = new V(0, 0, 1).applyQuaternion(f.blade.quaternion); S.quaternion.multiply(new Q().setFromAxisAngle(l, a * .85)); f.root.updateMatrixWorld(true); }
   hitstop(d) { if (!this.ctx.reduce) this.freeze = Math.max(this.freeze, d); }
   slow(scale, d) { this.scale = scale; this.slowT = d; }
   shake(a) { if (!this.ctx.reduce) this.shakeAmp = Math.max(this.shakeAmp, a); }
@@ -168,9 +173,9 @@ class Battle {
   frame(name, o = {}) {   // 미리 정한 구도. 세로 화면에서는 비스듬히 잡아 두 사람이 겹쳐 보이게 한다
     const a = this.fighters[0], b = this.fighters[1], mid = b ? (a.x + b.x) / 2 : a.x, span = b ? Math.abs(b.x - a.x) : 0, P = this.portrait; if (P) name = { otsA: 'wideR', chaseA: 'wideR', otsB: 'wide', chaseB: 'wide' }[name] || name;   // 세로로 좁은 화면에서 어깨 너머로 찍으면 앞사람 등이 다 가린다
     const S = {
-      wide:   { yaw: P ? 0.96 : 0.12, pitch: 0.07, tx: mid, ty: 0.52, w: span + (P ? 0.85 : 0.8), hgt: 1.38 },
-      wideR:  { yaw: P ? -0.96 : -0.3, pitch: 0.1, tx: mid, ty: 0.52, w: span + (P ? 0.85 : 0.8), hgt: 1.38 },
-      low:    { yaw: P ? 0.92 : 0.35, pitch: -0.1, tx: mid, ty: 0.44, w: span + (P ? 0.8 : 0.6), hgt: 1.22 },
+      wide:   { yaw: P ? 0.96 : 0.12, pitch: 0.07, tx: mid, ty: 0.52, w: span + (P ? 1.15 : 0.8), hgt: 1.38 },
+      wideR:  { yaw: P ? -0.96 : -0.3, pitch: 0.1, tx: mid, ty: 0.52, w: span + (P ? 1.15 : 0.8), hgt: 1.38 },
+      low:    { yaw: P ? 0.92 : 0.35, pitch: -0.1, tx: mid, ty: 0.44, w: span + (P ? 1.1 : 0.6), hgt: 1.22 },
       top:    { yaw: 0.5, pitch: 0.75, tx: mid, ty: 0.3, w: span + 1.2, hgt: 2.0 },
       otsA:   { yaw: -1.15, pitch: 0.1, tx: mid + 0.1, ty: 0.6, w: span * 0.55 + 0.9, hgt: 1.25 },
       otsB:   { yaw: 1.15, pitch: 0.1, tx: mid - 0.1, ty: 0.6, w: span * 0.55 + 0.9, hgt: 1.25 },
@@ -308,15 +313,15 @@ class Battle {
   async run(f, x, speed = 3.2) { const d = Math.abs(x - f.x) / speed; f.play('dash', 0.14, speed / 3.4); f.rmK = 0; f.trailT = d * 0.6; await this.move(f, x, d, ease.lin); this.dust(f, 6); this.toIdle(f, 0.18); }
   // 공격 한 번: 다가가며 휘두르고, 닿는 순간 결과(맞음·막힘·피함·멈춤)를 낸다
   async attack(att, def, o = {}) {
-    const clip = cache.clips[o.clip || 'slash'], sk = o.skip || 0, hits = (o.hits || clip.meta.hit).length ? (o.hits || clip.meta.hit.slice(sk)) : [0.5], sp = o.speed || 1.15;
-    const res = Array.isArray(o.res) ? o.res : hits.map(() => o.res || 'hit');
+    const clip = cache.clips[o.clip || 'slash'], sk = o.skip || 0, hits0 = (o.hits || clip.meta.hit).length ? (o.hits || clip.meta.hit.slice(sk)) : [0.5], sp = o.speed || 1.15;
+    const res = Array.isArray(o.res) ? o.res : hits0.map(() => o.res || 'hit'), HB = HIT_BODY[o.clip], hits = hits0.map((t, i) => HB && !o.hits && def && res[i] === 'hit' ? HB[0] : t);
     // 닿는 순간의 칼끝(맨손은 손) 위치에서, 공격자가 설 거리와 몸을 틀 각도를 구한다: 칼날이 상대 몸을 지나가게
     const P = (clip.meta.pos || []).slice(sk), sc = att.conf.scale, armed = !!att.conf.sword;
     const stance = i => {
       const q = P[Math.min(i, P.length - 1)], r = res[i] || 'hit'; if (!q) return { d: 0.6 * sc, a: 0 };
       const k = att.conf.reachK || 1, x = (armed ? q[3] + (q[0] - q[3]) * k : q[3]) * sc, z = (armed ? q[5] + (q[2] - q[5]) * k : q[5]) * sc;   // 짧은 칼은 손 쪽으로 당긴 자리
       // 맨손(장풍)은 닿지 않는 거리에서 친다: 두 몸이 겹쳐 보이지 않게
-      return { d: armed ? Math.max(r === "hit" ? 0.72 : 0.56 * sc, Math.hypot(x, z) + (r === "hit" ? -0.04 : r === 'block' ? 0.14 : r === 'stop' ? 0.12 : 0.16 + (o.gap || 0))) : Math.max(0.82 * sc, Math.hypot(x, z) + 0.5), a: Math.atan2(z, x) };
+      return { d: armed ? Math.max(r === "hit" ? 0.72 : 0.56 * sc, Math.hypot(x, z) + (r === "hit" ? -0.04 - (HB ? HB[1] : 0) : r === 'block' ? 0.14 : r === 'stop' ? 0.12 : 0.16 + (o.gap || 0))) : Math.max(0.82 * sc, Math.hypot(x, z) + 0.5), a: Math.atan2(z, x) };
     };
     const M = clip.meta, rmAt = t => M.rm ? M.rm[clamp(Math.round(t * M.fps), 0, M.rm.length - 1)] * sc : 0;
     // 닿는 순간 서 있어야 할 자리까지: 동작에 걸음이 있으면 걸음 폭을 0.55~1.6배로 맞추고, 남는 거리만 살짝 민다(발이 미끄러지지 않게)
@@ -368,13 +373,14 @@ class Battle {
         def.update(0); const p = this.contact(att, def, 'block');
         def.kv += att.face * (o.heavy ? 2.2 : 1.6); att.kv -= att.face * 0.9; def.tiltV += 1.3; if (o.heavy) def.express(0, .9);
         // 막힌 칼은 지나가지 않는다: 칼이 물린 채 버티다가(brace) 왔던 길로 튕겨 나온다(되감기). 마지막 타격이면 그대로 거두고, 뒤에 타격이 더 있으면 튕긴 자세에서 다음 휘두르기로 이어 붙인다
-        if (o.fly && !o.repel && att.curName === o.clip) { const A = att.cur; A.setEffectiveTimeScale(sp * .05); this.wait(.2).then(() => { if (att.cur !== A || A.paused) return; if (last) { att.swing = false; att.play(att.idleName, .42); } else A.setEffectiveTimeScale(sp); }, () => {}); }   // 뛰어내려 친 칼은 되감지 않는다(몸이 도로 떠오른다): 버티다가 일어선다
+        if (o.breaks && att.curName === o.clip) { att.cur.setEffectiveTimeScale(sp * .03); }   // 부러질 때까지 물린 채 누른다. 놓아 주는 것은 안무(snapBlade)가 한다
+        else if (o.fly && !o.repel && att.curName === o.clip) { const A = att.cur; A.setEffectiveTimeScale(sp * .05); this.wait(.2).then(() => { if (att.cur !== A || A.paused) return; if (last) { att.swing = false; att.play(att.idleName, .42); } else A.setEffectiveTimeScale(sp); }, () => {}); }   // 뛰어내려 친 칼은 되감지 않는다(몸이 도로 떠오른다): 버티다가 일어선다
         else if (!o.repel && att.curName === (o.clip || 'slash')) { const A = att.cur, brace = o.heavy ? .16 : .09, back = o.heavy ? .2 : .15, own = () => att.cur === A && !A.paused; A.setEffectiveTimeScale(sp * .05);
           this.wait(brace).then(() => { if (own()) { A.setEffectiveTimeScale(-sp * (o.heavy ? .95 : .8)); att.kv -= att.face * (o.heavy ? 1.1 : .7); } }, () => {});
           this.wait(brace + back).then(() => { if (!own()) return;
             if (last) { att.swing = false; att.play(att.idleName, .34); return; }
             const at = hits[i] + (brace + back) * sp + .16, left = t0 + hits[i + 1] / sp - this.t; if (left > .2 && at < hits[i + 1] - .15) att.play(o.clip, .2, (hits[i + 1] - at) / left, at); else A.setEffectiveTimeScale(sp); }, () => {}); }
-        this.impact(p, { guard: true, dir: att.face, big: o.heavy, tint: 0xffc890 }); this.fxCheck(att, p, 'block'); this.hitstop(o.heavy ? 0.09 : 0.05); this.punch(o.heavy ? 18 : 9); this.shake(o.heavy ? 0.055 : 0.026); this.rollK -= att.face * (o.heavy ? .035 : .015); this.sfx(i % 2 ? 'clash2' : 'clash');
+        if (o.breaks) { this.parts.burst(p, 40, { speed: 3, color: [1, .72, .34, 1], size: .016, ttl: .4, grav: 6, drag: 1.4, up: .8, tile: TILE.spark, stretch: .05, add: 1, glow: 5 }); this.stage.light(p, [1, .8, .5], 2); } else this.impact(p, { guard: true, dir: att.face, big: o.heavy, tint: 0xffc890 }); this.fxCheck(att, p, 'block'); this.hitstop(o.heavy ? 0.09 : 0.05); this.punch(o.heavy ? 18 : 9); this.shake(o.heavy ? 0.055 : 0.026); this.rollK -= att.face * (o.heavy ? .035 : .015); this.sfx(i % 2 ? 'clash2' : 'clash');
         if (o.repel) { att.play('heavy', 0.06, 1); att.kv -= att.face * 3.2; this.flows.dome(new THREE.Vector3(def.x, 0, 0), def.conf.trail, { s0: .5, s1: 1.5, ttl: .42 }); this.bursts.add('ring', new THREE.Vector3(def.x, 0.012, 0), { s0: 0.4, s1: 3.6, ttl: 0.6, color: def.conf.trail, a: 0.8 }); this.shock(p, .03); this.sfx('thud'); }
       } else if (r === 'dodge') { this.shake(0.01); const z0 = def.z; this.tween(0.5, k => { def.z = z0 * (1 - k); }, ease.io).catch(() => {}); }
       else if (r === 'stop') { this.hitstop(0.12); this.sfx('clash2'); this.stage.gust += att.face * 1.1; const tp = att.tip.clone(); this.shock(tp, .014); this.bursts.add('flare', tp, { s0: .1, s1: .26, ttl: .4, color: att.conf.trail, glow: 1.5, front: true }); this.bursts.add('ring', new THREE.Vector3(tp.x, .012, tp.z), { s0: .3, s1: 2.6, ttl: .6, color: att.conf.trail, a: .5 }); att.cur.paused = true; att.frozen = true; def.express(1, 9); }
@@ -441,6 +447,13 @@ class Battle {
     this.parts.burst(m.position, 40, { speed: 3.4, color: [1, .9, .7, 1], size: .02, ttl: .7, grav: 6, drag: .8, tile: TILE.spark, stretch: .05, add: 1, glow: 4 }); this.parts.burst(m.position, 14, { speed: 2.2, color: [.85, .9, 1, 1], size: .035, ttl: 1.3, grav: 6, drag: .3, tile: TILE.shard, spin: 14, glow: 1.6 });
     this.events.push([this.rt, 'break', f.id]);
   }
+  // 칼날에 번지는 금: 부러질 자리에 붙인 얇은 판 두 장. grow(1~3)마다 가지가 는다
+  crackBlade(f) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d'), tx = new THREE.CanvasTexture(c), mt = new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, color: new THREE.Color(2.4, 2.1, 1.7) }), G = new THREE.Group();
+    for (const s of [-1, 1]) { const q = new THREE.PlaneGeometry(.14, .05); q.rotateY(Math.PI / 2); const m = new THREE.Mesh(q, mt); m.position.set(s * .0062, 0, f.swordLen * .02); m.renderOrder = 8; G.add(m); } f.blade.add(G);
+    const L = [[[128, 4], [120, 26], [136, 44], [122, 66], [132, 92]], [[136, 44], [160, 38], [178, 50], [204, 42]], [[122, 66], [98, 60], [84, 70], [56, 62]], [[120, 26], [100, 18], [86, 26]], [[178, 50], [190, 70], [214, 74]], [[84, 70], [70, 84]]];
+    return { grow(n) { g.clearRect(0, 0, 256, 96); g.lineJoin = 'round'; for (const [w, a] of [[5, .16], [1.7, .85]]) { g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = w; L.slice(0, n * 2).forEach(l => { g.beginPath(); l.forEach(p => g.lineTo(p[0], p[1])); g.stroke(); }); } tx.needsUpdate = true; }, off() { G.removeFromParent(); tx.dispose(); mt.dispose(); } };
+  }
   // 손을 떠난 칼(또는 부러진 칼끝)이 돌며 날아가 눈밭에 거꾸로 꽂혀 떤다. m 의 칼끝은 −z 쪽
   stick(m, x, z, o = {}) {
     m.traverse(q => { if (q.isMesh) q.castShadow = true; }); this.debris.push({ m, rest: true }); const p0 = m.position.clone(), q0 = m.quaternion.clone(), len = o.len || .3, d = new THREE.Vector3(o.lean === undefined ? .28 : o.lean, -1, .12).normalize(), q1 = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), d), p1 = new THREE.Vector3(x, 0, z).addScaledVector(d, -len * .72), S = new THREE.Quaternion(), ax = new THREE.Vector3(0, 0, 1), dir = Math.sign(x - p0.x) || 1;
@@ -462,6 +475,8 @@ class Battle {
   detail(f, kind, o = {}) {
     if (f.frozen) f.frozen = false; f.meet = null; f.aim = 0; this.shotSpec = null; const s = f.conf.scale, sgn = f.face, P = this.portrait; let S;
     if (kind === 'feet') { f.play('stand', 0, 1, .6); f.update(0); S = { yaw: .5 * sgn, pitch: .02, tx: f.x + f.kx + sgn * .1, ty: .15, tz: f.z, dist: P ? 1.7 : 1.35, fov: 32 }; this.after(.25, () => { if (!this.dead) { f.play(f.idleName, .5); this.dust(f, 5); } }); }
+    else if (kind === 'stub') {   // 반 토막 난 칼과 그것을 보는 얼굴
+      f.play(f.idleName, 0, 1, .3); f.nod = .1; f.update(0); const t = f.tip, e = f.bone.Head.matrixWorld.elements, dx = t.x - e[12], dz = t.z - e[14], l = Math.hypot(dx, dz) || 1; S = { yaw: Math.atan2(dx, dz) - .22 * sgn, pitch: -.02, tx: (t.x * .5 + e[12] * .5), ty: (t.y + e[13]) / 2 + .02, tz: (t.z + e[14]) / 2, dist: l * .5 + (P ? .95 : .72), fov: P ? 46 : 40 }; f.trem = .9; this.after(1.5, () => { f.trem = 0; f.nod = 0; }); }
     else if (kind === 'tip') { f.play(f.idleName, 0, 1, .3); f.update(0); const t = f.tip, e = f.bone.Head.matrixWorld.elements, dx = t.x - e[12], dz = t.z - e[14], l = Math.hypot(dx, dz) || 1; S = { yaw: Math.atan2(dx, dz) - .62 * sgn, pitch: .02, tx: (t.x + e[12]) / 2, ty: (t.y + e[13]) / 2 + .03, tz: (t.z + e[14]) / 2, dist: l * .5 + (P ? 1 : .6), fov: P ? 44 : 40 }; f.trem = 1; this.after(1.1, () => { f.trem = .25; }); this.after(1.8, () => { f.trem = 0; }); }
     else { f.play('stand', 0, 1, .6); f.nod = 0; f.update(0); const e = f.bone.Head.matrixWorld.elements; S = { yaw: .5 * sgn, pitch: -.06, tx: e[12] + sgn * (P ? .06 : .2), ty: e[13] + .01 * s, tz: f.z, dist: P ? 1.3 : 1.0, fov: 30 }; f.nod = -.16; this.after(1.6, () => { f.nod = 0; }); }
     this.shot(Object.assign(S, { cut: true, roll: 0 }, o), 1.2); this.camT.dist *= .9; this.camSpin = .035 * sgn;
@@ -478,7 +493,8 @@ class Battle {
     this.debris.push({ m, flat: true, v: new THREE.Vector3(-.25, .7, .55), w: new THREE.Vector3(7, 3, 9) }); return m;
   }
   breakRail(x) {   // 난간이 부서져 바깥으로 쏟아진다
-    const R1 = Math.random; this.stage.breakRail(x).forEach(m => { this.scene.add(m); this.debris.push({ m, fall: true, v: new THREE.Vector3((R1() - .5) * 1.6 - .4, 1 + R1() * 1.6, -1.6 - R1() * 1.6), w: new THREE.Vector3((R1() - .5) * 14, (R1() - .5) * 8, (R1() - .5) * 14) }); });
+    const R1 = Math.random; for (let i = 0; i < 8; i++) this.after(i * .06, () => { if (!this.dead) { this.stage.light(new THREE.Vector3(x, .7, -2.2), [.62, .78, 1], 4.5 - i * .5); this.pl.position.set(x, .9, -1.7); this.pl.color.set(0xa8c8ff); this.pl.intensity = 5 - i * .5; } });
+    this.stage.breakRail(x).forEach(m => { this.scene.add(m); this.debris.push({ m, fall: true, v: new THREE.Vector3((R1() - .5) * 1.6 - .4, 1 + R1() * 1.6, -1.6 - R1() * 1.6), w: new THREE.Vector3((R1() - .5) * 14, (R1() - .5) * 8, (R1() - .5) * 14) }); });
     const p = new THREE.Vector3(x, .3, -2.5); this.parts.burst(p, 34, { speed: 2.2, color: [.36, .27, .22, 1], size: .05, ttl: 1, grav: 6, drag: .5, up: 1.2, tile: TILE.shard, spin: 12, jit: .5 }); this.parts.burst(p, 14, { speed: .9, color: [.5, .5, .6, .4], size: .3, ttl: 1, grav: -.1, drag: 2, tile: TILE.smoke, grow: 1.6, jit: .4 }); this.sfx('snap'); this.sfx('thud'); this.shake(.09);
   }
   // 둘로 갈라지는 잎·눈송이 한 장(접사용): 왼쪽 반과 오른쪽 반을 따로 둔다
@@ -490,6 +506,7 @@ class Battle {
     for (const d of [-1, 1]) { const e = new THREE.PlaneGeometry(.5, 1), uv = e.attributes.uv; for (let i = 0; i < 4; i++) uv.setX(i, uv.getX(i) * .5 + (d > 0 ? .5 : 0)); e.translate(d * .25, 0, 0); const m = new THREE.Mesh(e, new THREE.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: .04, side: THREE.DoubleSide, color: o.color || 0xffffff })); m.renderOrder = 7; m.frustumCulled = false; Q.add(m); H.push([m, d]); }
     this.scene.add(G); this.debris.push({ m: G, rest: true }); let cut = false; const self = this;
     return { G, fall(h, d) { self.tween(d, k => { if (cut) return; G.position.y = p.y + h * (1 - k); G.position.x = p.x + Math.sin(k * 5 + 1) * .012; Q.rotation.y = Math.sin(k * 4) * .3 * (1 - k); }, k => k).catch(() => {}); },
+      go(d, fn) { cut = true; self.tween(d, k => fn(k, G), k => k).catch(() => {}); },
       split(d) { cut = true; G.position.copy(p); Q.rotation.y = 0; self.tween(d, k => { const e = 1 - (1 - k) * (1 - k); for (const [m, s] of H) { m.position.set(s * .5 * e, (s > 0 ? .1 : -.06) * e, .1 * s * e); m.rotation.z = -s * .38 * e; m.rotation.y = s * .8 * k; } G.position.y = p.y - .1 * k * k; }, k => k).catch(() => {}); }, hide() { G.visible = false; } };
   }
   strikePoint(f, clip, i = 0) { const q = (cache.clips[clip].meta.pos || [])[i] || [0.6, 0.8, 0], sc = f.conf.scale; const M = cache.clips[clip].meta, r = M.rm ? M.rm[Math.round((M.hit[i] || 0) * M.fps)] * sc : 0; return new THREE.Vector3(f.x + f.face * (q[0] * sc + r), q[1] * sc, f.z + f.face * q[2] * sc); }   // 그 동작에서 칼끝이 지나갈 자리
@@ -590,7 +607,7 @@ class Battle {
     this.shakeAmp *= Math.exp(-13 * rdt); this.punchV += (-260 * this.punchF - 26 * this.punchV) * rdt; this.punchF += this.punchV * rdt;
     const hh = this.ctx.reduce ? 0 : 0.006, ht = this.rt, hx = (Math.sin(ht * 1.1) + Math.sin(ht * 2.3 + 1)) * hh, hy = (Math.sin(ht * 1.4 + 2) + Math.sin(ht * 2.9)) * hh * 0.6;   // 손에 든 카메라처럼 아주 조금
     const sx = (Math.random() - .5) * this.shakeAmp + hx, sy = (Math.random() - .5) * this.shakeAmp + hy;
-    this.cam.position.set(c.tx + Math.sin(c.yaw) * Math.cos(c.pitch) * c.dist + sx, c.ty + Math.sin(c.pitch) * c.dist + sy, c.tz + Math.cos(c.yaw) * Math.cos(c.pitch) * c.dist);
+    this.cam.position.set(c.tx + Math.sin(c.yaw) * Math.cos(c.pitch) * c.dist + sx, Math.max(c.ty + Math.sin(c.pitch) * c.dist, Math.min(.62, c.dist * .1)) + sy, c.tz + Math.cos(c.yaw) * Math.cos(c.pitch) * c.dist);
     this.cam.lookAt(c.tx + sx, c.ty + sy, c.tz); this.rollK *= Math.exp(-7 * rdt); this.cam.rotateZ(c.roll + (this.ctx.reduce ? 0 : this.rollK + (Math.random() - .5) * this.shakeAmp * .35));
     const fv = c.fov + clamp(this.punchF, -5, 3); if (Math.abs(this.cam.fov - fv) > 0.01) { this.cam.fov = fv; this.cam.updateProjectionMatrix(); }
     this.cam.updateMatrixWorld(); this.post(rdt, c); if (draw) this.draw();

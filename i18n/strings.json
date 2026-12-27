@@ -1285,7 +1285,7 @@
   "who": "무진",
   "at": "s30.txt:17",
   "ko": "사형이야말로… 그 불 속에서 어떻게…",
-  "en": "You're the one... how did you get out of that fire..."
+  "en": "I could ask you the same. That fire... how did you ever get out..."
  },
  {
   "kind": "line",
@@ -1992,7 +1992,7 @@
   "who": "백리현",
   "at": "s40.txt:9",
   "ko": "무명검결. 청운문이 삼백 년을 숨겨 온 것. 책이든, 구결이든, 지도든.",
-  "en": "The Nameless Sword Manual. What the Cheongun Sect hid for three hundred years. A book, a chant, a map, whatever it is."
+  "en": "The Nameless Sword Manual. What the Cheongun Sect hid for three hundred years. A book, a verse, a map, whatever it is."
  },
  {
   "kind": "line",
@@ -3503,8 +3503,8 @@
   "kind": "line",
   "who": "",
   "at": "s60.txt:96",
-  "ko": "담 너머에서 발소리가 울렸다. 서른다섯. 팔 년 전 그 밤과 같은 수였다.",
-  "en": "Footsteps thundered beyond the wall. Thirty-five of them. The same number as that night eight years ago."
+  "ko": "담 너머에서 발소리가 울렸다. 서른다섯. 그 밤 청운문에 들이닥친 사병과 같은 수였다.",
+  "en": "Footsteps thundered beyond the wall. Thirty-five of them. As many as the soldiers who stormed the Cheongun Sect that night."
  },
  {
   "kind": "line",
@@ -3728,7 +3728,7 @@
   "who": "",
   "at": "s60.txt:145",
   "ko": "손을 폈다. 반 토막 검이 눈 속에 꽂혔다.",
-  "en": "I opened my hand. The half-length sword stuck fast in the snow."
+  "en": "I opened my hand. The broken sword stuck fast in the snow."
  },
  {
   "kind": "line",
@@ -4113,7 +4113,7 @@
   "who": "",
   "at": "s60.txt:227",
   "ko": "강호에는 지금도 소문이 돈다. 낙양 대전 앞마당에 반 토막 검 하나가 꽂혀 있다고. 아무도 뽑지 못했다고.",
-  "en": "Even now, a rumor goes around the martial world. That a half-length sword stands in the courtyard of the Luoyang hall. That no one has been able to draw it."
+  "en": "Even now, a rumor goes around the martial world. That a broken sword stands in the courtyard of the Luoyang hall. That no one has been able to draw it."
  },
  {
   "kind": "line",

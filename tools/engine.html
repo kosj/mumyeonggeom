@@ -1098,8 +1098,8 @@ function bgVarNode(){ for(let k=st.i;k>=0;k--){ const n = S[k]; if(!n) continue;
 const bgVar = () => { const n = bgVarNode(); return n ? n.v : ""; };
 const bgSrc = (key, v) => { const b = BG[key]; return (v && (b.v||[]).includes(v)) ? PIC("images/anim/bg_"+key+"_"+v+".jpg") : b.img; };
 function setScene(node){
-  const key = node.bg, b = BG[key], f = node.fx || b.fx || "none";
-  const vn = node===st.obg ? null : bgVarNode(), src = bgSrc(key, vn ? vn.v : "");
+  const key = node.bg, b = BG[key], vn = node===st.obg ? null : bgVarNode(), f = (vn && vn.cfx) || node.fx || b.fx || "none";   // @+컷 ~효과: 실내 컷에는 그 컷만의 날씨
+  const src = bgSrc(key, vn ? vn.v : "");
   Stage.hide(Stage.off(key) || !!(vn && vn.v));
   if(key===curBg && src!==curVar){ curVar = src; showScene(src, !(vn && vn.cut)); if(vn && vn.cut) Stage.clear(); }   // 컷이 바뀌면 서 있던 사람을 거둔다: 말하는 사람이 다시 들어온다
   if(key!==curBg){

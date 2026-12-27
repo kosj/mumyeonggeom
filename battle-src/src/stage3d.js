@@ -9,9 +9,9 @@ const C = (h, k = 1) => new THREE.Color(h).multiplyScalar(k);
 // yh: 그림 속 지평선(위에서부터 0~1). sun: 빛이 오는 쪽. floor: 바닥 그림
 export const ARENA = {
   peak:     { yh: .42, floor: 'peak',     tint: [1.0, .96, .9],  far: 6.2, sun: [2.0, 1.5, -2.6], sunC: 0xffc98a, sunI: 1.9, sky: 0xffe9cf, gnd: 0x8a6a50, amb: 1.35, rim: [1.5, .82, .38], shadow: [.16, .09, .07], shA: .5, fx: 'leaf',  sh: [.95, .95, 1.06], hi: [1.05, 1.0, .94], sat: 1.06, con: 1.05, refl: 0 },
-  bamboo:   { yh: .55, floor: 'bamboo',   tint: [.8, .92, 1.08], far: 5.0, sun: [1.3, 3.0, -2.2], sunC: 0xa9ccff, sunI: 1.6, sky: 0x8fb2dc, gnd: 0x2a3f4a, amb: 1.15, rim: [.55, .95, 1.6], shadow: [.0, .02, .05], shA: .62, fx: 'fly', night: 1, sh: [.9, 1.0, 1.12], hi: [.97, 1.0, 1.06], sat: 1.05, con: 1.04, refl: 0 },
+  bamboo:   { yh: .55, floor: 'bamboo',   tint: [.8, .92, 1.08], far: 5.0, sun: [1.3, 3.0, -2.2], sunC: 0xa9ccff, sunI: 1.6, sky: 0x8fb2dc, gnd: 0x2a3f4a, amb: 1.15, rim: [.55, .95, 1.6], shadow: [.008, .014, .02], shA: .5, fx: 'fly', night: 1, sh: [.9, 1.0, 1.12], hi: [.97, 1.0, 1.06], sat: 1.05, con: 1.04, refl: 0 },
   arena:    { yh: .46, floor: 'arena',    tint: [1.0, .98, .97], far: 7.0, sun: [-2.4, 3.2, 1.9], sunC: 0xfff0d8, sunI: 1.65, sky: 0xeaf2ff, gnd: 0xb7a08c, amb: 1.3, rim: [1.1, .98, .86], shadow: [.18, .13, .16], shA: .44, fx: 'petal', sh: [.94, .95, 1.06], hi: [1.04, 1.0, .96], sat: 1.14, con: 1.1, refl: .04 },
-  pavilion: { yh: .45, floor: 'pavilion', tint: [.95, 1.0, 1.12], far: 4.6, sun: [2.3, 2.6, -2.4], sunC: 0xbcd0ff, sunI: 1.7, sky: 0x9fb2dc, gnd: 0x2b2a3c, amb: 1.1, rim: [.75, 1.0, 1.7], shadow: [.0, .0, .02], shA: .66, fx: 'none', night: 1, sh: [.92, .97, 1.12], hi: [.98, 1.0, 1.05], sat: 1.0, con: 1.05, refl: .5 },
+  pavilion: { yh: .45, floor: 'pavilion', tint: [.95, 1.0, 1.12], far: 4.6, sun: [2.3, 2.6, -2.4], sunC: 0xbcd0ff, sunI: 1.7, sky: 0x9fb2dc, gnd: 0x2b2a3c, amb: 1.1, rim: [.75, 1.0, 1.7], shadow: [.01, .01, .018], shA: .5, fx: 'none', night: 1, sh: [.92, .97, 1.12], hi: [.98, 1.0, 1.05], sat: 1.0, con: 1.05, refl: .5 },
   valley:   { yh: .55, floor: 'hall',     tint: [1.0, 1.0, 1.02], far: 5.4, sun: [-1.8, 3.0, 1.2], sunC: 0xfff4ea, sunI: 1.25, sky: 0xf0f4ff, gnd: 0xa9b0c0, amb: 1.5, rim: [1.0, 1.02, 1.1], shadow: [.2, .22, .33], shA: .4, fx: 'snow',  sh: [.96, .98, 1.05], hi: [1.0, 1.0, 1.01], sat: 1.05, con: 1.04, refl: .03 },
   hall:     { yh: .56, floor: 'hall',     tint: [.95, .96, 1.0], far: 7.6, sun: [-2.0, 2.9, 1.4], sunC: 0xf2f5ff, sunI: 1.35, sky: 0xe6ecfa, gnd: 0x9aa2b6, amb: 1.4, rim: [.95, 1.0, 1.15], shadow: [.17, .19, .3], shA: .46, fx: 'snow',  sh: [.95, .97, 1.06], hi: [1.0, 1.0, 1.02], sat: 1.04, con: 1.07, refl: .05 },
 };
@@ -39,10 +39,12 @@ export class Stage {
     const m = new THREE.ShaderMaterial({ uniforms: this.bgU, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'attribute vec3 aE; varying vec3 vE; varying vec2 vU; void main(){ vU = uv; vE = aE; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       // vE.x = 옆 폭인가. 가운데 폭의 양 끝 LAP 만큼은 옆 그림에 미리 섞어 둔 자리를 읽는다(이음매가 가운데 그림 안에서 풍경의 결을 따라 지나간다). 그림보다 위쪽 하늘은 흐린 하늘빛으로 녹인다
       fragmentShader: `varying vec2 vU; varying vec3 vE; uniform sampler2D map, side; uniform float uBias; uniform vec3 uMul;
-        vec3 px(sampler2D t, float u, float lod){ float q = max(0.0, vU.y - 1.0); vec3 c = q < .15 ? textureLod(t, vec2(u, 1.0 - abs(1.0 - vU.y)), max(0.0, lod + min(4.0, q * 34.0))).rgb : vec3(0.0); if (vU.y > .9) c = mix(c, (textureLod(side, vec2(.35, .86), 7.0).rgb + textureLod(side, vec2(.65, .86), 7.0).rgb) * .5, smoothstep(-.1, .12, vU.y - 1.0)); return c; }
+        // 흐릴수록 낮은 단계 하나만 읽으면 네모난 칸이 보였다: 그 단계의 한 칸 거리로 아홉 곳을 읽어 평균 낸다
+        vec3 tl(sampler2D t, vec2 u, float l){ if (l < 1.2) return textureLod(t, u, l).rgb; vec2 d = exp2(l) / vec2(textureSize(t, 0)) * smoothstep(1.2, 2.2, l) * .95; vec3 c = textureLod(t, u, l).rgb * 4.0; c += (textureLod(t, u + vec2(d.x, 0.0), l).rgb + textureLod(t, u - vec2(d.x, 0.0), l).rgb + textureLod(t, u + vec2(0.0, d.y), l).rgb + textureLod(t, u - vec2(0.0, d.y), l).rgb) * 2.0; c += textureLod(t, u + d, l).rgb + textureLod(t, u - d, l).rgb + textureLod(t, u + vec2(d.x, -d.y), l).rgb + textureLod(t, u + vec2(-d.x, d.y), l).rgb; return c / 16.0; }
+        vec3 px(sampler2D t, float u, float lod){ float q = max(0.0, vU.y - 1.0); vec3 c = q < .15 ? tl(t, vec2(u, 1.0 - abs(1.0 - vU.y)), max(0.0, lod + min(4.0, q * 34.0))) : vec3(0.0); if (vU.y > .9) c = mix(c, (textureLod(side, vec2(.35, .86), 7.0).rgb + textureLod(side, vec2(.65, .86), 7.0).rgb) * .5, smoothstep(-.1, .12, vU.y - 1.0)); return c; }
         void main(){ const float L = ${LAP.toFixed(3)}, K = ${k.toFixed(5)}, T = K + 2.0 * L, E = (1.0 - K) * .5; vec3 c;
           vec2 sz = vec2(textureSize(map, 0)), gx = dFdx(vU) * sz, gy = dFdy(vU) * sz; float lod = .5 * log2(max(dot(gx, gx), dot(gy, gy)) + 1e-9) + uBias;   // 단계는 화면 크기로 한 번만 구한다(textureGrad 를 갈래마다 부르면 느리다)
-          if (vE.x > .5) c = px(side, vU.x, lod + log2(T)); else if (vU.x > 1.0 - E - L) c = px(side, (vU.x - (1.0 - E - L)) / T, lod); else if (vU.x < E + L) c = px(side, (L + K + vU.x - E) / T, lod); else c = px(map, vU.x, lod);
+          if (vE.x > .5) c = px(side, vU.x, lod + log2(T)); else { const float W = .05; float r = smoothstep(1.0 - E - L - .01, 1.0 - E - L + W, vU.x), l = 1.0 - smoothstep(E + L - W, E + L + .01, vU.x), s = max(r, l); vec3 a = vec3(0.0), b = vec3(0.0); if (s < 1.0) a = px(map, vU.x, lod); if (s > 0.0) b = px(side, r > l ? max(.002, (vU.x - (1.0 - E - L)) / T) : min(.998, (L + K + vU.x - E) / T), lod); c = mix(a, b, s); }   // 두 그림을 폭을 두고 섞는다(딱 잘라 이으면 흐릴 때 세로 이음매가 보였다)
         gl_FragColor = vec4(c * uMul, 1.0); }` });
     this.bg = new THREE.Mesh(mergeGeometries(geos), m); this.bg.renderOrder = -20; this.bg.frustumCulled = false; this.group.add(this.bg);
   }
@@ -50,9 +52,10 @@ export class Stage {
     const A = this.A; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     this.gU = { map: { value: tex }, plate: { value: plate }, uTint: { value: new THREE.Vector3(...A.tint) }, uFar: { value: A.far }, uRefl: { value: A.refl }, uYh: { value: A.yh }, uGlow: { value: new THREE.Vector4(0, 0, 0, 0) }, uGlowC: { value: new THREE.Vector3() } };
     const m = new THREE.ShaderMaterial({ uniforms: this.gU, transparent: true, depthWrite: false,
-      vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      // 카메라 쪽으로는 바닥을 길게 늘인다: 세로 화면처럼 멀리 물러난 컷에서 바닥이 발 앞에서 끊기고 그 아래로 배경 그림이 비쳤다
+      vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); w.xz *= 1.0 + 2.4 * smoothstep(-.05, .45, dot(w.xz, normalize(cameraPosition.xz + vec2(0.0, 1e-4))) / max(length(w.xz), 1e-4)); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
       fragmentShader: `varying vec3 vW; uniform sampler2D map, plate; uniform vec3 uTint, uGlowC; uniform vec4 uGlow; uniform float uFar, uRefl, uYh; ${NOISE}
-        void main(){ vec2 p = vW.xz; float r = length(p), n = nn(p * 1.3) * .6 + nn(p * 3.7) * .4; vec3 c = texture2D(map, vec2(p.x, -p.y) / 7.0 + .5).rgb * uTint;
+        void main(){ vec2 p = vW.xz, cd = normalize(cameraPosition.xz + vec2(0.0, 1e-4)); float r = dot(p, cd) > 0.0 ? abs(p.x * cd.y - p.y * cd.x) : length(p), n = nn(p * 1.3) * .6 + nn(p * 3.7) * .4; vec3 c = texture2D(map, vec2(p.x, -p.y) / 7.0 + .5).rgb * uTint;
           c *= .93 + .16 * nn(p * .55 + 4.0);
           if (uRefl > 0.0) { vec3 v = normalize(vW - cameraPosition); vec3 q = vec3(v.x, -v.y, v.z); float k = max(.12, -q.z); vec2 uv = vec2(.5 + q.x / k / (2.0 * ${HALF}), 1.0 - uYh + q.y / k / ${TH}); float f = pow(1.0 - abs(v.y), 3.0); uv += (n - .5) * .03; vec3 rf = vec3(0.0); for (int i = -2; i <= 2; i++) rf += min(texture2D(plate, uv + vec2(0.0, float(i) * .05 + (n - .5) * .08), 4.6).rgb, vec3(.34)); c += rf * .2 * uRefl * f * (.55 + .9 * n); }   // 달이 동그란 얼룩으로 비치지 않게 세로로 길게 번진다
           float g = uGlow.w * exp(-dot(vW - uGlow.xyz, vW - uGlow.xyz) * 1.6); c += uGlowC * g * (c + .12);
@@ -175,9 +178,9 @@ export class Stage {
   }
   // 난간이 부서진다: 그 칸의 가로대를 없애고 부러진 토막들을 돌려준다(날리는 것은 battle.js 가)
   breakRail(x) {
-    const s = (this.railSeg || []).filter(q => q.m.visible).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]; if (!s) return []; s.m.visible = false; const out = [];
+    const s = (this.railSeg || []).filter(q => q.m.visible).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]; if (!s) return []; s.m.visible = false; const out = [], lit = this.railM.clone(); lit.color.set(0xd8c4ae); lit.emissive.set(0x2c3a58);   // 날아가는 조각은 달빛을 받는다(어두워서 부서지는 줄 몰랐다)
     for (const [y, t] of [[.44, .05], [.26, .035], [.1, .035]]) { for (const d of [-1, 1]) { const g = this.box(0, 0, 0, .2 + Math.random() * .12, t, t); const st = new THREE.Mesh(g, this.railM); st.position.set(s.x + d * .5, y, -2.5); st.rotation.set(0, d * .16, d * (.1 + Math.random() * .25)); this.group.add(st); }
-      for (let i = 0; i < 3; i++) { const q = new THREE.Mesh(this.box(0, 0, 0, .1 + Math.random() * .2, t * (.6 + Math.random() * .4), t * .8), this.railM); q.position.set(s.x + (i - 1) * .24, y, -2.5); q.castShadow = true; out.push(q); } }
+      for (let i = 0; i < 5; i++) { const q = new THREE.Mesh(this.box(0, 0, 0, .1 + Math.random() * .24, t * (.6 + Math.random() * .5), t * .8), lit); q.position.set(s.x + (i - 2) * .17, y, -2.5); q.castShadow = true; out.push(q); } }
     return out;
   }
   p_valley() {

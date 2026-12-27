@@ -25,7 +25,7 @@ import tempfile
 GRAMMAR = """
   @장면키 [~효과]        장면 전환 (효과: rain drizzle sleet storm snow petal leaf motes firefly star confetti none)
   @=변형 / @=            같은 장면의 표정 바뀐 그림 bg_장면_변형.jpg (카메라 이어받음) / 원래 그림으로
-  @+컷 / @+              같은 장면의 다른 컷 bg_장면_컷.jpg (새 카메라) / 원래 그림으로
+  @+컷 [~효과] / @+      같은 장면의 다른 컷 bg_장면_컷.jpg (새 카메라, 실내면 날씨도 따로) / 원래 그림으로
   #ch 아무숫자 제목       장 시작 (번호는 자동)
   N: 내레이션 [!효과음]   인물[표정]: 대사 [!효과음]
   ? 질문 / > 문구 | 점수 | 플래그+1 / (두 칸 들여쓰기) 응답 줄
@@ -166,9 +166,10 @@ def parse_script(files, label_fmt, labels_list=None):
                 S.append({'v': raw.strip()[2:], '_at': where})
                 continue
             if raw.startswith('@+'):
-                if not re.match(r'^@\+\w*$', raw.strip()):
-                    fail(where, '@+컷 이름은 영문·숫자·밑줄만')
-                S.append({'v': raw.strip()[2:], 'cut': 1, '_at': where})
+                m = re.match(r'^@\+(\w*)(?:\s+~(\w+))?$', raw.strip())
+                if not m:
+                    fail(where, '@+컷 이름은 영문·숫자·밑줄만 (뒤에 ~효과를 붙일 수 있음)')
+                S.append(dict({'v': m.group(1), 'cut': 1, '_at': where}, **({'cfx': m.group(2)} if m.group(2) else {})))
                 continue
             if raw.startswith('@'):
                 S.append(dict(parse_bg(raw), _at=where))
@@ -368,6 +369,8 @@ def main():
                 state['bg'] = n['bg']
             if n.get('fx') and n['fx'] not in FX:
                 problems.append('%s: 모르는 효과 ~%s' % (at, n['fx']))
+        if n.get('cfx') and n['cfx'] not in FX:
+            problems.append('%s: 모르는 효과 ~%s' % (at, n['cfx']))
         if 'v' in n and n['v']:
             if not state['bg']:
                 problems.append('%s: @= @+ 앞에 장면(@장면키)이 먼저 나와야 합니다' % at)

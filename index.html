@@ -1010,7 +1010,7 @@ const S = [
   {"bg":"valley","fx":"snow"},
   {"ch":6,"t":"제5장  비우는 검"},
   ["","약 달이는 냄새. 장작 타는 소리. 그리고 누군가의 숨소리."],
-  {"v":"sickbed","cut":1},
+  {"v":"sickbed","cut":1,"cfx":"motes"},
   ["설하","…깼어요? 무진, 내 말 들려요?","","cry"],
   ["무진","설… 하. 여기는…","","tir"],
   ["설하","말하지 마요. 갈비뼈가 넷, 왼팔이 하나. 강물이 얼지 않은 게 천운이었어요.","","cry"],
@@ -1046,7 +1046,7 @@ const S = [
   ["취옹","네 아비는 나를 알아보고도 베지 않았다. 내 칼을 받아 주며 웃더구나. '청풍, 내 아들을 부탁하네.' 그게 마지막 말이었다.","","cry"],
   ["","팔 년 동안 나를 먹이고, 입히고, 장작을 패게 한 손. 그 손이, 그 밤의 칼 가운데 하나였다."],
   {"c":[{"t":"팔 년 동안 나를 키운 것도 당신입니다","d":2,"r":[["취옹","…그런 말을 들을 자격이 없다.","","cry"],["무진","자격은 제가 정합니다. 일어나십시오. 눈이 찹니다.","","sad"]],"f":[["mercy","+",1]]},{"t":"왜 이제야 말합니까. 왜 팔 년을 숨겼습니까","d":1,"r":[["취옹","네가 내 밥을 먹고 웃는 걸 보는 게… 좋았다. 그게 죄인 줄 알면서.","","sad"],["취옹","그리고 네 검이 익기 전에 말하면, 넌 검 대신 원한을 들 테니까.","","n"]]},{"t":"…아버지의 검으로 당신을 베어야 합니까","d":-1,"r":[["취옹","베어라. 그러려고 왔다.","","n"],["","손이 허리로 갔다. 검집은 비어 있었다. 아버지의 검은 단애각에서 부러졌다."],["무진","…벨 검도 없습니다. 그러니 살아서 갚으십시오.","","cry"]]}],"q":"무릎 꿇은 스승 앞에서—"},
-  {"v":"friends","cut":1},
+  {"v":"friends","cut":1,"cfx":"petal"},
   ["","노인이 품에서 낡은 호리병을 꺼냈다. 마시지는 않고, 오래 들여다보았다."],
   ["취옹","이 병도 네 아비 것이다. 매화가 피면 둘이서 이걸 비웠지."],
   ["취옹","한번은 내가 물었다. 자네 검에는 왜 이름이 없나."],
@@ -1155,7 +1155,7 @@ const S = [
   ["","삼천의 웅성거림이 눈보라처럼 일었다."],
   {"act":"bgm","a":"laststand"},
   ["남궁혁","사병은 들라! 장부도 증인도, 이 자리에서 다 태워 버려라!","","ang"],
-  ["","담 너머에서 발소리가 울렸다. 서른다섯. 팔 년 전 그 밤과 같은 수였다.","thud"],
+  ["","담 너머에서 발소리가 울렸다. 서른다섯. 그 밤 청운문에 들이닥친 사병과 같은 수였다.","thud"],
   ["","그리고 이번에도, 대문의 빗장은 안에서 풀려 있었다."],
   {"go":"bar","if":["hyun>=1"]},
   {"go":"drawn","if":["mercy>=1"]},
@@ -1740,8 +1740,8 @@ function bgVarNode(){ for(let k=st.i;k>=0;k--){ const n = S[k]; if(!n) continue;
 const bgVar = () => { const n = bgVarNode(); return n ? n.v : ""; };
 const bgSrc = (key, v) => { const b = BG[key]; return (v && (b.v||[]).includes(v)) ? PIC("images/anim/bg_"+key+"_"+v+".jpg") : b.img; };
 function setScene(node){
-  const key = node.bg, b = BG[key], f = node.fx || b.fx || "none";
-  const vn = node===st.obg ? null : bgVarNode(), src = bgSrc(key, vn ? vn.v : "");
+  const key = node.bg, b = BG[key], vn = node===st.obg ? null : bgVarNode(), f = (vn && vn.cfx) || node.fx || b.fx || "none";   // @+컷 ~효과: 실내 컷에는 그 컷만의 날씨
+  const src = bgSrc(key, vn ? vn.v : "");
   Stage.hide(Stage.off(key) || !!(vn && vn.v));
   if(key===curBg && src!==curVar){ curVar = src; showScene(src, !(vn && vn.cut)); if(vn && vn.cut) Stage.clear(); }   // 컷이 바뀌면 서 있던 사람을 거둔다: 말하는 사람이 다시 들어온다
   if(key!==curBg){
@@ -2720,7 +2720,7 @@ void main(){
     if(alive && !lost && !film) raf = requestAnimationFrame(tick);
   }
   // 장소마다 다른 빛. 밤 장면에서 흰옷만 대낮처럼 뜨지 않게 한다
-  const ENV = {_:[1,1,1], hut:[1,.95,.86], peak:[1,.93,.84], inn:[1,.9,.76], bamboo:[.6,.68,.75], garden:[.72,.75,.83], pavilion:[.64,.68,.78], valley:[.95,.96,1], hall:[.91,.93,.98], arena:[1,.98,.95], luoyang:[1,.98,.94]}, env = [1,1,1];
+  const ENV = {_:[1,1,1], hut:[1,.95,.86], peak:[1,.93,.84], inn:[.95,.94,.92], bamboo:[.6,.68,.75], garden:[.72,.75,.83], pavilion:[.64,.68,.78], valley:[.95,.96,1], hall:[.91,.93,.98], arena:[1,.98,.95], luoyang:[1,.98,.94]}, env = [1,1,1];
   function rect(s, W, H, portrait){
     const h = H * (portrait ? .9 : .985), w = h * .75;   // 가로 화면에서도 관·상투가 잘리지 않게
     const cx = portrait ? W*.5 : W*(s.side==="left" ? .255 : .745);
