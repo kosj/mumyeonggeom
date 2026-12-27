@@ -1,6 +1,6 @@
 // 가벼운 모델 JSON → THREE.SkinnedMesh, 클립 JSON → AnimationClip. 모든 인물이 같은 뼈 이름을 써서 클립 하나를 함께 쓴다.
 import * as THREE from 'three';
-import { makeSword, Tassel, Locks } from './sword.js';
+import { makeSword, Tassel, Locks, PX } from './sword.js';
 // 모델·모션 데이터는 base64 글자(예전 JSON) 또는 이미 풀어 둔 바이트(meshopt .bin)로 온다
 const u8 = s => typeof s === 'string' ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : s;
 const arr = (T, s) => { const b = u8(s); return new T(b.buffer, b.byteOffset, b.byteLength / T.BYTES_PER_ELEMENT); };
@@ -106,7 +106,7 @@ function makeFist(m, pos, nor, boneName, curl = 1) {
 // 명암 곡선: 그늘·가운데·밝은 면 세 단, 경계는 좁게 풀어 준다(예전의 딱 끊긴 세 칸은 움직일 때 얼룩이 기어다녔다)
 const GRAD = (() => { const n = 64, d = new Uint8Array(n * 4), ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }; for (let i = 0; i < n; i++) { const x = i / (n - 1), v = 255 * (.16 + .5 * ss(.46, .56, x) + .34 * ss(.7, .82, x)); d.set([v, v, v, 255], i * 4); } const t = new THREE.DataTexture(d, n, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
 // 모든 인물이 함께 쓰는 빛: 전장마다 battle.js 가 정한다. px = 화면 한 픽셀의 크기(윤곽선 굵기를 화면에서 일정하게)
-export const LOOK = { rim: { value: new THREE.Vector3(.8, .8, .85) }, rimDir: { value: new THREE.Vector3(-.5, .5, -.6) }, px: { value: new THREE.Vector2(1 / 960, 1 / 540) }, line: { value: 1.5 } };
+export const LOOK = { rim: { value: new THREE.Vector3(.8, .8, .85) }, rimDir: { value: new THREE.Vector3(-.5, .5, -.6) }, px: PX, line: { value: 1.5 } };
 // 머리카락: 어두운 덩어리로만 보이던 것. 머리를 감아 도는 각도로 가닥을 나누고, 위쪽에 빛 고리(띠 하이라이트)를 두른다. 멀어서 가닥이 화소보다 잘아지면 지운다
 const HAIR_FS = `{ float hl0 = dot(diffuseColor.rgb, vec3(.3, .59, .11)), hk = uHair * max(smoothstep(.45, .85, vHr.w), smoothstep(.01, .05, vHg)) * smoothstep(.085, .03, hl0);
  if (hk > .003) { float u = atan(vHr.x, -vHr.z + .035) * 13.0 + vHr.x * 60.0 + vHr.y * 5.0, fw = fwidth(u), fine = 1.0 - smoothstep(.06, .28, fw), st = mix(.5, hn(u) * .55 + hn(u * 2.7 + 9.0) * .45, fine);
@@ -250,6 +250,7 @@ export class Fighter {
     const a = G.sk.boneMatrices, M = new THREE.Matrix4(); this.skeleton.bones.forEach((b, i) => { M.multiplyMatrices(b.matrixWorld, this.ghostInv[i]); M.toArray(a, i * 16); });
     G.sk.boneTexture.needsUpdate = true; G.t = 0; G.ttl = ttl; G.op = op; G.me.visible = true;
   }
+  clearGhosts() { for (const G of this.ghosts) { G.t = G.ttl; G.me.visible = false; } this.trailT = 0; }   // 시간이 거의 멎은 컷에서 잔상이 몸 위에 남아 유령처럼 보이던 것
   // 몸을 감싼 기운: 뒤집은 껍질을 부풀려 몸 둘레에만 불꽃 가장자리가 선다(예전의 납작한 불꽃 판만으로는 몸과 떨어진 두 줄기 기둥처럼 보였다)
   shroud(color, hot, amp = .6) {
     const U = this.shU = { uAmp: { value: amp }, uK: { value: 0 }, uT: { value: 0 }, uHot: { value: new THREE.Color(hot) } }, m = new THREE.MeshBasicMaterial({ color, side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -259,11 +260,11 @@ export class Fighter {
           sn = skinMatrix * vec4(aSN, 0.0);
         #endif
         float q = vn(transformed * vec3(9.0, 5.0, 9.0) + vec3(20.0, 20.0 - uT * 5.0, 20.0)), q2 = vn(transformed * vec3(21.0, 11.0, 21.0) + vec3(40.0, 40.0 - uT * 9.0, 40.0)); vRise = q;
-        transformed += normalize(sn.xyz + 1e-5) * (.005 + .026 * q * q + .009 * q2) * min(uK, 1.4) + vec3(0.0, (.02 + .16 * q * q * q2) * uK, 0.0); vSP = transformed;
+        transformed += normalize(sn.xyz + 1e-5) * (.004 + .015 * q * q + .006 * q2) * min(uK, 1.4) + vec3(0.0, (.012 + .11 * q * q * q2) * uK, 0.0); vSP = transformed;
         #include <project_vertex>
         vFc = dot(normalize((modelViewMatrix * vec4(sn.xyz, 0.0)).xyz + 1e-5), normalize(mvPosition.xyz)); vNr = smoothstep(.7, 2.2, -mvPosition.z);
         gl_Position.z += .012 * gl_Position.w / max(1.0, -mvPosition.z);`);
-      s.fragmentShader = 'uniform float uK, uT, uAmp; uniform vec3 uHot; varying vec3 vSP; varying float vRise, vFc, vNr;\n' + N + s.fragmentShader.replace('#include <opaque_fragment>', 'float n = vn(vSP * vec3(16.0, 7.0, 16.0) + vec3(9.0, 60.0 - uT * 7.0, 9.0)); float al = smoothstep(.25, .75, n + .25) * (1.0 - vRise * .55) * min(uK, 1.3) * smoothstep(.0, .4, vFc) * (1.0 - smoothstep(.55, .92, vFc) * mix(1.0, .55, vNr)) * mix(.35, 1.45, vNr); outgoingLight = mix(uHot, diffuse, smoothstep(.15, .6, vRise)) * al * uAmp; diffuseColor.a = 1.0;\n#include <opaque_fragment>'); };
+      s.fragmentShader = 'uniform float uK, uT, uAmp; uniform vec3 uHot; varying vec3 vSP; varying float vRise, vFc, vNr;\n' + N + s.fragmentShader.replace('#include <opaque_fragment>', 'float n = vn(vSP * vec3(16.0, 7.0, 16.0) + vec3(9.0, 60.0 - uT * 7.0, 9.0)); float al = smoothstep(.25, .75, n + .25) * (1.0 - vRise * .55) * min(uK, 1.3) * smoothstep(.0, .4, vFc) * (1.0 - smoothstep(.45, .85, vFc) * mix(1.0, .82, vNr)) * mix(.35, 1.45, vNr); outgoingLight = mix(uHot, diffuse, smoothstep(.15, .6, vRise)) * al * uAmp; diffuseColor.a = 1.0;\n#include <opaque_fragment>'); };
     const q = this.shell = new THREE.SkinnedMesh(this.outline.geometry, m); q.bind(this.skeleton, new THREE.Matrix4()); q.frustumCulled = false; q.renderOrder = 2; q.visible = false; this.root.add(q); return U;
   }
   setClips(clips) {
@@ -352,6 +353,7 @@ export class Fighter {
     const r = this.S.snap(frac); this.swordLen = r.Lk; this.root.updateMatrixWorld(true);
     return { geo: r.frag, mat: r.mat, matrix: M.multiply(new THREE.Matrix4().makeTranslation(0, 0, r.fragZ)) };
   }
+  snap(dir, k = 1) { this.sn = 0; this.snV = 17 * k; this.snD = dir; this.snT = 0; this.twV = dir * 5 * k; }   // 맞은 고개: 몸보다 먼저 꺾였다가 돌아온다
   kick(v) { this.kv += v; } tip_(v) { this.tiltV += v; }
   // 표정: 0 화남(이 악묾) 1 놀람 2 눈감음. sec 동안 짓다가 스르르 푼다
   express(n, sec = .8, w = 1) { this.exT.n = n; this.exT.t = sec; this.exT.w = w; }
@@ -366,16 +368,17 @@ export class Fighter {
     // 밀림·기울어짐 스프링(임계 감쇠)
     const w = 5.5; this.kv += (-w * w * this.kx - 2 * w * this.kv) * dt; this.kx += this.kv * dt;
     const w2 = 8; this.tiltV += (-w2 * w2 * this.tilt - 2 * w2 * this.tiltV) * dt; this.tilt += this.tiltV * dt;
+    if (dt > 0) { const n = Math.max(1, Math.ceil(dt / .012)), q = dt / n; for (let i = 0; i < n; i++) { this.snV += (-81 * (this.sn || 0) - 15 * (this.snV || 0)) * q; this.sn = (this.sn || 0) + this.snV * q; this.twV = (this.twV || 0) + (-64 * (this.tw || 0) - 14 * (this.twV || 0)) * q; this.tw = (this.tw || 0) + this.twV * q; } }
     this.root.position.set(this.x + this.kx, this.y, this.z);
     this.root.rotation.y = (this.face > 0 ? Math.PI / 2 : -Math.PI / 2) + this.aim + this.trn;
     this.lean.rotation.x = -this.tilt - (this.lean0 || 0);
     this.root.updateMatrixWorld(true);
-    if (!this.sampling && this.chan) { if (this.foe) this.open(dt); this.posture(dt); this.headUp(dt); this.ready(dt); this.gaze(dt); this.neckLim(); if (this.fling) this.flung(); if (this.trem > .001) this.tremble(dt); this.feet(dt); if (this.kn > .001) this.kneeling(); if (this.lh > .001) this.restHand(); if (this.meet) this.arm(dt); if (this.locks) this.locks.update(dt > 0 || this.calm ? this.lt || dt : 0, this.windX || 0); }
+    if (!this.sampling && this.chan) { if (this.foe) this.open(dt); this.posture(dt); this.headUp(dt); this.ready(dt); this.gaze(dt); this.jolt(); this.neckLim(); if (this.fling) this.flung(); if (this.trem > .001) this.tremble(dt); this.feet(dt); if (this.kn > .001) this.kneeling(); if (this.lh > .001) this.restHand(); if (this.meet) this.arm(dt); if (this.locks) this.locks.update(dt > 0 || this.calm ? this.lt || dt : 0, this.windX || 0); }
     if (!this.sampling && dt > 0) {   // 옷자락 용수철: 골반의 세계 좌표를 늦게 따라가는 점과의 차이
       const hp = this.bone.Hips, w = this._hw || (this._hw = new THREE.Vector3()); w.setFromMatrixPosition(hp.matrixWorld);
       if (!this._hl || this._hl.distanceTo(w) > 0.7) { this._hl = w.clone(); this._hv = new THREE.Vector3(); }
       const K = 95, C = 11, n = Math.max(1, Math.ceil(dt / 0.012)), q = dt / n; for (let i = 0; i < n; i++) { this._hv.addScaledVector(w.clone().sub(this._hl), K * q).multiplyScalar(Math.max(0, 1 - C * q)); this._hl.addScaledVector(this._hv, q); }
-      const d = this._hl.clone().sub(w).clampLength(0, 0.11); d.y *= 0.5; this.drag.value.copy(d.applyQuaternion(this.root.getWorldQuaternion(new THREE.Quaternion()).invert()).divideScalar(this.root.scale.x || 1)); if (this.kn > .01) this.drag.value.y -= .075 * this.kn;   // 꿇으면 허벅지에 얹힌 앞자락이 판자처럼 뜨지 않고 아래로 처진다
+      const d = this._hl.clone().sub(w).clampLength(0, 0.065); d.y *= 0.5; this.drag.value.copy(d.applyQuaternion(this.root.getWorldQuaternion(new THREE.Quaternion()).invert()).divideScalar(this.root.scale.x || 1)); if (this.kn > .01) this.drag.value.y -= .075 * this.kn;   // 꿇으면 허벅지에 얹힌 앞자락이 판자처럼 뜨지 않고 아래로 처진다
       this.hang(this.lt || dt);
       for (const G of this.ghosts) if (G.t < G.ttl) { G.t += dt; const k = Math.min(1, G.t / G.ttl); G.me.material.opacity = G.op * (1 - k) * (1 - k); G.me.visible = k < 1; }
     }
@@ -414,6 +417,11 @@ export class Fighter {
     if (up('Spine1', 'Spine1', 'Neck', .86)) { if (this.sword.visible) this.leg(B.RightArm, B.RightForeArm, B.RightHand, hp.lerp(P('RightHand'), .45), k0); this.keep(/^(Spine1|RightArm|RightForeArm|RightHand)$/); }
     if (up('Neck', 'Neck', 'Head', .84)) this.keep(/^Neck$/);
     if (!this.foe) { const e = B.Head.matrixWorld.elements, f = new V(e[8], 0, e[10]).normalize(), w = new V(this.face, 0, .35).normalize(); if (f.dot(w) < .5) { this.turn(B.Head, f, w, this.hu, .8); this.keep(/^Head$/); } }
+  }
+  // 맞거나 받은 충격이 몸을 지나간다: 고개가 먼저 꺾이고(sn), 어깨가 비틀린다(tw)
+  jolt() {
+    const B = this.bone, V = THREE.Vector3, up = new V(0, 1, 0); if (Math.abs(this.tw || 0) > .004) { const f = new V(this.face, 0, 0); this.turn(B.Spine1, f.clone(), f.clone().applyAxisAngle(up, -this.tw * .9), 1, .5); this.keep(/^Spine1$/); }
+    if ((this.sn || 0) > .004 && !this.down) { const e = B.Head.matrixWorld.elements, f = new V(e[8], e[9], e[10]).normalize(), w = f.clone().add(new V(this.snD * .55, .34, .3).multiplyScalar(this.sn)).normalize(); this.turn(B.Head, f, w, 1, .75); const u = B.Neck.matrixWorld.elements, h = new V(e[12] - u[12], e[13] - u[13], e[14] - u[14]).normalize(); this.turn(B.Neck, h.clone(), h.clone().add(new V(this.snD * .5 * this.sn, 0, 0)).normalize(), 1, .5); this.keep(/^(Neck|Head)$/); }
   }
   // 받을 채비(rdT = 1: 상대가 칼을 드는 동안): 무릎을 굽혀 골반을 낮추고, 칼은 상대의 칼끝을 느슨하게 좇는다. 닿기 직전까지 선 자세로 굳어 있지 않게
   ready(dt) {

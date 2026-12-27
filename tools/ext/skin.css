@@ -25,6 +25,8 @@ h1 span{clip-path:none;animation:brushin 1.6s .2s cubic-bezier(.2,.8,.2,1) both}
 .loc{font-size:clamp(24px,3.6vh,32px);color:#f4ecdc;background:linear-gradient(90deg,rgba(10,9,8,.85),rgba(10,9,8,.0));border-left:4px solid var(--blush);padding:9px 46px 7px 16px;border-radius:0}
 .gear{border:1px solid rgba(201,164,92,.6);background:rgba(10,9,8,.55);color:#f4ecdc}
 .choices button{border:1px solid rgba(201,164,92,.65);border-radius:2px;background:rgba(16,14,11,.93);color:#f1e9d8;box-shadow:0 10px 26px rgba(0,0,0,.55)}
+.choices.sideL{left:max(16px,3vw);right:auto;margin:0;transform:none;width:min(54vw,520px)}.choices.sideR{left:auto;right:max(72px,8vw);margin:0;transform:none;width:min(52vw,520px)}.choices.slim{width:min(46vw,480px)}
+.who i,.loc i{font:400 .72em/1 var(--body);opacity:.75}
 .choices button:hover,.choices button.picked{background:rgba(176,42,32,.92);border-color:rgba(255,220,170,.5)}
 /* 장 카드: 검은 바탕에 붓글씨, 붉은 낙관 */
 .chcard{background:radial-gradient(ellipse at 50% 40%,#1c1814,#0a0908 70%);color:#f4ecdc}
@@ -95,5 +97,6 @@ html[lang=en] :is(.who,.loc,.chcard .t,.menu .main,.resume,.roll h3,.sheet h2,h2
 html[lang=en] .cal .sub{font-style:italic}
 html[lang=en] .b3 .vs b{font-family:"Cormorant Garamond",serif;font-weight:600;font-style:italic;font-size:clamp(32px,6.5vw,78px)}
 html[lang=en] .b3 .name small{writing-mode:horizontal-tb;right:0;top:calc(100% + 10px);white-space:nowrap;font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;letter-spacing:.02em}
+@media (min-aspect-ratio:4/5){html[lang=en] .b3 .name small{white-space:normal;width:max-content;max-width:8em;text-align:right;text-wrap:balance}html[lang=en] .b3 .name.left small{left:0;right:auto;text-align:left}}
 html[lang=en] .b3 .ring span,html[lang=en] .b3 .load{font-family:"Cormorant Garamond",serif;font-style:italic}
 html[lang=en] .polaroid span{font-size:clamp(16px,2vw,26px);line-height:1.12;bottom:10px;padding:0 8px}

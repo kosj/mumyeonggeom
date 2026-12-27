@@ -753,7 +753,7 @@ function setLang(l, redraw){
   if(sndId && BGM[sndId]) $("sndNow").textContent = "♪ " + BGM[sndId].name;
   document.querySelectorAll("[data-ia]").forEach(el=>{ el.setAttribute("aria-label", U(el.dataset.ia)); });
   document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.l===L)));
-  if(curBg && BG[curBg]){ if($("loc").textContent) $("loc").textContent = BG[curBg].name; if(pendingLoc) pendingLoc = BG[curBg].name; }
+  if(curBg && BG[curBg]){ if($("loc").textContent) whoTag(BG[curBg].name, "loc"); if(pendingLoc) pendingLoc = BG[curBg].name; }
   $("jump").innerHTML = S.filter(n=>n.ch).map(n=>'<option value="'+n.ch+'">'+esc(n.t.replace(/\s{2,}/," · "))+'</option>').join("");
   if(!redraw) return;
   if(view==="title") drawTitle();
@@ -1090,7 +1090,7 @@ function showScene(src, same, fade){
   if(img.getAttribute("src")===src && img.complete) ready(); else img.src = src;
 }
 function showLoc(name){
-  const el = $("loc"); el.textContent = name; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+  const el = $("loc"); whoTag(name, "loc"); el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
   clearTimeout(locT); locT = setTimeout(()=>el.classList.remove("show"), 3200);
 }
 // @=표정 / @+컷: 장면이 바뀐 뒤 가장 가까운 표식이 지금 그림을 정합니다.
@@ -1110,7 +1110,7 @@ function setScene(node){
     const nd = cur();
     if(cardOn || (nd && nd.ch)) pendingLoc = b.name; else showLoc(b.name);
     if(!seen.has(key)){ seen.add(key); store(SEEN, [...seen]); }
-    const sa = SCENE_AUDIO[key] || [CFG.default_bgm,""]; setBgm(sa[0]); sfx(sa[1]);
+    const sa = SCENE_AUDIO[key] || [CFG.default_bgm,""]; if(!node.kb || first) setBgm(sa[0]); sfx(sa[1]);
   }
   if(f!==curFx){ curFx = f; fx.set(f); amb(f); }
 }
@@ -1126,7 +1126,7 @@ function render(){
     if(st.reply){
       const r = st.reply[st.ri];
       if(r===undefined){ st.reply = null; st.ri = 0; st.i++; continue; }
-      if(!Array.isArray(r) && r.bg){ st.obg = {bg:r.bg, fx:r.fx, at:st.i}; st.ri++; continue; }
+      if(!Array.isArray(r) && r.bg){ st.obg = {bg:r.bg, fx:r.fx, kb:r.kb, at:st.i}; st.ri++; continue; }
       break;
     }
     const n = S[st.i];
@@ -1151,6 +1151,7 @@ function render(){
   if(node.c) return showChoices(node);
   if(node.end) return showEnding(node.end);
 }
+function whoTag(s, id){ const w = $(id || "who"); w.textContent = ""; s.split(" · ").forEach((q, i) => { if(i){ const d = document.createElement("i"); d.textContent = " · "; w.append(d); } w.append(q); }); }   // 가운뎃점은 붓글씨 글꼴에서 획처럼 보여 본문 글꼴로 쓴다
 function say(n){
   const who = n[0], raw = n[1], sx = n[2]||"", low = /\.low$/.test(n[3]||""), ex = (n[3]||"n").replace(".low", "");   // 표정.low: 꿇은 사람은 스탠딩을 낮춘다
   let txt = raw;
@@ -1158,6 +1159,7 @@ function say(n){
   if(sx) once(raw, sx);
   remember(NAME(who), raw);
   Stage.say(who===BOOK ? "" : who, ex, low);
+  if(who==="" && ex[0]==="-") Stage.leave(ex.slice(1));   // N[-인물]: 그 사람이 나간다
   if(who===BOOK){ $("box").classList.add("hid"); hideFace(); showBook(); typeInto($("bookText"), txt); return; }
   const box = $("box"); box.className = "box";
   let label = NAME(who);
@@ -1166,7 +1168,7 @@ function say(n){
   else if(txt.startsWith(repT)){ txt = txt.slice(repT.length); box.classList.add("sms","reply"); label = NAME(who) + " · " + U("reply"); }
   const thought = who===CFG.protagonist && /^\(.*\)$/.test(txt);   // 주인공의 (괄호) 대사는 속마음
   if(thought){ txt = txt.slice(1,-1); label = NAME(who) + " · " + U("think"); box.classList.add("thinking"); }
-  $("who").textContent = label;
+  whoTag(label);
   $("text").className = "text" + (who==="" ? " narr" : "") + (thought ? " thought" : "");
   if(FACE[who]){ box.classList.add("hasface"); setFace(who, ex); emote(ex, raw); } else hideFace();
   if((ex==="sur"||ex==="ang") && /[!?]/.test(txt) && !thought) shake();
@@ -1333,7 +1335,7 @@ function hideCard(){
 /* 선택지 */
 function showChoices(node){
   const box = $("box"), P = CFG.protagonist; box.className = "box" + (FACE[P] ? " hasface" : "");
-  $("who").textContent = (P ? NAME(P) + " · " : "") + U("choice"); $("text").className = "text"; if(FACE[P]) setFace(P, "n"); else hideFace();
+  whoTag((P ? NAME(P) + " · " : "") + U("choice")); $("text").className = "text"; if(FACE[P]) setFace(P, "n"); else hideFace();
   typeInto($("text"), node.q || U("q"));
   const wrap = $("choices"); wrap.innerHTML = ""; delete wrap.dataset.lock;
   node.c.forEach((o,i)=>{
@@ -1352,10 +1354,13 @@ function showChoices(node){
 }
 /* 선택지를 대사창 바로 위에 붙인다. 얼굴 창과 겹치는 좁은 화면에서는 그 위로 올린다 */
 function placeChoices(){
-  const w = $("choices"); if(w.hidden) return; const p = w.offsetParent.getBoundingClientRect(), b = $("box").getBoundingClientRect(), f = $("face"), r = w.getBoundingClientRect(); let y = b.top;
+  const w = $("choices"); if(w.hidden) return;
+  // 높이가 낮은 가로 화면: 사람이 한쪽에만 서 있으면 선택지를 반대쪽으로 비킨다(얼굴을 덮던 것)
+  const low = innerWidth > innerHeight && innerHeight <= 600, on = low ? Stage.info().filter(s => s.on) : [], fx0 = low && !on.length && curVar ? Live.focus(curVar) : 50, sd = on.length===1 ? on[0].side : fx0 > 57 ? "right" : fx0 < 43 ? "left" : ""; w.classList.toggle("sideL", sd==="right"); w.classList.toggle("sideR", sd==="left"); w.classList.toggle("slim", on.length===2);
+  const p = w.offsetParent.getBoundingClientRect(), b = $("box").getBoundingClientRect(), f = $("face"), r = w.getBoundingClientRect(); let y = b.top;
   if(f && f.offsetParent){ const q = f.getBoundingClientRect(); if(q.width && r.left < q.right + 8) y = Math.min(y, q.top); }
   { const h = $("who"); if(h && h.offsetParent){ const q = h.getBoundingClientRect(); if(q.width && r.left < q.right + 8 && q.left < r.right) y = Math.min(y, q.top + 4); } }   // 대사창 위로 솟은 이름표도 가리지 않는다
-  w.style.setProperty("--cb", Math.round(p.bottom - y + 16) + "px");
+  w.style.setProperty("--cb", Math.round(p.bottom - y + (innerHeight <= 600 ? 12 : 16)) + "px");
 }
 addEventListener("resize", () => placeChoices());
 function clearChoices(){ const c = $("choices"); c.innerHTML = ""; c.hidden = true; }

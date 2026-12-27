@@ -123,5 +123,5 @@ void main(){
   const coarse = window.matchMedia && matchMedia("(pointer:coarse)").matches;
   if(!coarse) addEventListener("pointermove", e => { ptr.tx = (e.clientX/innerWidth - .5)*2; ptr.ty = (e.clientY/innerHeight - .5)*2; }, {passive:true});
   const again = () => { if(last) load(last[1]).then(() => show(last[0], last[1], false, last[3])); };   // 설정에서 연출을 다시 켰을 때
-  return {show, load, hide, again, ready: () => on, cv, usable};
+  return {focus: src => { const c = LIVE[keyOf(src)]; return c && c.z && c.f ? c.f[0] : 50; }, show, load, hide, again, ready: () => on, cv, usable};
 })();

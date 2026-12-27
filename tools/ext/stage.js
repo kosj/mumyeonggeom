@@ -138,9 +138,10 @@ void main(){
     s.Hp = (sp.hex||[]).includes(e) && s.meta.eye ? T(file(sp.set, e + "_happy")) : null;   // 이 표정의 웃는 눈 그림
     act(s, e, s.fresh || s.ex!==e || Math.random() < .5); s.fresh = false;
     for(const k in slots){ const o = slots[k]; if(o!==s && o.who && speaker!==s) listen(o); }   // 말하는 사람이 바뀌면 듣는 사람이 그쪽으로 고개를 조금 돌린다
-    s.tsink = low ? 1 : 0; if(s.a < .05) s.sink = s.tsink; s.cur = src; s.ex = e; s.ta = 1; s.tdim = 1; speaker = s; talker = s; kick();
+    s.tsink = low ? 1 : 0; if(s.a < .05) s.sink = s.tsink; s.cur = src; s.ex = e; s.ta = 1; s.gone = false; s.tdim = 1; speaker = s; talker = s; kick();
   }
   function clear(){ for(const k in slots){ slots[k].ta = 0; slots[k].gone = true; } speaker = null; kick(); }
+  function leave(who){ for(const k in slots) if(!who || slots[k].who===who){ slots[k].ta = 0; slots[k].gone = true; } if(speaker && speaker.gone) speaker = null; kick(); }
   function hide(h){ hidden = !!h; kick(); }
   let film = false, simT = 0;   // 검사용 촬영: 시계를 1/30초씩 직접 돌려 그린다(헤드리스 캡처는 실제 시간이 흘러 움직임이 빨라 보인다)
   function kick(){ if(film) return; if(!raf && cv && view==="play") { last = performance.now(); raf = requestAnimationFrame(tick); } }
@@ -278,9 +279,9 @@ void main(){
       pass(1, 3); pass(0, 1); pass(1, 2);                        // 뒤 머리카락 → 몸 → 머리·앞 머리카락
     }
   }
-  const info = () => Object.values(slots).filter(s => s.who).map(s => ({who:s.who, ex:s.ex, a:+s.a.toFixed(2), side:s.side, mo:+s.mo.toFixed(2), mouth:!!(s.M && s.M.ready), talk:s===talker, run:!!raf,
+  const info = () => Object.values(slots).filter(s => s.who).map(s => ({who:s.who, ex:s.ex, on:!hidden && s.ta>0, a:+s.a.toFixed(2), side:s.side, mo:+s.mo.toFixed(2), mouth:!!(s.M && s.M.ready), talk:s===talker, run:!!raf,
 dx:+((s.P.x * s.meta.head[2] + s.P.b * (1.12 - s.meta.head[1]))).toFixed(5), dy:+((s.P.y + s.nod) * s.meta.head[2]).toFixed(5), pose:Object.values(s.P).map(v => +v.toFixed(4)), R:s.meta.head[2], nod:+s.nod.toFixed(3), hair:(s.hv||[]).map(h => h.map(v => +v.toFixed(4))), cut:!!(s.L && s.L.body.ready && s.L.cut.ready), en:+s.en.toFixed(2), bl:+s.bl.toFixed(2), hap:+s.hap.toFixed(2), happy:!!(s.Hp && s.Hp.ready)}));
   const pre = who => { const sp = SPR[who]; if(sp) fetchImg(file(sp.set, "n")); };
   const filmStep = dt => { if(!film){ film = true; stop(); simT = performance.now() / 1000; } last = simT * 1000; simT += dt; tick(simT * 1000); };
-  return {say, clear, hide, stop, kick, info, pre, filmStep, cost: () => { const r = cost.n ? +(cost.t/cost.n).toFixed(3) : 0; cost.t = cost.n = 0; return r; }, off: k => OFF.has(k), has: who => !!SPR[who]};
+  return {say, clear, leave, hide, stop, kick, info, pre, filmStep, cost: () => { const r = cost.n ? +(cost.t/cost.n).toFixed(3) : 0; cost.t = cost.n = 0; return r; }, off: k => OFF.has(k), has: who => !!SPR[who]};
 })();

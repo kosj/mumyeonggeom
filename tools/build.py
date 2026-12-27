@@ -26,6 +26,7 @@ GRAMMAR = """
   @장면키 [~효과]        장면 전환 (효과: rain drizzle sleet storm snow petal leaf motes firefly star confetti none)
   @=변형 / @=            같은 장면의 표정 바뀐 그림 bg_장면_변형.jpg (카메라 이어받음) / 원래 그림으로
   인물[표정.low]: 대사    꿇거나 쓰러진 사람: 스탠딩을 낮춘다
+  N[-인물]: 내레이션      그 사람이 화면에서 나간다(N[-]: 모두)
   @+컷 [~효과] / @+      같은 장면의 다른 컷 bg_장면_컷.jpg (새 카메라, 실내면 날씨도 따로) / 원래 그림으로
   #ch 아무숫자 제목       장 시작 (번호는 자동)
   N: 내레이션 [!효과음]   인물[표정]: 대사 [!효과음]
@@ -61,6 +62,9 @@ def parse_line(t, where):
         sfx, t = m.group(1), t[:m.start()]
     if t.startswith('N: '):
         return ['', t[3:], sfx, '']
+    m = re.match(r'^N\[-([^\]]*)\]: (.*)$', t)   # N[-]: / N[-인물]: 그 사람(이름이 없으면 모두)이 화면에서 나간다
+    if m:
+        return ['', m.group(2), sfx, '-' + m.group(1)]
     m = re.match(r'^([^:\[]{1,16})(?:\[(\w+)(?:\.(low))?\])?: (.*)$', t)   # 표정.low: 꿇거나 쓰러진 사람(스탠딩을 낮춘다)
     if not m:
         fail(where, '알 수 없는 줄입니다. "N: 내레이션" 또는 "인물[표정]: 대사" 형식이어야 합니다: ' + t)
@@ -95,6 +99,8 @@ def parse_bg(raw):
     node = {'bg': parts[0]}
     if len(parts) > 1 and parts[1].startswith('~'):
         node['fx'] = parts[1][1:]
+    if parts[-1] == '=':
+        node['kb'] = 1   # @장면 ~효과 = : 배경음은 그대로 둔다
     return node
 
 

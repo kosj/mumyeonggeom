@@ -9,9 +9,12 @@ const C = v => new THREE.Color(v);
 const mix = (a, b, k) => C(a).lerp(C(b), k);
 
 // 먹선 윤곽: 매끈한 법선 쪽으로 조금 부풀린 뒷면(인물과 같은 방식)
-function outline(geo, px = 0.0016, color = 0x120e0b) {
+// 멀리서 옆으로 선 칼날이 실처럼 가늘어지던 것: 화면에서 가장자리마다 몇 화소는 반드시 갖게 부풀린다(가까이서는 티가 나지 않는다)
+export const PX = { value: new THREE.Vector2(1 / 960, 1 / 540) };
+const fatten = (s, n) => { s.uniforms.uPx = PX; s.vertexShader = 'uniform vec2 uPx;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n gl_Position.xy += normalize(normalMatrix * normal).xy * uPx * ' + (2 * n).toFixed(2) + ' * gl_Position.w;'); };
+function outline(geo, px = 0.0016, color = 0x120e0b, fat = 0) {
   const m = new THREE.MeshBasicMaterial({ color, side: THREE.BackSide });
-  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * ' + px.toFixed(4) + ';'); };
+  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * ' + px.toFixed(4) + ';'); if (fat) fatten(s, fat); }; if (fat) m.customProgramCacheKey = () => 'ol' + px + '_' + fat;
   return new THREE.Mesh(geo, m);
 }
 
@@ -112,7 +115,7 @@ export function makeSword(c = {}) {
   const bm = new THREE.MeshPhongMaterial({ color: 0xffffff, flatShading: true, shininess: 95, specular: c.ink ? 0x8070a0 : 0xe8f0ff, emissive: mix(steel, 0x000000, 0.82) });
   const uBr = { value: -9 };   // 부러진 자리의 z: 새로 드러난 쇠는 하얗게 선다(부러진 칼이 잿빛 종이처럼 보였다)
   bm.onBeforeCompile = s => {
-    s.uniforms.uBr = uBr;
+    s.uniforms.uBr = uBr; fatten(s, .8);
     s.uniforms.uDark = { value: dark }; s.uniforms.uLight = { value: light };
     s.vertexShader = 'attribute float edge; varying float vEdge; varying vec3 vBl;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vEdge = edge; vBl = position;');
     // 가까이서 보면 무늬 없는 회색 판이었다: 등줄 옆의 혈조(홈), 날을 따라 물결치는 담금질 무늬, 접쇠 결을 넣고, 반사가 하얗게 타 광선검처럼 보이지 않게 위를 자른다
@@ -126,7 +129,7 @@ export function makeSword(c = {}) {
       .replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight / max(1.0, max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)) / 1.02);\n#include <opaque_fragment>');
   };
   const blade = new THREE.Mesh(bg, bm); blade.position.z = -(0.052 + L / 2);   // 칼날 뿌리 = 코등이 바로 앞(-0.052), 칼끝 = 예전 상자 칼의 칼끝 자리
-  const bo = outline(bg, 0.0009); bo.position.copy(blade.position);
+  const bo = outline(bg, 0.0009, 0x120e0b, 1.85); bo.position.copy(blade.position);
   sw.add(blade, bo);
   // 코등이
   let guard;

@@ -42,10 +42,11 @@ const CSS = `
 .b3 .name{position:absolute;right:7%;top:12%;z-index:5;display:flex;flex-direction:column;font-family:"Noto Serif KR",serif;font-weight:900;font-size:clamp(44px,9.5vh,96px);line-height:1.1;color:#f8f0e0;text-shadow:0 0 22px rgba(0,0,0,.95),3px 3px 0 rgba(0,0,0,.7);filter:url(#rough);pointer-events:none;opacity:0}
 .b3 .name i{display:block;width:1.1em;height:1.1em;text-align:center;font-style:normal;opacity:0;transform:scale(2);filter:blur(12px)}
 .b3 .name.on{opacity:1}.b3 .name.on i{animation:b3stamp .34s cubic-bezier(.15,.9,.25,1) forwards}
-.b3 .name small{position:absolute;right:calc(100% + 10px);top:6px;writing-mode:vertical-rl;font-family:"Nanum Brush Script","Gowun Batang",cursive;font-weight:400;font-size:clamp(20px,3.6vh,34px);letter-spacing:.04em;color:#e8d9bb;white-space:nowrap;opacity:0;transition:opacity .4s .5s}
+.b3 .name small{position:absolute;right:calc(100% + 10px);top:6px;writing-mode:vertical-rl;font-family:"Gowun Batang","Noto Serif KR",serif;font-weight:700;font-size:clamp(24px,4.4vh,42px);line-height:1.12;letter-spacing:.06em;color:#fbf0d6;text-shadow:0 0 3px rgba(0,0,0,.95),0 2px 9px rgba(0,0,0,.95),0 0 20px rgba(0,0,0,.7);white-space:nowrap;opacity:0;transition:opacity .4s .5s}
 .b3 .name.on small{opacity:1}
 .b3 .name.left{right:auto;left:7%}.b3 .name.left small{right:auto;left:calc(100% + 10px)}
 .b3 .name.red{color:#ffd9c8;text-shadow:0 0 22px rgba(120,10,0,.95),3px 3px 0 rgba(60,0,0,.8)}
+.b3 .name.ink{color:#120e0b;text-shadow:0 0 5px rgba(247,240,224,.95),0 0 20px rgba(247,240,224,.9)}.b3 .name.ink small{color:#1b1511;text-shadow:0 0 4px rgba(247,240,224,.95),0 0 12px rgba(247,240,224,.9)}
 @keyframes b3stamp{60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:blur(0)}}
 .b3 .vs{position:absolute;inset:0;z-index:7;opacity:0;pointer-events:none;overflow:hidden;--c:#8fc7ff;--d:#ffd98a}
 .b3 .vs.on{opacity:1}
@@ -291,7 +292,7 @@ class Battle {
     if (big) {
       const g = new THREE.Vector3(p.x, .012, p.z); this.shock(p, .022); this.zoomBlur(.03); this.P.ca = Math.max(this.P.ca, .012); this.stage.gust += dir * .9;
       if (o.ring !== false) B.add('ring', g, { s0: .3, s1: 3.4, ttl: .55, color: tint, glow: 1.3, a: .8 });
-      q.burst(g, 20, { speed: 1.7, color: this.dustC(.5, .26), size: .2, ttl: .85, grav: -.15, drag: 2.6, up: .25, tile: TILE.smoke, grow: 1.9 }); q.burst(g, snow ? 26 : 12, { speed: 2.1, color: snow ? [1, 1, 1, .95] : [.42, .36, .32, 1], size: .04, ttl: .8, grav: 6, drag: .6, up: 1.5, tile: snow ? TILE.snow : TILE.shard, spin: 9 });
+      this.after(.03, () => { if (!this.dead) q.burst(this.behind(g, .55), 20, { speed: 1.4, color: this.dustC(.5, .26), size: .2, ttl: .85, grav: -.15, drag: 2.6, up: .25, tile: TILE.smoke, grow: 1.9 }); });   /* 연기는 발 뒤에서: 카메라가 끊긴 다음 프레임의 방향으로 */ q.burst(g, snow ? 26 : 12, { speed: 2.1, color: snow ? [1, 1, 1, .95] : [.42, .36, .32, 1], size: .04, ttl: .8, grav: 6, drag: .6, up: 1.5, tile: snow ? TILE.snow : TILE.shard, spin: 9 });
     } else this.P.ca = Math.max(this.P.ca, .005);
   }
   // 베인 금 여러 줄: 지나간 뒤 늦게 벌어지는 상처(낙매무성), 수묵 화면에서는 먹선(ink)
@@ -299,9 +300,11 @@ class Battle {
   petals(p, n, o = {}) { const T = o.tile === undefined ? TILE.petal : o.tile, c = o.color || [1, .72, .8, 1], R = Math.random; for (let i = 0; i < n; i++) { const a = R() * 6.283, r = (o.r || .5) * Math.sqrt(R()), v = (o.v || 1) * (.4 + R()); this.parts.spawn([p.x + Math.cos(a) * r, p.y + (R() - .3) * (o.h || .8), p.z + Math.sin(a) * r * .8], [Math.cos(a) * v + (o.dx || 0), (R() * .9 + .1) * v * (o.up === undefined ? .8 : o.up), Math.sin(a) * v * .6], [c[0], c[1] + (R() - .5) * .14, c[2], c[3]], (o.size || .055) * (.7 + R() * .7), (o.ttl || 2) * (.7 + R() * .6), o.grav === undefined ? .5 : o.grav, o.drag === undefined ? 1.5 : o.drag, .4, { tile: T, spin: (R() - .5) * 8, flip: 2 + R() * 4, glow: o.glow || 1 }); } }
   smoke(p, n = 26, c = [.05, .04, .07, .85]) { this.parts.burst(p, n, { speed: 1.1, color: c, size: .42, ttl: 1.3, grav: -.12, drag: 2, up: .5, tile: TILE.smoke, grow: 1.5, jit: .3 }); }
   crack(x, z = 0, s = 1.6) { this.bursts.add('crack', new THREE.Vector3(x, .006, z), { s0: s * .55, s1: s, ttl: 14, hold: .85, a: this.arena.fx === 'snow' ? .55 : .8 }); this.parts.burst(new THREE.Vector3(x, .04, z), 16, { speed: 2.2, color: [.36, .32, .3, 1], size: .055, ttl: .9, grav: 7, drag: .4, up: 1.7, tile: TILE.shard, spin: 10, jit: s * .4 }); }
+  behind(p, d) { const c = this.cam.position, x = p.x - c.x, z = p.z - c.z, l = Math.hypot(x, z) || 1; return new THREE.Vector3(p.x + x / l * d, p.y, p.z + z / l * d); }   // 카메라에서 볼 때 그 자리보다 d 만큼 뒤
+  backZ(f) { return f.bone && f.bone.LeftFoot ? Math.min(f.z || 0, f.bone.LeftFoot.matrixWorld.elements[14], f.bone.RightFoot.matrixWorld.elements[14]) : (f.z || 0); }   // 두 발 가운데 더 뒤쪽 발의 깊이
   dustC(a, b) { const k = this.arena.fx; return k === 'snow' ? [1, 1, 1, a] : this.arena.night ? [.36, .42, .54, b * .8] : [.62, .56, .5, b]; }   // 먼지 빛깔: 밤에는 푸른 잿빛(베이지색 덩어리가 허공에 떠 보였다)
-  dust(f, n = 10) { const snow = this.arena.fx === 'snow', p = new THREE.Vector3(f.x + (f.kx || 0), .04, f.z), q = p.clone(); q.z -= .2; this.parts.burst(q, n, { speed: .8, color: this.dustC(.32, .24), size: .14, ttl: .75, grav: -.1, drag: 2.4, up: .35, tile: TILE.smoke, grow: 1.8 }); if (snow) this.parts.burst(p, n, { speed: 1.1, color: [1, 1, 1, .95], size: .028, ttl: .6, grav: 5, drag: .6, up: 1.4, tile: TILE.snow }); }
-  dustSnow(x, n = 30, z = 0) { const p = new THREE.Vector3(x, .03, z), snow = this.arena.fx === 'snow'; this.parts.burst(p, n, { speed: 1.5, color: snow ? [1, 1, 1, .95] : [.6, .55, .5, 1], size: .034, ttl: .9, grav: 4.5, drag: .8, up: 1.5, jit: .16, tile: snow ? TILE.snow : TILE.shard, spin: 6 }); this.parts.burst(p, 10, { speed: .8, color: [1, 1, 1, .5], size: .3, ttl: 1.1, grav: -.1, drag: 2, up: .3, jit: .2, tile: TILE.smoke, grow: 1.7 }); }
+  dust(f, n = 10) { const snow = this.arena.fx === 'snow', p = new THREE.Vector3(f.x + (f.kx || 0), .04, f.z), q = p.clone(); q.z = this.backZ(f) - .16; this.parts.burst(q, n, { speed: .8, color: this.dustC(.26, .2), size: .14, ttl: .75, grav: -.1, drag: 2.4, up: .35, tile: TILE.smoke, grow: 1.8 }); if (snow) this.parts.burst(p, n, { speed: 1.1, color: [1, 1, 1, .95], size: .028, ttl: .6, grav: 5, drag: .6, up: 1.4, tile: TILE.snow }); }
+  dustSnow(x, n = 30, z = 0) { const p = new THREE.Vector3(x, .03, z), snow = this.arena.fx === 'snow'; this.parts.burst(p, n, { speed: 1.5, color: snow ? [1, 1, 1, .95] : [.6, .55, .5, 1], size: .034, ttl: .9, grav: 4.5, drag: .8, up: 1.5, jit: .16, tile: snow ? TILE.snow : TILE.shard, spin: 6 }); p.z = Math.min(z, ...this.fighters.map(f => Math.abs(f.x + f.kx - x) < .8 ? this.backZ(f) : z)) - .22; this.parts.burst(p, 10, { speed: .7, color: [1, 1, 1, .3], size: .26, ttl: 1.1, grav: -.1, drag: 2, up: .3, jit: .2, tile: TILE.smoke, grow: 1.7 }); }
   aura(f, color = [1, 0.3, 0.15, 0.9], n = 4) { for (let i = 0; i < n; i++) this.parts.spawn([f.x + f.kx + (Math.random() - .5) * 0.5, Math.random() * 0.5, f.z + (Math.random() - .5) * 0.4], [(Math.random() - .5) * .2, 0.7 + Math.random() * 1.2, 0], color, 0.02 + Math.random() * 0.03, 0.9, -0.3, 0.4, 0, { tile: TILE.spark, stretch: .06, add: 1, glow: 3.2 }); }
   // 숨: 입가에서 흰 김이 풀린다(추운 전장)
   puff(f, n = 8) { const h = new THREE.Vector3().setFromMatrixPosition(f.bone.Head.matrixWorld); for (let i = 0; i < n; i++) this.after(i * .05, () => this.dead || this.parts.spawn([h.x + f.face * .09, h.y + .035, h.z + .02], [f.face * (.35 + Math.random() * .25), .05 + Math.random() * .06, (Math.random() - .5) * .08], this.arena.breath || [1, 1, 1, .13], .05, .8, -.05, 1.6, 0, { tile: TILE.smoke, grow: 4 })); }
@@ -333,12 +336,14 @@ class Battle {
       // 맨손(장풍)은 닿지 않는 거리에서 친다: 두 몸이 겹쳐 보이지 않게
       return { d: armed ? Math.max(r === "hit" ? 0.72 : 0.56 * sc, Math.hypot(x, z) + (r === "hit" ? -0.04 - (HB ? HB[1] : 0) : r === 'block' ? 0.14 : r === 'stop' ? 0.12 : (o.dodge === 'duck' ? .02 : 0.16) + (o.gap || 0))) : Math.max(0.82 * sc, Math.hypot(x, z) + 0.5), a: Math.atan2(z, x) };
     };
-    const fr = Math.min(o.from || 0, hits0[0] - .3), M = clip.meta, rmAt = t => M.rm ? M.rm[clamp(Math.round(t * M.fps), 0, M.rm.length - 1)] * sc : 0;
+    const auto = def && o.from === undefined && !o.fly && !/^(broad|charge|combo)$/.test(o.clip || 'slash') ? Math.max(0, hits[0] - .5 * sp) : 0, fr = Math.min(o.from || auto, hits0[0] - .3), M = clip.meta, rmAt = t => M.rm ? M.rm[clamp(Math.round(t * M.fps), 0, M.rm.length - 1)] * sc : 0;
     // 닿는 순간 서 있어야 할 자리까지: 동작에 걸음이 있으면 걸음 폭을 0.55~1.6배로 맞추고, 남는 거리만 살짝 민다(발이 미끄러지지 않게)
     const step = (i, d) => {
-      if (!def) return; const st = stance(i), x1 = o.still ? att.x : def.x - att.face * st.d, a0 = att.aim, D = (x1 - att.x) * att.face, w = rmAt(hits[i]) - rmAt(i ? hits[i - 1] : fr);
+      if (!def) return; const st = stance(i), x1 = o.still ? att.x : def.x + att.face * (i ? 0 : give) - att.face * st.d, a0 = att.aim, D = (x1 - att.x) * att.face, w = rmAt(hits[i]) - rmAt(i ? hits[i - 1] : fr);
       const K = w > 0.12 ? clamp(D / w, 0.55, 1.6) : 0, E = D - w * K; let was = 0; att.rmK = K; att.rmGap = 0;
       this.tween(Math.max(0.05, d), k => { att.x += att.face * E * (k - was); was = k; att.aim = a0 + (st.a - a0) * k; }, ease.io).catch(() => {}); };
+    // 기다리는 쪽의 발: 칼이 오는 동안 반 걸음 물러난다(제자리에 굳어 맞기를 기다리던 것). 발은 feet() 가 번갈아 옮긴다
+    const wind = (hits[0] - fr) / sp, give = def && !o.still && !def.down && !def.frozen && !def.busy && wind > .3 && !o.noGive && Math.abs(def.x) < 2.6 ? (res[0] === 'hit' ? .26 : .16) : 0;
     // 멀면 달려 들어간다(경공): 동작의 걸음으로 못 미치는 거리만큼 실제 달리기로
     const need = def && !o.still ? (def.x - att.face * stance(0).d - att.x) * att.face : 0, far = Math.max(0, need - (rmAt(hits[0]) - rmAt(fr)) * 1.3 - 0.25);
     const lead = def && !o.still ? Math.max(0, 0.3 - hits[0] / sp, far > 0.15 ? clamp(far / 3.2, 0.16, 0.55) : 0) : 0;
@@ -350,6 +355,8 @@ class Battle {
     this.sepT = def && res[0] === 'hit' ? this.t + (hits[0] - fr) / sp + .3 : 0; const t0 = this.t - fr / sp; att.swing = true; att.play(o.clip || 'slash', far > 0.15 ? 0.2 : 0.22, sp, fr);   // from: 긴 준비 동작의 앞을 건너뛴다(상대가 서서 기다려 주지 않게). t0 는 동작 시각 0 의 때
      att.busy = true; if (o.heavy || o.fly || o.name || o.finish) att.express(0, hits[hits.length - 1] / sp + .5); else if (def) att.express(0, hits[0] / sp + .2, .55); if (def) step(0, (hits[0] - fr) / sp * 0.96); else { att.rmK = 1; att.rmGap = 0; }
     if (o.fly) { att.trailT = (hits[0] - fr) / sp; this.sfx('whoosh'); this.dust(att, 12); this.zoomBlur(.02); } this.events.push([this.rt, 'attack', o.clip || 'slash', this.fighters.indexOf(att)]);
+    if (give) { const g0 = Math.min(.42, wind * .8); this.after(Math.max(0, wind * .12), () => { if (def.down || def.frozen || this.dead) return; let was = 0; this.tween(g0, k => { def.x += att.face * give * (k - was); was = k; }, ease.io).catch(() => {}); }); }
+    if (def && res[0] === 'hit' && !def.down && !def.frozen && def.conf.sword && def.sword.visible && wind > .38) this.wait(Math.max(.02, wind - .3)).then(() => { if (!def.down && !def.frozen && !def.swing && def.kn < .01) { def.play((this.nLate = (this.nLate || 0) + 1) % 2 ? 'parry' : 'guard', .16, .5); def.rmK = .4; } }, () => {});   // 막으려고 칼을 들지만 한 박자 늦는다
     if (def && !def.down && !def.frozen && def.conf.sword) def.rdT = 1;   // 상대가 칼을 드는 동안 받는 쪽도 무릎을 낮추고 칼끝으로 좇는다(예전에는 닿기 직전까지 선 자세로 굳어 있었다)
     // 받는 동작을 앞당겨 걸고 앞 절반은 천천히 끌다가, 닿는 순간에 맞춰 제 빠르기로 튄다
     const brace = async (i, name, gs, room, fade, go) => {
@@ -380,12 +387,12 @@ class Battle {
       else if (r === 'hit') {
         const p = this.contact(att, def, 'hit');
         def.play(o.hurt || (big ? (o.down ? 'fall' : 'heavy') : (this.nHit = (this.nHit || 0) + 1) % 2 ? 'reel' : 'hit'), 0.08, big ? 1 : 1.25); def.rmK = 1; this.punch(big ? 26 : 13); if (big && o.down) def.down = true;
-        def.kv += att.face * (big ? 4.6 : o.hurt ? 3.2 : 2.5); def.tiltV += big ? 3.8 : 2.2;
+        def.kv += att.face * (big ? 5.6 : o.hurt ? 4.2 : 3.5); def.tiltV += big ? 3.2 : 1.8; def.snap(att.face, big ? 1 : .8);
         this.impact(p, { big, dome: !!o.finish, tint: att.conf.trail, dir: att.face, follow: def }); def.flash.value.w = big ? .4 : .25; def.express(1, big ? 1.5 : .9); if (def.conf.model === 'mask') def.flash.value.set(.4, .6, 1, def.flash.value.w * .55); else def.flash.value.set(1, 1, 1, def.flash.value.w); if (o.finish) this.impactCut(2); this.fxCheck(att, p, 'hit'); this.hitstop(o.finish ? 0.2 : big ? 0.13 : 0.07); if (big && !o.noslow) this.after(0.12, () => { if (this.scale === 1) this.slow(0.38, 0.32); }); this.shake(big ? 0.07 : 0.03); this.rollK += att.face * (big ? .05 : .02);
         this.sfx('hit'); if (big) { this.sfx('thud'); this.speed(true); this.after(0.26, () => this.speed(false)); }
       } else if (r === 'block') {
         def.update(0); const p = this.contact(att, def, 'block');
-        def.kv += att.face * (o.heavy ? 2.7 : 1.7); att.kv -= att.face * 0.9; def.tiltV += o.heavy ? 3.2 : 1.8; def.sqV = o.heavy ? 2 : 1.1; this.dust(def, o.heavy ? 9 : 4); if (o.heavy) def.express(0, .9);
+        def.kv += att.face * (o.heavy ? 3.1 : 1.9); att.kv -= att.face * 0.9; def.tiltV += o.heavy ? 1.3 : .7; def.sqV = o.heavy ? 2.7 : 1.7; def.twV = att.face * (o.heavy ? 5 : 3); this.dust(def, o.heavy ? 9 : 4); if (o.heavy) def.express(0, .9);
         // 막힌 칼은 지나가지 않는다: 칼이 물린 채 버티다가(brace) 왔던 길로 튕겨 나온다(되감기). 마지막 타격이면 그대로 거두고, 뒤에 타격이 더 있으면 튕긴 자세에서 다음 휘두르기로 이어 붙인다
         if (o.breaks && att.curName === o.clip) { att.cur.setEffectiveTimeScale(sp * .03); }   // 부러질 때까지 물린 채 누른다. 놓아 주는 것은 안무(snapBlade)가 한다
         else if (o.fly && !o.repel && att.curName === o.clip) { const A = att.cur; A.setEffectiveTimeScale(sp * .05); this.wait(.2).then(() => { if (att.cur !== A || A.paused) return; if (last) { att.swing = false; att.play(att.idleName, .42); } else A.setEffectiveTimeScale(sp); }, () => {}); }   // 뛰어내려 친 칼은 되감지 않는다(몸이 도로 떠오른다): 버티다가 일어선다
@@ -477,7 +484,7 @@ class Battle {
   }
   mound(x, z, snow) {   // 칼이 꽂히며 밀려 올라온 눈(흙)더미와 닿은 자리 그림자
     const g = new THREE.SphereGeometry(1, 18, 9, 0, 6.2832, 0, 1.5708), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const a = Math.atan2(P.getZ(i), P.getX(i)), k = 1 + .16 * Math.sin(a * 3 + 1) + .1 * Math.sin(a * 7); P.setXYZ(i, P.getX(i) * k, P.getY(i) * (1 - .35 * Math.pow(Math.max(0, P.getY(i)), 6)), P.getZ(i) * k); } g.computeVertexNormals();
-    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: snow ? 0xf1f5fb : 0x6d5f55, emissive: snow ? 0x2a3140 : 0 })); m.position.set(x, -.006, z); m.scale.set(.1, .06, .075); m.receiveShadow = true; m.castShadow = true; this.scene.add(m); this.debris.push({ m, rest: true });
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: snow ? 0xf1f5fb : 0x6d5f55, emissive: snow ? 0x2a3140 : 0 })); m.position.set(x, -.006, z); m.scale.set(.085, .085, .07); m.receiveShadow = true; m.castShadow = true; this.scene.add(m); this.debris.push({ m, rest: true });
     for (const [a, d, s] of [[.4, .13, .034], [2.2, .15, .026], [3.6, .12, .04], [5.1, .16, .022], [1.3, .19, .016], [4.4, .2, .018]]) { const c = new THREE.Mesh(g, m.material); c.position.set(x + Math.cos(a) * d, -.003, z + Math.sin(a) * d * .75); c.scale.set(s, s * .8, s * .85); c.rotation.y = a * 2; c.castShadow = c.receiveShadow = true; this.scene.add(c); this.debris.push({ m: c, rest: true }); }   // 튀어나온 덩이
     const s = new THREE.Mesh(this.bursts.plane, new THREE.MeshBasicMaterial({ map: this.bursts.tex.blob, transparent: true, depthWrite: false, opacity: .5 })); s.rotation.x = -Math.PI / 2; s.scale.set(.4, .26, 1); s.position.set(x + .03, .004, z); s.renderOrder = -6; this.scene.add(s); this.debris.push({ m: s, rest: true });
   }

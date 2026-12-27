@@ -6,7 +6,7 @@ import argparse, json, re, subprocess, sys, time
 from playwright.sync_api import sync_playwright
 ap = argparse.ArgumentParser(); ap.add_argument('root', nargs='?', default='.'); ap.add_argument('--size', default='960x540'); ap.add_argument('--secs', type=float, default=3.6); ap.add_argument('--only', default='')
 a = ap.parse_args(); W, H = map(int, a.size.split('x')); port = str(8860 + __import__('os').getpid() % 90)
-srv = subprocess.Popen([sys.executable, '-m', 'http.server', port, '-d', a.root], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(.7); bad = []; quiet = []
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', port, '-d', a.root], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(.7); bad = []; quiet = []; none = []
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader']); pg = b.new_page(viewport={'width': W, 'height': H})
@@ -18,11 +18,11 @@ try:
             pg.evaluate("([i])=>{ st = fresh(); st.i = i; store(SAVE, st); if(L!=='ko') setLang('ko'); location.hash = ''; }", [i]); pg.wait_for_timeout(120); pg.evaluate("location.hash = '#play'")
             r = pg.evaluate("""async (secs)=>{ const c = document.getElementById('stage'), k = document.createElement('canvas'); k.width = 48; k.height = 270; const x = k.getContext('2d', {willReadFrequently:true}), out = [], t0 = performance.now(); if(!c) return null;
               await new Promise(res=>{ const f=()=>{ x.clearRect(0,0,48,270); x.drawImage(c,0,0,48,270); const d = x.getImageData(0,0,48,270).data; let top = 270; for(let y=0;y<270&&top===270;y++) for(let q=0;q<48;q++) if(d[(y*48+q)*4+3]>150){ top = y; break; } const s = Stage.info(); if(s.length && s.every(v => v.a > .98)) out.push([top/270, Math.max(...s.map(v => v.en))]); if(performance.now()-t0<secs*1000) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); }); return out; }""", a.secs)
-            if not r: print('그림판을 찾지 못했다'); sys.exit(2)
+            if not r: print(i, '스탠딩 없음(그림 컷)'); none.append(i); continue
             q = [v[0] for v in r if v[0] < .99]; en = max([v[1] for v in r] or [0]); j = max([abs(y - z) for y, z in zip(q, q[1:])] or [0]); s = (max(q) - min(q)) if q else 0
             if en < .5: quiet.append(i)
             if j > .015 or s > .06: bad.append(i)
             print(i, 'n', len(r), 'jump %.3f range %.3f voice %.2f' % (j, s, en), '← 튄다' if i in bad else '')
         b.close()
 finally: srv.terminate()
-print('bad', bad, '소리가 작아 못 잰 줄', quiet); sys.exit(1 if bad or len(quiet) > len(lines) / 2 else 0)
+print('bad', bad, '소리가 작아 못 잰 줄', quiet); seen = len(lines) - len(none); sys.exit(1 if bad or not seen or len(quiet) > seen / 2 else 0)
