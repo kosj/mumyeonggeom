@@ -30,9 +30,11 @@ JS_STEP = r'''async ([n, dt, draw]) => {
   const segPt = (p, a, c) => { const ab = [c[0]-a[0], c[1]-a[1], c[2]-a[2]], t = Math.max(0, Math.min(1, ((p[0]-a[0])*ab[0] + (p[1]-a[1])*ab[1] + (p[2]-a[2])*ab[2]) / (ab[0]**2 + ab[1]**2 + ab[2]**2 || 1))); return Math.hypot(p[0]-a[0]-ab[0]*t, p[1]-a[1]-ab[1]*t, p[2]-a[2]-ab[2]*t); };
   let hit = null;
   for (let k = 0; k < n; k++) {
-    b.tick(dt, draw && k === n - 1); await new Promise(r => setTimeout(r, 0)); if (b.dead || b.done) break; Q.n++;
+    b.tick(dt, draw && k === n - 1);
+    b.fighters.forEach((f, i) => { const q = Q.f[i], bn = f.bone; if (!q) return; q.neck = Math.max(q.neck, THREE_ang(bn.Neck.quaternion)); q.head = Math.max(q.head, THREE_ang(bn.Head.quaternion)); });   // 화면에 그린 자세로 잰다: 아래 await 사이에 안무가 다음 동작을 걸면 뼈에 보정 전 값이 잠깐 들어간다(그려지지 않는다)
+    await new Promise(r => setTimeout(r, 0)); if (b.dead || b.done) break; Q.n++;
     b.fighters.forEach((f, i) => {
-      const q = Q.f[i], bn = f.bone; q.neck = Math.max(q.neck, THREE_ang(bn.Neck.quaternion)); q.head = Math.max(q.head, THREE_ang(bn.Head.quaternion));
+      const q = Q.f[i], bn = f.bone;
       const hu = bn.Head.matrixWorld.elements, up = hu[5] / Math.hypot(hu[4], hu[5], hu[6]); const down = f.down || ['fall', 'stagger', 'leap', 'broad', 'whirl', 'hop', 'roll'].includes(f.curName) || (f.it && f.it.T > 0);   // 도약·구르기는 뜨는 게 맞고, 전환 중에는 발이 잠깐 섞인다
       if (!down) { q.tilt = Math.max(q.tilt, Math.acos(Math.max(-1, Math.min(1, up))) * 57.3);
         const fy = Math.min(wp(bn.LeftFoot)[1], wp(bn.RightFoot)[1], wp(bn.LeftToeBase)[1], wp(bn.RightToeBase)[1]) / f.conf.scale; q.footMax = Math.max(q.footMax, fy); q.footMin = Math.min(q.footMin, fy); }

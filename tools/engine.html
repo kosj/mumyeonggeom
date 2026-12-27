@@ -1100,7 +1100,7 @@ function setScene(node){
   const key = node.bg, b = BG[key], f = node.fx || b.fx || "none";
   const vn = node===st.obg ? null : bgVarNode(), src = bgSrc(key, vn ? vn.v : "");
   Stage.hide(Stage.off(key) || !!(vn && vn.v));
-  if(key===curBg && src!==curVar){ curVar = src; showScene(src, !(vn && vn.cut)); }
+  if(key===curBg && src!==curVar){ curVar = src; showScene(src, !(vn && vn.cut)); if(vn && vn.cut) Stage.clear(); }   // 컷이 바뀌면 서 있던 사람을 거둔다: 말하는 사람이 다시 들어온다
   if(key!==curBg){
     const first = !curBg;
     curBg = key; curVar = src; Stage.clear(); setMood(""); $("burst").textContent = "";

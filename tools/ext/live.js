@@ -93,7 +93,8 @@ void main(){
     const f = c.f || [50, 50], cg = !!c.z, z = c.z || [1.035, 1.075], k = cg ? 1 - Math.pow(1 - Math.min(1, t/20), 2.2) : .5 - .5*Math.cos(t/17*Math.PI), br = Math.sin(t*.32 + L.ph)*.006;   // 그림 컷: 한 번 천천히 다가가고(물러나고) 숨쉬듯, 배경: 느리게 오간다
     const zm = z[0] + (z[1]-z[0])*k + br + .02; let w = Math.min(1, asp/A)/zm, h = Math.min(1, A/asp)/zm;
     let cx = .5, cy = .5; const fx = f[0]/100, fy = f[1]/100;
-    if(cg){ cx = .5 + (fx-.5)*(por ? 1 : .35 + .65*k*(z[1] > z[0] ? 1 : 0)); cy = .5 + (fy-.5)*(.3 + .7*k); if(por) cx += L.dir*.035*(k-.5); }
+    if(cg){ cx = .5 + (fx-.5)*(por ? 1 : .35 + .65*k*(z[1] > z[0] ? 1 : 0)); cy = .5 + (fy-.5)*(.3 + .7*k); if(por) cx += L.dir*.035*(k-.5);
+      if(por && c.pp){ const q = ez(Math.max(0, Math.min(1, (t-1.1)/4.2))); cx = c.pp[0] + (c.pp[1]-c.pp[0])*q; } }   // 세로 화면: 두 얼굴이 멀리 떨어진 그림은 한쪽에서 다른 쪽으로 훑는다
     else if(por) cx = .5 + L.dir*(c.pan || .24)*(k*2-1);
     else cx = .5 + L.dir*.012*(k*2-1);
     const m = .012; cx = Math.max(w/2+m, Math.min(1-w/2-m, cx)); cy = Math.max(h/2+m, Math.min(1-h/2-m, cy));

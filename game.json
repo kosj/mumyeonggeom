@@ -1016,8 +1016,8 @@
    "en": "On the road to Luoyang"
   },
   "4": {
-   "ko": "낙양 · 영웅대회 한 달 전",
-   "en": "Luoyang · A month before the Heroes’ Assembly"
+   "ko": "낙양 · 영웅대회 두 달 전",
+   "en": "Luoyang · Two months before the Heroes’ Assembly"
   },
   "5": {
    "ko": "자시 · 벼랑 끝의 누각",
@@ -1315,6 +1315,23 @@
      {
       "opts": [
        2
+      ],
+      "next": "door"
+     }
+    ]
+   },
+   "door": {
+    "at": "6.3",
+    "out": [
+     {
+      "opts": [
+       0
+      ],
+      "next": "hyunT"
+     },
+     {
+      "opts": [
+       1
       ],
       "next": "hyunA"
      }

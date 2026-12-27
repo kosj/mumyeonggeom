@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
+const LAP = .15;   // 가운데 그림과 옆 그림이 겹치는 폭(tools/sideplate.py 의 O 와 같아야 한다)
 const RAD = 16, HALF = 0.755, TH = 0.849, EYE = 0.74;   // 병풍까지 거리, 그림의 가로 반각(tan), 세로 높이(tan), 그림을 그린 눈높이
 const C = (h, k = 1) => new THREE.Color(h).multiplyScalar(k);
 // yh: 그림 속 지평선(위에서부터 0~1). sun: 빛이 오는 쪽. floor: 바닥 그림
@@ -31,16 +32,17 @@ export class Stage {
     const n = 5, th = Math.PI / n, hw = Math.tan(th) * RAD, up = 0.7, dn = 0.2, geos = [], k = Math.tan(th) / HALF;
     for (let i = 0; i < n; i++) {
       const off = i <= n / 2 ? i : i - n, y1 = EYE + (A.yh + up) * TH * RAD, y0 = EYE - (1 - A.yh + dn) * TH * RAD, g = new THREE.PlaneGeometry(hw * 2, y1 - y0), a = off * th * 2, uv = g.attributes.uv, e = new Float32Array(uv.count * 3);
-      for (let q = 0; q < uv.count; q++) { const x = uv.getX(q), u = .5 + (x - .5) * k; e.set([off ? 1 : 0, Math.abs(off) === 1 ? (off > 0 ? x : 1 - x) : 1, 1 - u], q * 3); uv.setXY(q, Math.abs(off) === 2 ? 1 - u : u, uv.getY(q) > .5 ? 1 + up : -dn); }
+      for (let q = 0; q < uv.count; q++) { const x = uv.getX(q), u = .5 + (x - .5) * k; e.set([off ? 1 : 0, Math.abs(off) === 1 ? (off > 0 ? x : 1 - x) : 1, 1 - u], q * 3); uv.setXY(q, off ? (LAP + (Math.abs(off) === 2 ? 1 - x : x) * k) / (k + 2 * LAP) : u, uv.getY(q) > .5 ? 1 + up : -dn); }
       g.setAttribute('aE', new THREE.BufferAttribute(e, 3)); g.translate(0, (y0 + y1) / 2, -RAD); g.rotateY(-a); geos.push(g);
     }
     this.bgU = { map: { value: tex }, side: { value: side || tex }, uBias: { value: 0 }, uMul: { value: new THREE.Vector3(1, 1, 1) } };
     const m = new THREE.ShaderMaterial({ uniforms: this.bgU, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'attribute vec3 aE; varying vec3 vE; varying vec2 vU; void main(){ vU = uv; vE = aE; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      // vE = (옆 폭인가, 가운데 폭과 맞닿은 끝에서의 거리, 뒤집은 u). 맞닿은 쪽은 가운데 그림의 가장자리가 안개처럼 번지며 옆 풍경으로 녹는다. 그림보다 위쪽 하늘은 흐린 하늘빛으로 녹인다
+      // vE.x = 옆 폭인가. 가운데 폭의 양 끝 LAP 만큼은 옆 그림에 미리 섞어 둔 자리를 읽는다(이음매가 가운데 그림 안에서 풍경의 결을 따라 지나간다). 그림보다 위쪽 하늘은 흐린 하늘빛으로 녹인다
       fragmentShader: `varying vec2 vU; varying vec3 vE; uniform sampler2D map, side; uniform float uBias; uniform vec3 uMul;
-        vec3 px(sampler2D t, float u, float b){ float q = max(0.0, vU.y - 1.0); vec3 c = texture2D(t, vec2(u, 1.0 - abs(1.0 - vU.y)), b + min(4.0, q * 34.0)).rgb; return q > 0.0 ? mix(c, textureLod(t, vec2(u, .88), 6.2).rgb, smoothstep(.0, .15, q)) : c; }
-        void main(){ vec3 c; if (vE.x < .5) c = px(map, vU.x, uBias);
-        else { c = px(side, vU.x, uBias); float x = min(1.0, vE.y / .15); if (x < 1.0) { float q = max(0.0, vU.y - 1.0); vec3 e = mix(textureLod(map, vec2(vE.z, 1.0 - abs(1.0 - vU.y)), min(6.0, uBias + x * 16.0 + min(4.0, q * 34.0))).rgb, textureLod(map, vec2(vE.z, .88), 6.2).rgb, smoothstep(0.0, .15, q)); c = mix(e, c, x * x * (3.0 - 2.0 * x)); } }
+        vec3 px(sampler2D t, float u, float lod){ float q = max(0.0, vU.y - 1.0); vec3 c = q < .15 ? textureLod(t, vec2(u, 1.0 - abs(1.0 - vU.y)), max(0.0, lod + min(4.0, q * 34.0))).rgb : vec3(0.0); if (q > 0.0) c = mix(c, textureLod(t, vec2(u, .88), 6.2).rgb, smoothstep(.0, .15, q)); return c; }
+        void main(){ const float L = ${LAP.toFixed(3)}, K = ${k.toFixed(5)}, T = K + 2.0 * L, E = (1.0 - K) * .5; vec3 c;
+          vec2 sz = vec2(textureSize(map, 0)), gx = dFdx(vU) * sz, gy = dFdy(vU) * sz; float lod = .5 * log2(max(dot(gx, gx), dot(gy, gy)) + 1e-9) + uBias;   // 단계는 화면 크기로 한 번만 구한다(textureGrad 를 갈래마다 부르면 느리다)
+          if (vE.x > .5) c = px(side, vU.x, lod + log2(T)); else if (vU.x > 1.0 - E - L) c = px(side, (vU.x - (1.0 - E - L)) / T, lod); else if (vU.x < E + L) c = px(side, (L + K + vU.x - E) / T, lod); else c = px(map, vU.x, lod);
         gl_FragColor = vec4(c * uMul, 1.0); }` });
     this.bg = new THREE.Mesh(mergeGeometries(geos), m); this.bg.renderOrder = -20; this.bg.frustumCulled = false; this.group.add(this.bg);
   }
@@ -161,8 +163,8 @@ export class Stage {
   }
   p_valley() {
     const w = this.bark('#4a3a30', '#1c1410', '#8b7566'), m = this.toon(w), R = rnd(77), br = [], tips = [];
-    const grow = (p, d, r, l, n) => { const q = p.clone().addScaledVector(d, l), g = new THREE.CylinderGeometry(r * .72, r, l, 7, 1); g.translate(0, l / 2, 0); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d)); g.translate(p.x, p.y, p.z); br.push(g); if (n < 3) for (let i = 0; i < 3; i++) tips.push(p.clone().lerp(q, R())); if (!n) { tips.push(q); return; } const k = n > 3 ? 2 : 2 + (R() < .5 ? 1 : 0); for (let i = 0; i < k; i++) { const e = d.clone().add(new THREE.Vector3((R() - .5) * 1.5, (R() - .28) * .9, (R() - .5) * 1.1)).normalize(); grow(q, e, r * .68, l * (.72 + R() * .2), n - 1); } };
-    grow(new THREE.Vector3(-2.7, -.05, -2.3), new THREE.Vector3(.18, 1, .05).normalize(), .13, .62, 5); grow(new THREE.Vector3(3.9, -.05, -3.3), new THREE.Vector3(-.25, 1, 0).normalize(), .11, .55, 5); this.solid(br, m);
+    const grow = (p, d, r, l, n) => { const q = p.clone().addScaledVector(d, l), g = new THREE.CylinderGeometry(r * .7, r, l, n > 2 ? 14 : 8, 3); { const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const h = P.getY(i) / l + .5, a = Math.atan2(P.getZ(i), P.getX(i)), b = 1 + (n > 2 ? .13 : .06) * Math.sin(a * 3 + h * 5 + r * 90) + (n > 4 ? .55 * Math.pow(Math.max(0, 1 - h * 2.6), 2) : 0), w = Math.sin(h * Math.PI) * r * .5; P.setX(i, P.getX(i) * b + w * Math.sin(r * 700)); P.setZ(i, P.getZ(i) * b + w * Math.cos(r * 500)); } g.computeVertexNormals(); } g.translate(0, l / 2, 0); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d)); g.translate(p.x, p.y, p.z); br.push(g); if (n) { const j = new THREE.SphereGeometry(r * .74, 10, 7); j.translate(q.x, q.y, q.z); br.push(j); } if (n < 3) for (let i = 0; i < 3; i++) tips.push(p.clone().lerp(q, R())); if (!n) { tips.push(q); return; } const k = n > 3 ? 2 : 2 + (R() < .5 ? 1 : 0); for (let i = 0; i < k; i++) { const e = d.clone().add(new THREE.Vector3((R() - .5) * 1.5, (R() - .28) * .9, (R() - .5) * 1.1)).normalize(); grow(q, e, r * .68, l * (.72 + R() * .2), n - 1); } };
+    grow(new THREE.Vector3(-3.7, -.05, -2.5), new THREE.Vector3(.18, 1, .05).normalize(), .14, .66, 5); grow(new THREE.Vector3(3.9, -.05, -3.3), new THREE.Vector3(-.25, 1, 0).normalize(), .11, .55, 5); this.solid(br, m);
     const pt = cv(64, 64, (g) => { g.translate(32, 32); for (let i = 0; i < 5; i++) { g.rotate(1.2566); const gr = g.createRadialGradient(0, -14, 2, 0, -14, 16); gr.addColorStop(0, '#ffd9e0'); gr.addColorStop(1, '#d64a68'); g.fillStyle = gr; g.beginPath(); g.ellipse(0, -15, 11, 13, 0, 0, 7); g.fill(); } g.fillStyle = '#f7d77a'; g.beginPath(); g.arc(0, 0, 5, 0, 7); g.fill(); });
     const n = tips.length * 2, im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ map: pt, alphaTest: .4, side: THREE.DoubleSide, emissive: 0x401018 }), n), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(); im.frustumCulled = false;
     for (let i = 0; i < n; i++) { const p = tips[i >> 1], s = .05 + R() * .05; Q.setFromEuler(E.set(R() * 3, R() * 6, R() * 6)); im.setMatrixAt(i, M.compose(new THREE.Vector3(p.x + (R() - .5) * .12, p.y + (R() - .5) * .12, p.z + (R() - .5) * .12), Q, new THREE.Vector3(s, s, s))); } this.group.add(im);

@@ -172,7 +172,7 @@ export class Bursts {   // 납작한 그림들. 카메라를 보는 것: 별빛�
 // 흐르는 띠·검강·기운. 모두 셰이더로 그리는 납작한 판이라 값이 싸다
 export class Flows {
   constructor(scene) { this.scene = scene; this.items = []; this.t = { value: 0 }; }
-  mk(fs, u, o = {}) { return new THREE.ShaderMaterial(Object.assign({}, PRE, { side: THREE.DoubleSide, uniforms: Object.assign({ uT: this.t, map: { value: brush() }, uK: { value: 0 }, uC: { value: new THREE.Color(0xffffff) }, uC2: { value: new THREE.Color(0xffffff) } }, u), vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: `varying vec2 vU; uniform float uT, uK; uniform vec3 uC, uC2; uniform sampler2D map; ${NOISE} ${fs}` }, o)); }
+  mk(fs, u, o = {}) { return new THREE.ShaderMaterial(Object.assign({}, PRE, { side: THREE.DoubleSide, uniforms: Object.assign({ uT: this.t, map: { value: brush() }, uK: { value: 0 }, uC: { value: new THREE.Color(0xffffff) }, uC2: { value: new THREE.Color(0xffffff) } }, u), vertexShader: 'varying vec2 vU; varying float vD; void main(){ vU = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }', fragmentShader: `varying vec2 vU; varying float vD; uniform float uT, uK; uniform vec3 uC, uC2; uniform sampler2D map; ${NOISE} ${fs}` }, o)); }
   push(mesh, ttl, fn) { mesh.frustumCulled = false; mesh.renderOrder = 6; this.scene.add(mesh); const it = { mesh, t: 0, ttl, fn }; this.items.push(it); fn(0, 0, it); return it; }
   // 바람 띠: 공격자에서 상대 너머로 몸을 감아 도는 붓결 몇 줄(청풍불진)
   wind(x0, x1, y, col, o = {}) {
@@ -181,7 +181,7 @@ export class Flows {
       const g = new THREE.BufferGeometry(), P = new Float32Array(N * 6), U = new Float32Array(N * 4), idx = [], ph = q / n * 6.283 + (o.ph || 0), rad = (o.r || .42) * (.75 + (q % 3) * .22), w = (o.w || .13) * (1.3 - (q % 2) * .5), tw = o.turns || 1.35;
       for (let i = 0; i < N; i++) { const u = i / (N - 1), a = ph + u * 6.283 * tw, r = rad * (.35 + .65 * Math.sin(Math.min(1, u * 1.35) * Math.PI * .72)); for (const s of [0, 1]) { const R_ = r + (s - .5) * w * Math.sin(u * Math.PI); P.set([x0 + dir * len * (u + (s - .5) * .03), y + Math.sin(a) * R_, Math.cos(a) * R_], (i * 2 + s) * 3); U.set([u, s], (i * 2 + s) * 2); } if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); } }
       g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(idx);
-      const m = this.mk('void main(){ float hd = uK * 1.75, x = vU.x; float a = smoothstep(hd, hd - .06, x) * smoothstep(hd - .85, hd - .1, x); float b = texture2D(map, vec2(x * 1.1 - uT * .9, vU.y)).r; float e = sin(vU.y * 3.1416); a *= e * smoothstep(.12, .5, b + e * .22) * (1.0 - smoothstep(.75, 1.0, uK)); gl_FragColor = vec4(mix(uC, vec3(1.0), b * .8) * a * 1.5, a * .22); }'); m.uniforms.uC.value.set(col);
+      const m = this.mk('void main(){ float hd = uK * 1.75, x = vU.x; float a = smoothstep(hd, hd - .06, x) * smoothstep(hd - .85, hd - .1, x); float b = texture2D(map, vec2(x * 1.1 - uT * .9, vU.y)).r; float e = sin(vU.y * 3.1416); a *= e * smoothstep(.12, .5, b + e * .22) * (1.0 - smoothstep(.75, 1.0, uK)) * smoothstep(.7, 1.9, vD); gl_FragColor = vec4(mix(uC * .75, vec3(.92, .98, 1.0), b * b * .5) * a * .85, a * .3); }'); m.uniforms.uC.value.set(col);
       this.push(new THREE.Mesh(g, m), (o.ttl || .7) + q * .05, k => { m.uniforms.uK.value = k; });
     }
   }
@@ -208,6 +208,7 @@ export class Flows {
     const M = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 16, 0, 6.2832, 0, 1.7), m); M.position.copy(p); this.push(M, o.ttl || .45, k => { m.uniforms.uK.value = k; M.scale.setScalar((o.s0 || .2) + ((o.s1 || 1.6) - (o.s0 || .2)) * (1 - Math.pow(1 - k, 3))); });
   }
   update(dt, cam) { this.t.value += dt; this.cam = cam; for (let i = this.items.length - 1; i >= 0; i--) { const it = this.items[i]; it.t += dt; if (it.t >= it.ttl) { this.kill(it); this.items.splice(i, 1); } else it.fn(it.t / it.ttl, dt, it); } }
+  drop() { for (let i = this.items.length - 1; i >= 0; i--) if (this.items[i].ttl < 1e8) { this.kill(this.items[i]); this.items.splice(i, 1); } }   // 화면을 끊을 때: 남은 빛줄기 속에 카메라가 들어앉아 화면이 하얘지지 않게
   kill(it) { it.mesh.removeFromParent(); it.mesh.geometry.dispose(); it.mesh.material.dispose(); }
   warm(cam) { const n = this.items.length, O = new THREE.Vector3(0, -9, 0), Q = new THREE.Vector3(1, -9, 0); this.wind(0, 1, -9, 0, { n: 1 }); this.lance(O, Q, 0); this.pillar(O, 0); this.dome(O, 0); return () => { this.items.splice(n).forEach(it => this.kill(it)); }; }
   clear() { this.items.forEach(it => this.kill(it)); this.items.length = 0; }
