@@ -60,7 +60,7 @@ export function buildClips(pack, refRoot) {
 
 // 검을 쥘 손: 펴져 있는 손가락을 쥔 주먹으로 접는다(손가락 뼈가 없어서 묶인 자세의 정점을 직접 고친다).
 // 돌려주는 값: 손 뼈 좌표계에서 검이 놓일 자리 {c: 손잡이 중심, f: 손끝 쪽, d: 손등 쪽, t: 엄지 쪽}
-function makeFist(m, pos, nor, boneName) {
+function makeFist(m, pos, nor, boneName, curl = 1) {
   const bi = m.names.indexOf(boneName); if (bi < 0 || !m.ibm) return null;
   const ibm = new THREE.Matrix4().fromArray(m.ibm, bi * 16), bm = ibm.clone().invert(), jo = u8(m.jo), we = u8(m.we);
   const rot = new THREE.Matrix3().setFromMatrix4(ibm), v = new THREE.Vector3(), idx = [], loc = [];
@@ -85,7 +85,7 @@ function makeFist(m, pos, nor, boneName) {
   idx.forEach((i, j) => {
     const q = loc[j]; nv.set(nor[i*3], nor[i*3+1], nor[i*3+2]).applyMatrix3(rot).normalize();
     { const u = q.dot(f), k = ss((u - u1 * .82) / (u1 * .5)), s = q.dot(t) - cT; if (k > 0 && Math.abs(s) > wT) q.addScaledVector(t, -Math.sign(s) * (Math.abs(s) - wT) * .82 * k); }   // 벌어진 손가락을 모은다(그대로 접으면 새끼손가락이 손잡이 밖으로 뻗어 나왔다)
-    bend(q, nv, u3, 1.0); bend(q, nv, u2, 1.35); bend(q, nv, u1, 1.3);   // 세 마디로 감아쥔다(두 마디만 접으면 손끝이 부챗살처럼 뻗었다)
+    bend(q, nv, u3, 1.0 * curl); bend(q, nv, u2, 1.35 * curl); bend(q, nv, u1, 1.3 * curl);   // 세 마디로 감아쥔다(두 마디만 접으면 손끝이 부챗살처럼 뻗었다)
     q.applyMatrix4(bm); pos[i*3] = q.x; pos[i*3+1] = q.y; pos[i*3+2] = q.z;
     nv.applyMatrix3(nrot).normalize(); nor[i*3] = nv.x; nor[i*3+1] = nv.y; nor[i*3+2] = nv.z;
   });
@@ -134,7 +134,7 @@ export class Fighter {
     for (let i = 0; i < m.n; i++) for (let k = 0; k < 3; k++) pos[i*3+k] = m.min[k] + P[i*3+k] / 65535 * (m.max[k] - m.min[k]);
     const N8 = arr(Int8Array, m.nor), nor = new Float32Array(m.n * 3); for (let i = 0; i < nor.length; i++) nor[i] = N8[i] / 127;
     const hasSword = opt.sword && (opt.sword.len || 0.46) > 0.05;
-    const grip = hasSword && opt.fist !== false ? makeFist(m, pos, nor, 'RightHand') : null;
+    const grip = hasSword && opt.fist !== false ? makeFist(m, pos, nor, 'RightHand') : null; if (grip) makeFist(m, pos, nor, 'LeftHand', .42);   // 빈손도 손가락을 가볍게 만다(판자처럼 펴져 있었다)
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     g.setAttribute('uv', new THREE.BufferAttribute(arr(Uint16Array, m.uv), 2, true));
@@ -333,7 +333,7 @@ export class Fighter {
   // 표정: 0 화남(이 악묾) 1 놀람 2 눈감음. sec 동안 짓다가 스르르 푼다
   express(n, sec = .8, w = 1) { this.exT.n = n; this.exT.t = sec; this.exT.w = w; }
   update(dt) {
-    this.lean.position.y = 0; if (this.kn !== this.knT) this.kn += Math.max(-dt / this.knD, Math.min(dt / this.knD, this.knT - this.kn));
+    this.lean.position.y = this.lean.position.z = 0; if (this.kn !== this.knT) this.kn += Math.max(-dt / this.knD, Math.min(dt / this.knD, this.knT - this.kn));
     { const E = this.ex.value, T = this.exT, on = T.t > 0; T.t -= dt; this.blink -= dt; if (this.blink < -.13) this.blink = 1.6 + Math.random() * 3.4; const bl = this.blink < 0 && !(on && T.n !== 0) ? 1 : 0;
       const go = (v, a, k) => v + (a - v) * (1 - Math.exp(-dt * k)); E.x = go(E.x, on && T.n === 0 ? T.w : 0, on ? 22 : 7); E.y = go(E.y, on && T.n === 1 ? T.w : 0, on ? 26 : 6); E.z = go(E.z, Math.max(bl, on && T.n === 2 ? T.w : 0), bl || on ? 34 : 24); }
     this.mixer.update(dt);
@@ -346,7 +346,7 @@ export class Fighter {
     this.root.rotation.y = (this.face > 0 ? Math.PI / 2 : -Math.PI / 2) + this.aim + this.trn;
     this.lean.rotation.x = -this.tilt;
     this.root.updateMatrixWorld(true);
-    if (!this.sampling && this.chan) { if (this.foe) this.open(dt); this.posture(dt); this.gaze(dt); this.neckLim(); if (this.trem > .001) this.tremble(dt); this.feet(dt); if (this.kn > .001) this.kneeling(); if (this.meet) this.arm(dt); }
+    if (!this.sampling && this.chan) { if (this.foe) this.open(dt); this.posture(dt); this.ready(dt); this.gaze(dt); this.neckLim(); if (this.fling) this.flung(); if (this.trem > .001) this.tremble(dt); this.feet(dt); if (this.kn > .001) this.kneeling(); if (this.meet) this.arm(dt); }
     if (!this.sampling && dt > 0) {   // 옷자락 용수철: 골반의 세계 좌표를 늦게 따라가는 점과의 차이
       const hp = this.bone.Hips, w = this._hw || (this._hw = new THREE.Vector3()); w.setFromMatrixPosition(hp.matrixWorld);
       if (!this._hl || this._hl.distanceTo(w) > 0.7) { this._hl = w.clone(); this._hv = new THREE.Vector3(); }
@@ -368,17 +368,36 @@ export class Fighter {
   }
   // 자세 세우기: 착지·헛친 자세가 바닥에 엎드린 덩어리처럼 보이거나 상체가 꺾여 얼굴이 사라지던 것. 휘두르는 동안에는 두고, 그 밖에는 골반을 덜 내려앉게 하고(발은 제자리, 무릎만 편다) 등을 세운다
   posture(dt) {
-    const B = this.bone, sc = this.root.scale.x || 1, V = THREE.Vector3, P = n => new V().setFromMatrixPosition(B[n].matrixWorld), off = this.swing || this.down || this.kn > .001 || this.nod > .2 || ['fall', 'roll', 'heavy', 'duck'].includes(this.curName);
+    const B = this.bone, sc = this.root.scale.x || 1, V = THREE.Vector3, P = n => new V().setFromMatrixPosition(B[n].matrixWorld), off = this.swing && !(this.curName === 'broad' && this.cur.time > .82) || this.down || this.kn > .001 || this.nod > .2 || ['fall', 'roll', 'heavy', 'duck'].includes(this.curName);
     this.pw = (this.pw || 0) + ((off ? 0 : 1) - (this.pw || 0)) * (1 - Math.exp(-dt * (off ? 16 : 11))); if (this.pw < .01) return;
     const h = P('Hips'), need = Math.max(0, this.hipY * .74 - (h.y - this.y) / sc) * this.pw;
     if (need > .004) {
       const f0 = ['Left', 'Right'].map(n => P(n + 'Foot')), k0 = ['Left', 'Right'].map(n => P(n + 'Leg')); this.lean.position.y += need; this.lean.updateMatrixWorld(true);
       ['Left', 'Right'].forEach((n, i) => { const a = P(n + 'UpLeg'); if (f0[i].y > this.y + .14 * sc) return; this.leg(B[n + 'UpLeg'], B[n + 'Leg'], B[n + 'Foot'], f0[i], k0[i].sub(a).add(new V(this.face * .2 * sc, 0, 0))); }); this.keep(/^(Left|Right)(UpLeg|Leg|Foot)$/);
     }
-    const v = P('Neck').sub(P('Hips')).normalize(), an = Math.acos(Math.max(-1, Math.min(1, v.y))), lim = .42; if (an > lim) { const t = new V(0, 1, 0).lerp(v, .5).normalize(), H = new V(v.x, 0, v.z).normalize(), to = lim + (an - lim) * .3; t.set(H.x * Math.sin(to), Math.cos(to), H.z * Math.sin(to)); 
+    const v = P('Neck').sub(P('Hips')).normalize(), an = Math.acos(Math.max(-1, Math.min(1, v.y))), lim = .42; if (an > lim) { const t = new V(0, 1, 0).lerp(v, .5).normalize(), bd = this.curName === 'broad' || this.curName === 'leap', H = new V(v.x, 0, v.z).normalize(), to = lim + (an - lim) * (bd ? .1 : .3); if (bd) H.multiplyScalar(.35).add(new V(this.face * .65, 0, .1)).normalize();   // 뛰어내린 뒤에는 상대 쪽으로만 숙인다(카메라 반대쪽으로 접혀 목 없는 덩어리로 보였다)
+      t.set(H.x * Math.sin(to), Math.cos(to), H.z * Math.sin(to)); 
       const hp = P('RightHand'), k0 = P('RightForeArm').sub(P('RightArm')); this.turn(B.Spine, v, t, this.pw);
       if (B.RightHand && this.sword.visible) { const now = P('RightHand'); this.leg(B.RightArm, B.RightForeArm, B.RightHand, hp.lerp(now, .3), k0); }   // 등만 세우고 칼 든 팔은 그대로 앞을 겨눈다(함께 돌면 칼이 하늘로 들려 얼굴을 가렸다)
       this.keep(/^(Spine|RightArm|RightForeArm|RightHand)$/); }
+  }
+  // 받을 채비(rdT = 1: 상대가 칼을 드는 동안): 무릎을 굽혀 골반을 낮추고, 칼은 상대의 칼끝을 느슨하게 좇는다. 닿기 직전까지 선 자세로 굳어 있지 않게
+  ready(dt) {
+    const off = this.swing || this.down || this.kn > .001 || this.dash || ['fall', 'roll', 'hop', 'heavy', 'reel', 'hit', 'stagger'].includes(this.curName); this.rd = (this.rd || 0) + ((this.rdT && !off ? 1 : 0) - (this.rd || 0)) * (1 - Math.exp(-dt * (off ? 14 : 7))); if (this.rd < .01) return;
+    const B = this.bone, V = THREE.Vector3, sc = this.root.scale.x || 1, P = n => new V().setFromMatrixPosition(B[n].matrixWorld), idle = /^idle|^stand$|^focus$/.test(this.curName);
+    const f0 = ['Left', 'Right'].map(n => P(n + 'Foot')), k0 = ['Left', 'Right'].map(n => P(n + 'Leg')); this.lean.position.y -= (idle ? .05 : .025) * this.rd; this.lean.position.z = -(idle ? .05 : .02) * this.rd; this.lean.updateMatrixWorld(true);
+    ['Left', 'Right'].forEach((n, i) => { if (f0[i].y > this.y + .14 * sc) return; const a = P(n + 'UpLeg'); this.leg(B[n + 'UpLeg'], B[n + 'Leg'], B[n + 'Foot'], f0[i], k0[i].sub(a).add(new V(this.face * .2 * sc, 0, 0))); }); this.keep(/^(Left|Right)(UpLeg|Leg|Foot)$/);
+    const F = this.foe; if (!idle || !F || this.meet || !this.sword.visible || !F.sword.visible) return;
+    const o = P('RightArm'), m = new V(0, 0, -this.swordLen * .3).applyMatrix4(this.blade.matrixWorld), t = F.tip.clone(); t.x = o.x + this.face * Math.max(.25, (t.x - o.x) * this.face); t.y = Math.max(o.y - .3, Math.min(o.y + .28, t.y)); this.turn(B.RightArm, m.sub(o), t.sub(o), .5 * this.rd, .75); this.keep(/^RightArm$/);
+  }
+  // 나가떨어지는 몸: 팔다리가 날아가는 반대쪽(fling.d)으로 끌리며 벌어진다. fling = { d: 세계 방향, k: 세기 }
+  flung() {
+    const { d, k } = this.fling; if (k < .01) return; const B = this.bone, V = THREE.Vector3, P = n => new V().setFromMatrixPosition(B[n].matrixWorld), sd = P('LeftArm').sub(P('RightArm')).normalize(), T = (x, y, s) => d.clone().multiplyScalar(x).add(new V(0, y, 0)).addScaledVector(sd, s);
+    for (const [n, s] of [['Left', 1], ['Right', -1]]) {
+      const go = (a, b, t) => this.turn(B[a], P(b).sub(P(a)), t, k); go(n + 'Arm', n + 'ForeArm', T(.75, .5 - .16 * s, .55 * s)); go(n + 'ForeArm', n + 'Hand', T(.9, .75, .12 * s));
+      go(n + 'UpLeg', n + 'Leg', T(1, .12 + .2 * s, .2 * s)); go(n + 'Leg', n + 'Foot', T(.75, -.5 + .3 * s, .06 * s));
+    }
+    this.keep(/^(Left|Right)(Arm|ForeArm|UpLeg|Leg)$/);
   }
   // 사람 목이 돌아가는 만큼만: 앞의 보정들이 겹쳐도 넘지 않게 마지막에 한 번 더 줄인다
   neckLim() { let hit = false; for (const [n, m] of [['Neck', .95], ['Head', 1.12]]) { const q = this.bone[n].quaternion, an = 2 * Math.acos(Math.min(1, Math.abs(q.w))); if (an > m) { q.slerp(this._q1 || (this._q1 = new THREE.Quaternion()), 1 - m / an); hit = true; } } if (hit) { this.bone.Neck.updateMatrixWorld(true); this.keep(/^(Neck|Head)$/); } }
@@ -403,16 +422,17 @@ export class Fighter {
   // 셰이더에 넘기는 값 = 지금 늘어질 방향 − 뼈가 돌려놓은 묶인 자세의 아래쪽(인물 좌표). 정점마다 매달린 길이를 곱해 더한다
   hang(dt) {
     const [hb, sb] = this.clothBones, V = THREE.Vector3; if (!hb && !sb) return;
-    const J = this._hj || (this._hj = [[hb, 'a', .1, .9], [sb && 'Left' + sb, 'l', .13, .82], [sb && 'Right' + sb, 'r', .13, .82]].filter(q => q[0] && this.bone[q[0]]).map(([n, u, L, k]) => ({ b: this.bone[n], u, L, k, d: new V(0, -1, 0), v: new V(), p: null, pv: new V(), q0: this.skeleton.boneInverses[this.skeleton.bones.indexOf(this.bone[n])] })));
+    const J = this._hj || (this._hj = [[hb, 'a', .1, .78], [sb && 'Left' + sb, 'l', .13, .82], [sb && 'Right' + sb, 'r', .13, .82]].filter(q => q[0] && this.bone[q[0]]).map(([n, u, L, k]) => ({ b: this.bone[n], u, L, k, d: new V(0, -1, 0), v: new V(), p: null, pv: new V(), q0: this.skeleton.boneInverses[this.skeleton.bones.indexOf(this.bone[n])] })));
     const rq = this.root.getWorldQuaternion(this._rq || (this._rq = new THREE.Quaternion())).invert(), w = this._w1 || (this._w1 = new V()), a = this._w2 || (this._w2 = new V()), t = this._w3 || (this._w3 = new V()), M = this._m1 || (this._m1 = new THREE.Matrix4());
     for (const j of J) {
       w.setFromMatrixPosition(j.b.matrixWorld); if (!j.p || j.p.distanceTo(w) > .6) { j.p = w.clone(); j.pv.set(0, 0, 0); }
       a.copy(w).sub(j.p).divideScalar(Math.max(dt, 1 / 240)).clampLength(0, 9); j.p.copy(w); j.pv.lerp(a, .6);
       // 목표 방향 = 중력 − 속도(빠를수록 뒤로 눕는다) + 바람
-      t.set(0, -1, 0).addScaledVector(j.pv, -.42); t.x += (this.windX || 0) * .5; t.normalize(); const K = 130, C = 11, n = Math.max(1, Math.ceil(dt / .01)), q = dt / n;
+      t.set(0, -1, 0).addScaledVector(j.pv, j.u === 'a' ? -.24 : -.42); t.x += (this.windX || 0) * .5; { const h = Math.hypot(t.x, t.z), mx = j.u === 'a' ? 1.5 : 3; if (h > mx) { t.x *= mx / h; t.z *= mx / h; } if (t.y > -.2) t.y = -.2; } t.normalize(); const K = 130, C = 11, n = Math.max(1, Math.ceil(dt / .01)), q = dt / n;
       for (let i = 0; i < n; i++) { j.v.addScaledVector(a.copy(t).sub(j.d), K * q).multiplyScalar(Math.max(0, 1 - C * q)); j.d.addScaledVector(j.v, q); if (j.d.lengthSq() > 1e-6) j.d.normalize(); }
       a.set(0, -1, 0).transformDirection(M.multiplyMatrices(j.b.matrixWorld, j.q0));   // 뼈가 돌려놓은 '아래'
-      t.copy(j.d).multiplyScalar(1).sub(a).multiplyScalar(j.k); this.hangU[j.u].value.copy(t.applyQuaternion(rq));
+      t.copy(j.d).sub(a).multiplyScalar(j.k * (j.u === 'a' ? 1 : 1 - .85 * this.kn));   // 무릎 꿇고 팔을 뒤로 짚으면 소매 끝이 조각조각 튀어나왔다
+      this.hangU[j.u].value.copy(t.applyQuaternion(rq));
     }
   }
   // 발 고정: 디딘 발은 바닥의 그 자리에 붙들어 두고(다리를 두 마디 역운동학으로 맞춘다), 몸이 너무 멀어지면 짧게 들어 새 자리로 옮긴다.
@@ -456,7 +476,7 @@ export class Fighter {
   }
   feet(dt) {
     const V = THREE.Vector3, Q = THREE.Quaternion, sc = this.root.scale.x || 1, S = this._ft || (this._ft = [0, 1].map(() => ({ on: false, L: new V(), o: new V(), t: 1 })));
-    const off = this.down || this.kn > 0 || ['fall', 'roll', 'leap', 'stagger', 'broad'].includes(this.curName), rx = this.root.position.x; if (this._rx !== undefined && Math.abs(rx - this._rx) > 0.4) S.forEach(q => { q.on = false; q.t = 1; }); this._rx = rx;
+    const off = this.down || this.fling || this.kn > 0 || ['fall', 'roll', 'leap', 'stagger', 'broad'].includes(this.curName), rx = this.root.position.x; if (this._rx !== undefined && Math.abs(rx - this._rx) > 0.4) S.forEach(q => { q.on = false; q.t = 1; }); this._rx = rx;
     const T = this._fv || (this._fv = Array.from({ length: 8 }, () => new V())), pq = this._fq || (this._fq = Array.from({ length: 4 }, () => new Q()));
     ['Left', 'Right'].forEach((n, i) => {
       const U = this.bone[n + 'UpLeg'], K = this.bone[n + 'Leg'], F = this.bone[n + 'Foot'], q = S[i]; if (!U || !K || !F) return;

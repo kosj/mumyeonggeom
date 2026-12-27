@@ -45,7 +45,8 @@ select,input{background:var(--paper-2);color:var(--ink)}
 .polaroid::before{top:-8px}
 .polaroid::after{bottom:-8px}
 .polaroid img{box-shadow:0 0 0 1px rgba(201,164,92,.5)}
-.polaroid span{color:#f4ecdc;font-size:26px;bottom:12px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.hj{font-family:"Noto Serif KR",serif;font-style:normal;font-weight:700;font-size:.68em;line-height:1;letter-spacing:0;position:relative;top:-.06em;margin:0 .04em}
+.polaroid span{line-height:1.15;color:#f4ecdc;font-size:26px;bottom:12px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 @keyframes unroll{from{clip-path:inset(-20px -20px 100% -20px)}to{clip-path:inset(-20px -20px -40px -20px)}}
 /* 스탠딩이 있을 때 세로 화면에서 대사창 위 가장자리를 부드럽게 */
 @media (max-aspect-ratio:4/5){ .box{min-height:158px} .text{font-size:clamp(18px,2.25vh,23px)} }

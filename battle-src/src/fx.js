@@ -105,13 +105,14 @@ export class Arcs {   // 검광: 휘두르는 칼끝 바로 뒤를 따라가는 
     this.items.push({ f, clip, pts, mesh, stop: o.stop, tail: o.tail || .15, tau: pts[0].t, e: 0, wo: new THREE.Vector3(), wi: new THREE.Vector3(), cool: this.next = !this.next });
   }
   fresh() { const m = this.mat.clone(); m.uniforms.map.value = brush(); return m; }
-  update(dt) {
+  update(dt, rdt = dt) {
     for (let k = this.items.length - 1; k >= 0; k--) {
       const it = this.items[k], f = it.f, P = it.pts;
       // 지금 동작 시각. 다른 동작으로 바뀌었으면(밀려남 등) 시계만 흘려 꼬리가 줄어들며 사라지게
       it.tau = f.curName === it.clip && f.cur ? f.cur.time : it.tau + dt; const head = Math.min(it.tau, it.stop, P[P.length - 1].t);
       // 머리가 멈춘 뒤에는 꼬리를 거두면서 붓결대로 스러진다: 칼은 지나갔는데 밝은 띠가 허공에 굳어 있지 않게
-      if (it.tau > head + 1e-4 || f.curName === it.clip && f.cur && f.cur.paused) it.e += dt / .2; it.mesh.material.uniforms.uE.value = Math.min(1, it.e);
+      if (it.tau > head + 1e-4 || f.curName === it.clip && f.cur && f.cur.paused) it.e += Math.max(dt, rdt * .55) / .2;   // 느린 화면에서도 0.3초 안에 스러진다(허공에 뭉툭한 띠가 남았다)
+      it.mesh.material.uniforms.uE.value = Math.min(1, it.e);
       const start = Math.max(P[0].t, it.tau - it.tail, it.tau > head ? head - it.tail + (it.tau - head) * 1.2 : -1);
       if (start >= head - 1e-4 || it.e >= 1) { if (it.tau > P[0].t + .01) { this.scene.remove(it.mesh); it.mesh.geometry.dispose(); this.pool.push(it.mesh.material); this.items.splice(k, 1); } else it.mesh.geometry.setDrawRange(0, 0); continue; }
       const at = t => { let j = 0; while (j < P.length - 2 && P[j + 1].t < t) j++; const a = P[j], b = P[j + 1], u = Math.max(0, Math.min(1, (t - a.t) / ((b.t - a.t) || 1))); return [a.o.clone().lerp(b.o, u), a.i.clone().lerp(b.i, u)]; };
@@ -193,7 +194,8 @@ export class Flows {
   }
   // 땅에서 솟는 강기 기둥: 패천강기
   pillar(p, col, o = {}) {
-    const h = o.h || 2.2, sd = (Math.random() * 90).toFixed(2), m = this.mk('void main(){ float y = vU.y; float n0 = nn(vec2(y * 2.6 - uT * 3.2 + ' + sd + ', 1.0)) - .5; float x = abs((vU.x - .5) * 2.0 + n0 * (.25 + y * .7)); float n = nn(vec2(vU.x * 6.0 + ' + sd + ', y * 3.0 - uT * 5.5)) * .6 + nn(vec2(vU.x * 14.0, y * 8.0 - uT * 9.0)) * .4; float up = smoothstep(0.0, .2, uK), fo = 1.0 - smoothstep(.35, 1.0, uK); float w = (.62 * pow(1.0 - y, .7) + .12) * (.45 + n * .95) * mix(.35, 1.0, fo); float b = 1.0 - smoothstep(w * .35, w + .001, x); float t = 1.0 - smoothstep(up * 1.05 - .3, up * 1.05, y + (n - .5) * .35); float a = b * t * smoothstep(0.0, .03, y) * smoothstep(.02, .3, fo); float c = (1.0 - smoothstep(0.0, w * .42 + .001, x)) * t * (1.0 - y); vec3 k = mix(vec3(.10, .0, .01), uC * 1.35, smoothstep(.3, .75, n + c * .35)); gl_FragColor = vec4(k * a + vec3(1.5, .7, .3) * c * c * n * fo, a * .8); }'); m.uniforms.uC.value.set(col);
+    // 불길 모양: 일렁이는 붓결로 끝이 갈라지고, 바깥(검붉음)·가운데(붉은 주황)·심(밝은 노랑) 세 단으로 또렷이 나뉜다. 스러질 때는 흐려지지 않고 뜯겨 나간다
+    const h = o.h || 1.8, sd = (Math.random() * 90).toFixed(2), m = this.mk('void main(){ float y = vU.y, X = (vU.x - .5) * 2.0, up = smoothstep(0.0, .16, uK), fo = smoothstep(.4, 1.0, uK); X += (nn(vec2(y * 2.2 - uT * 3.0, ' + sd + ')) - .5) * (.15 + y * .9) + (nn(vec2(y * 6.0 - uT * 6.5, ' + sd + ' + 7.0)) - .5) * .32 * y; float w = (.66 * pow(max(0.0, 1.0 - y), .62) + .16 * exp(-y * 14.0)) * (1.0 - fo * .45); float d = 1.0 - abs(X) / (w + .001); float n = nn(vec2(X * 3.4 + ' + sd + ', y * 4.2 - uT * 6.0)) * .62 + nn(vec2(X * 8.0, y * 10.0 - uT * 11.0 + ' + sd + ')) * .38; float f = d * .95 + (n - .5) * 1.5 - fo * 1.15 - smoothstep(up * 1.1 - .22, up * 1.1, y) * 2.0; f -= smoothstep(.05, 0.0, y - (.5 - abs(X) * .5) * .06 + (n - .5) * .05) * 1.2; float a = smoothstep(.05, .13, f), b = smoothstep(.36, .44, f), c = smoothstep(.72, .84, f + (1.0 - y) * .1); vec3 k = mix(vec3(.2, .008, .012), uC * 1.15, b); k = mix(k, vec3(2.1, 1.15, .5), c); gl_FragColor = vec4(k * a, a * mix(.72, .9, b)); }'); m.uniforms.uC.value.set(col);
     const g = new THREE.PlaneGeometry(o.w || .8, h); g.translate(0, h / 2, 0); const M = new THREE.Mesh(g, m); M.position.copy(p); this.push(M, o.ttl || .7, (k, dt, it) => { m.uniforms.uK.value = k; if (this.cam) M.rotation.y = Math.atan2(this.cam.position.x - p.x, this.cam.position.z - p.z); });
   }
   // 몸을 감싼 기운: 인물 뒤에 붙어 다니는 불꽃 판. k 로 세기를 바꾼다

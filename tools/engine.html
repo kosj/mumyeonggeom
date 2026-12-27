@@ -627,6 +627,7 @@ h2{font-family:var(--display);font-weight:400;font-size:38px;line-height:1;margi
 /*DATA*/
 /* ===== 2. 엔진 ===== */
 const $ = id => document.getElementById(id);
+const hanja = s => esc(s).replace(/[\u4e00-\u9fff]+/g, c => '<i class="hj">' + c + "</i>");   // 붓글씨 글꼴에 없는 한자는 다른 글꼴로 커져 그림을 침범했다: 따로 묶어 크기를 맞춘다
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const PICKK = CFG.id + "-picks", SLOTK = CFG.id + "-slot", READK = CFG.id + "-read", SAVE = CFG.id + "-save", SEEN = CFG.id + "-seen", CONF = CFG.id + "-conf", ENDK = CFG.id + "-endings", MAXK = CFG.id + "-maxch";
@@ -757,7 +758,7 @@ function setLang(l, redraw){
   if(view==="title") drawTitle();
   if(view==="gallery") drawGallery();
   if(view==="play"){
-    if(endOn){ const n = cur(), id = n && ENDS[n.end] ? n.end : "A"; $("eName").textContent = ENDS[id].t; $("ePic").alt = ENDS[id].t; $("roll").innerHTML = buildRoll(id); }
+    if(endOn){ const n = cur(), id = n && ENDS[n.end] ? n.end : "A"; $("eName").innerHTML = hanja(ENDS[id].t); $("ePic").alt = ENDS[id].t; $("roll").innerHTML = buildRoll(id); }
     else render();
   }
   if(!$("menu").hidden) drawMenu();
@@ -1386,14 +1387,14 @@ function showEnding(id){
   endOn = true; clearTimeout(autoT); $("box").classList.add("hid"); hideFace(); hideBook(); ambStop(); setMood(""); Stage.clear();
   endsSeen.add(id); store(ENDK, [...endsSeen]);
   const img = IMG("images/bg_" + E.img + ".jpg");
-  $("eBg").src = img; $("ePic").src = img; $("ePic").alt = E.t; $("eName").textContent = E.t; $("eTag").textContent = "ENDING " + id;
+  $("eBg").src = img; $("ePic").src = img; $("ePic").alt = E.t; $("eName").innerHTML = hanja(E.t); $("eTag").textContent = "ENDING " + id;
   $("roll").innerHTML = buildRoll(id);
   const r = $("roll"); r.style.animation = "none"; r.classList.remove("paused"); void r.offsetWidth; r.style.animation = "";
   // 사진이 들어가 길어진 만큼 천천히: 초당 40px 안팎
   const rollGo = () => { r.style.animation = "none"; void r.offsetWidth; r.style.animation = ""; requestAnimationFrame(()=>{ r.style.animationDuration = Math.max(42, Math.round((r.scrollHeight + innerHeight*.6) / 40)) + "s"; }); }; rollGo();
   $("ending").hidden = false; fx.stop(); curFx = "";
   // 마지막 그림을 먼저 화면 가득 보여 준 뒤(한 번 누르면 넘어간다) 사진과 크레딧이 올라온다
-  const en = $("ending"); en.classList.toggle("pre", !reduce); $("eBig").textContent = E.t;
+  const en = $("ending"); en.classList.toggle("pre", !reduce); $("eBig").innerHTML = hanja(E.t);
   Live.load(img).then(() => { const b = $("eBg"); (b.decode ? b.decode().catch(() => {}) : Promise.resolve()).then(() => { if(endOn && view==="play") Live.show(b, img, false, {host:en, before:$("eTag"), fade:10}); }); });
   if(!reduce){ const open = () => { clearTimeout(preT); en.removeEventListener("click", open); if(!en.classList.contains("pre")) return; en.classList.remove("pre"); rollGo(); }; clearTimeout(preT); preT = setTimeout(open, 7200); setTimeout(() => { if(en.classList.contains("pre")) en.addEventListener("click", open); }, 900); }
   if(conf.sound && BGM[E.bgm]){ track = E.bgm; bgmTo(BGM[E.bgm].file); } else bgmStop();
