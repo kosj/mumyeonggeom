@@ -1152,12 +1152,12 @@ function render(){
   if(node.end) return showEnding(node.end);
 }
 function say(n){
-  const who = n[0], raw = n[1], sx = n[2]||"", ex = n[3]||"n";
+  const who = n[0], raw = n[1], sx = n[2]||"", low = /\.low$/.test(n[3]||""), ex = (n[3]||"n").replace(".low", "");   // 표정.low: 꿇은 사람은 스탠딩을 낮춘다
   let txt = raw;
   if(raw!==lastSaid){ voiceStop(); lastSaid = raw; }   // 다른 줄로 옮겨 가면(선택지·장 이동·저장 칸 불러오기 포함) 앞 줄의 음성을 끊는다
   if(sx) once(raw, sx);
   remember(NAME(who), raw);
-  Stage.say(who===BOOK ? "" : who, ex);
+  Stage.say(who===BOOK ? "" : who, ex, low);
   if(who===BOOK){ $("box").classList.add("hid"); hideFace(); showBook(); typeInto($("bookText"), txt); return; }
   const box = $("box"); box.className = "box";
   let label = NAME(who);
@@ -1354,6 +1354,7 @@ function showChoices(node){
 function placeChoices(){
   const w = $("choices"); if(w.hidden) return; const p = w.offsetParent.getBoundingClientRect(), b = $("box").getBoundingClientRect(), f = $("face"), r = w.getBoundingClientRect(); let y = b.top;
   if(f && f.offsetParent){ const q = f.getBoundingClientRect(); if(q.width && r.left < q.right + 8) y = Math.min(y, q.top); }
+  { const h = $("who"); if(h && h.offsetParent){ const q = h.getBoundingClientRect(); if(q.width && r.left < q.right + 8 && q.left < r.right) y = Math.min(y, q.top + 4); } }   // 대사창 위로 솟은 이름표도 가리지 않는다
   w.style.setProperty("--cb", Math.round(p.bottom - y + 16) + "px");
 }
 addEventListener("resize", () => placeChoices());

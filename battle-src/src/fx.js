@@ -153,7 +153,7 @@ export class Bursts {   // 납작한 그림들. 카메라를 보는 것: 별빛�
   }
   mat(kind, front) {   // 종류(+앞에 그리기)마다 재질 묶음에서 꺼내고, 다 쓰면 돌려놓는다
     const key = kind + (front ? 'F' : ''), P = this.pool[key] || (this.pool[key] = []), T = this.tex[kind];
-    const m = P.pop() || new THREE.MeshBasicMaterial({ map: Array.isArray(T) ? T[0] : T, transparent: true, depthWrite: false, depthTest: kind !== 'splat' && !front, blending: NORMAL[kind] ? THREE.NormalBlending : THREE.AdditiveBlending, side: THREE.DoubleSide }); m.userData.key = key; return m;
+    const m = P.pop() || new THREE.MeshBasicMaterial({ map: Array.isArray(T) ? T[0] : T, transparent: true, depthWrite: false, depthTest: !front, blending: NORMAL[kind] ? THREE.NormalBlending : THREE.AdditiveBlending, side: THREE.DoubleSide }); m.userData.key = key; return m;
   }
   give(m) { (this.pool[m.userData.key] || (this.pool[m.userData.key] = [])).push(m); }
   warm() { const out = []; for (const k of ['crescent', 'ring', 'splat', 'star', 'flare', 'cut', 'crack', 'gash']) for (const f of [false, true]) { const m = this.mat(k, f); this.give(m); out.push(m); } return out; }

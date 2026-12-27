@@ -5,6 +5,8 @@ hall_neck  꿇은 사형의 목에 닿은 반 토막 검 (bh_sur + bg_hall)
 hall_wept  검을 거둔 뒤 무너져 우는 사형 (bh_cry + bg_hall)
 hall_ink   베는 순간, 먹빛 (bh_blink)
 hall_slay  맹주를 벤 순간, 붉게 물든 눈 (bg_hall_kneel)
+hall_read  재판의 사흘: 관을 벗고 머리가 센 맹주가 명부를 읽는다 (bg_hall_kneel + 붓글씨)
+hall_names 마지막 줄이 빈 명부 (붓글씨). 이 둘은 YUJI=<yuji-boku.ttf> 가 필요하다
 만든 뒤 python3 tools/make_depth.py <키> 로 깊이 그림을 다시 만든다(tools/live.json 의 fig 도 함께)."""
 import os, sys, math, subprocess
 import numpy as np
@@ -135,6 +137,89 @@ def slay():
             t = R.uniform(.72, 1.0); q = r + R.normal(.05, .03); x = cx + math.cos(t) * q / (16 / 9 * .92); y = cy - math.sin(t) * q; s = min(7, R.exponential(2) + 1); dv.ellipse([(x*W - s*1.6)*ss, (y*H - s)*ss, (x*W + s*1.6)*ss, (y*H + s)*ss], fill=230)
     b = over(b, np.array([.62, .05, .06], np.float32), mask(drops, .7)); b = snow(b, 9, 90, 4, (1, .97, .97)); b = snow(b, 14, 80, 4, (.74, .10, .10)); finish(b, 'hall_slay', .5, .014, 1, 1.18)
 
+# ── 재판의 사흘 ─────────────────────────────────────────────
+NAMES = """延泰慶 朴正洙 李景雲 崔東根 鄭漢守 姜文吉 石大成 趙萬福 尹三林 張春山 韓七星 安順明 宋太平 柳文善 林百川
+南正吉 徐仲元 申東植 權石 金順女 洪桂月 朴末禮 白善女 高大用 文在天 吳山 裵東白 全福 孫一男 許青""".split()
+def font(size):
+    """붓글씨 글꼴(Yuji Boku, OFL): npm pack @fontsource/yuji-boku 로 받아 woff2 를 ttf 로 풀고 YUJI=<파일> 로 넘긴다"""
+    from PIL import ImageFont; return ImageFont.truetype(os.environ['YUJI'], size)
+def usable():
+    from fontTools.ttLib import TTFont; c = TTFont(os.environ['YUJI']).getBestCmap(); return [n for n in NAMES if all(ord(x) in c for x in n)]
+
+def paper(w, h, seed):
+    R = np.random.default_rng(seed); n = sum(F(I(R.random((max(2, int(h / q)), max(2, int(w / q)))).astype(np.float32)).resize((w, h), Image.BICUBIC)) * k for q, k in ((260, .5), (60, .3), (9, .2)))
+    fib = F(I(R.random((h, max(2, w // 34))).astype(np.float32)).resize((w, h), Image.BICUBIC)); return np.array([.905, .872, .795], np.float32) * (.90 + .16 * n[..., None]) - (fib[..., None] - .5) * .035
+
+def scroll(w, h, cols, size, seed, top=.10, blank=1, step=None):
+    """이름을 오른쪽부터 내려쓴 두루마리. 맨 왼쪽 blank 줄은 비워 둔다. (그림, 줄 간격)"""
+    b = paper(w, h, seed); im = Image.new('L', (w, h), 0); d = ImageDraw.Draw(im); ft = font(size); R = np.random.default_rng(seed + 1); N = usable(); step = step or w / cols
+    for c in range(cols - blank):
+        s = N[(c + seed) % len(N)]; x = w - (c + .5) * step; y = h * top
+        gap = size * (1.12 if len(s) > 2 else 1.75)
+        for ch in s:
+            g = Image.new('L', (size * 2, size * 2), 0); ImageDraw.Draw(g).text((size, size), ch, font=ft, fill=255, anchor='mm'); g = g.rotate(R.normal(0, 1.8), Image.BICUBIC); im.paste(255, (int(x - size + R.normal(0, size * .02)), int(y - size * .5)), g); y += gap
+    ink = F(im.filter(ImageFilter.GaussianBlur(size * .008))); dry = F(I(R.random((h // 5 + 1, w // 5 + 1)).astype(np.float32)).resize((w, h), Image.BICUBIC)); ink = ink * (1 - .30 * ramp(.62, .95, dry)); bleed = F(im.filter(ImageFilter.GaussianBlur(size * .05)))
+    b = b * (1 - bleed[..., None] * .16); b = over(b, np.array([.075, .068, .072], np.float32), ink[..., None] * .95)
+    line = np.zeros((h, w), np.float32)
+    for c in range(cols + 1): x = int(np.clip(w - c * step, 1, w - 2)); line[int(h*.045):int(h*.955), x-1:x+1] = 1
+    for y in (.045, .955): line[int(h*y)-2:int(h*y)+2, :] = 1
+    return over(b, np.array([.52, .20, .16], np.float32), F(I(line).filter(ImageFilter.GaussianBlur(.8)))[..., None] * .55), step
+
+def persp(im, quad):
+    """im(0~1 배열)을 화면의 네 점(왼위, 오른위, 오른아래, 왼아래; 비율)에 맞춰 눕힌다"""
+    import cv2
+    h, w = im.shape[:2]; M = cv2.getPerspectiveTransform(np.float32([[0, 0], [w, 0], [w, h], [0, h]]), np.float32([[x * W, y * H] for x, y in quad]))
+    return cv2.warpPerspective(im.astype(np.float32), M, (W, H), flags=cv2.INTER_AREA), cv2.warpPerspective(np.ones((h, w), np.float32), M, (W, H))[..., None]
+
+def names():
+    """마지막 줄이 빈 명부: 가까이서"""
+    p, st = scroll(3000, 1900, 9, 268, 0, .13); b = bg('bg_hall', (.1, .62, .9, .98), 26, (.80, .84, .92))
+    c, a = persp(p, [(.215, -.20), (1.235, -.12), (1.295, 1.10), (.110, 1.02)]); sh = F(I(np.roll(a[..., 0], 26, 0)).filter(ImageFilter.GaussianBlur(24)))[..., None]; b = over(b * (1 - .45 * sh), c, a)
+    roll = mask(lambda d, ss: d.polygon([((x) * W * ss, y * H * ss) for x, y in ((.182, -.22), (.228, -.22), (.130, 1.06), (.070, 1.06))], fill=255), 1.4)   # 감긴 끝
+    x0 = .228 + (V + .22) / 1.28 * (-.098); q = (x0 - U) / .054; tube = np.array([.90, .86, .78], np.float32) * (1.02 - .70 * np.abs(np.clip(q, 0, 1) - .38) ** 1.1)[..., None]; b = over(b * (1 - .30 * (np.exp(-np.clip(U - x0, 0, 1) / .018) * (U > x0))[..., None]), tube, roll)
+    # 앞의 줄들은 그늘로 물러나고 빈 줄에만 빛이 든다
+    li = np.exp(-(((U - .290 + (V - .4) * .075) / .125) ** 2)); b = b * (np.array([.60, .65, .76], np.float32) + np.array([.50, .43, .30], np.float32) * li[..., None] + np.array([.16, .16, .16], np.float32) * ramp(.2, .75, U)[..., None] * (1 - li[..., None]))
+    # 종이에 내려앉아 녹은 눈
+    R = np.random.default_rng(5); wet = mask(lambda d, ss: [d.ellipse([(x-r)*ss, (y-r*.8)*ss, (x+r)*ss, (y+r*.8)*ss], fill=int(R.uniform(90, 170))) for x, y, r in zip(R.uniform(.12*W, W, 22), R.uniform(0, H, 22), R.uniform(8, 26, 22))], 5); b = b * (1 - wet * .16)
+    b = snow(b, 41, 46, 7); finish(b, 'hall_names', .42, .012, .95, 1.10)
+
+def read():
+    """꿇은 맹주가 눈 위에 펼친 명부를 읽는다: bg_hall_kneel 의 맹주를 떼어 고개를 숙이고, 관을 벗기고, 머리를 희게"""
+    import cv2
+    im = cv2.imread(A + 'bg_hall_kneel.jpg'); K = 7; px = lambda pts: np.array([[700 + x / K, 300 + y / K] for x, y in pts], np.float32)
+    head = px([(424, 282), (402, 328), (391, 372), (387, 402), (352, 440), (300, 460), (304, 478), (322, 490), (316, 506), (301, 526), (309, 545), (304, 574), (288, 604), (264, 634), (254, 664), (257, 700), (268, 718), (290, 698), (330, 682), (384, 662), (420, 690), (444, 742), (478, 800), (520, 905), (575, 790), (640, 690), (725, 604), (790, 584), (822, 540), (840, 482), (846, 436), (866, 412), (868, 384), (846, 350), (810, 336), (788, 312), (750, 286), (700, 262), (650, 241), (600, 226), (530, 220), (470, 228), (432, 252)])
+    neck = px([(430, 735), (520, 640), (640, 580), (760, 575), (725, 604), (640, 690), (575, 790), (520, 905), (478, 802)])
+    body = np.array([[768.5, 414], [774, 436], [779, 418], [790, 401], [803, 386.5], [814, 382.5], [820, 383], [823, 391], [850, 397], [874, 412], [882, 432], [900, 470], [935, 530], [975, 590], [1010, 622], [1060, 640], [1110, 660], [1152, 674], [1120, 684], [1000, 686], [900, 686], [820, 684], [740, 678], [684, 658], [690, 630], [722, 596], [752, 545], [756, 500], [750, 460], [752, 440], [762, 424]], np.float32)
+    def cutm(poly, grow=3):
+        m = np.zeros(im.shape[:2], np.uint8); cv2.fillPoly(m, [poly.astype(np.int32)], 1); g = np.full(m.shape, cv2.GC_BGD, np.uint8); k = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n)); g[cv2.dilate(m, k(2*grow+1)) > 0] = cv2.GC_PR_BGD; g[m > 0] = cv2.GC_PR_FGD; g[cv2.erode(m, k(2*grow+3)) > 0] = cv2.GC_FGD
+        cv2.grabCut(im, g, None, np.zeros((1, 65)), np.zeros((1, 65)), 6, cv2.GC_INIT_WITH_MASK); r = ((g == 1) | (g == 3)).astype(np.uint8); n, lab, st, _ = cv2.connectedComponentsWithStats(r); return (lab == 1 + np.argmax(st[1:, 4])).astype(np.float32) if n > 1 else r.astype(np.float32)
+    s = 4; up = cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_LANCZOS4)[..., ::-1].astype(np.float32) / 255; soft = cv2.GaussianBlur(up, (0, 0), 3.2); up = np.clip(up + (up - soft) * .55, 0, 1)
+    U4 = lambda m: np.clip((cv2.GaussianBlur(cv2.resize(m, None, fx=s, fy=s, interpolation=cv2.INTER_CUBIC), (0, 0), 3.0) - .5) * 3.2 + .42, 0, 1)
+    poly4 = lambda p, bl=2: cv2.GaussianBlur(cv2.fillPoly(np.zeros(up.shape[:2], np.float32), [(p * s).astype(np.int32)], 1), (0, 0), bl)
+    mb = U4(cutm(body)) * (1 - poly4(px([(430, 560), (860, 560), (725, 602), (640, 690), (575, 790), (518, 985), (478, 806), (430, 760)]), 1.4)); mh = poly4(head, 1.6)
+    # 머리와 수염을 희게: 살빛이 아닌 곳만
+    lum = up @ np.array([.3, .59, .11], np.float32); skin = cv2.GaussianBlur(np.clip((up[..., 0] - up[..., 2] - .05) * 14, 0, 1) * np.clip((lum - .34) * 8, 0, 1), (0, 0), 1.5); hair = poly4(px([(415, 300), (430, 235), (500, 205), (640, 215), (720, 250), (800, 320), (900, 330), (900, 470), (840, 600), (700, 600), (690, 470), (650, 440), (590, 470), (560, 640), (400, 700), (240, 760), (230, 600), (300, 560), (330, 560), (400, 590), (520, 610), (540, 520), (575, 380), (560, 300), (430, 300)]), 5) + poly4(px([(300, 505), (350, 490), (400, 530), (408, 600), (380, 600), (365, 555), (310, 540)]), 4); hair = np.clip(hair + .55 * poly4(px([(385, 385), (440, 345), (490, 340), (520, 372), (470, 372), (400, 398)]), 3), 0, 1) * (1 - skin)
+    white = np.clip(.33 + lum * .98, 0, .90)[..., None] * np.array([.95, .97, 1.0], np.float32); hd = up * (1 - hair[..., None]) + white * hair[..., None]
+    # 내리뜬 눈: 흰자를 눈꺼풀로 덮고 속눈썹 선을 긋는다
+    lid = poly4(px([(424, 392), (450, 384), (478, 398), (474, 410), (446, 414), (426, 408)]), 2.2)[..., None]; hd = over(hd, np.array([.74, .585, .51], np.float32), lid); lash = np.zeros(up.shape[:2], np.float32); cv2.polylines(lash, [(px([(420, 404), (440, 416), (462, 417), (484, 408)]) * s).astype(np.int32)], False, 1, 4, cv2.LINE_AA); hd = over(hd, np.array([.12, .09, .09], np.float32), cv2.GaussianBlur(lash, (0, 0), 1)[..., None])
+    # 화면으로: 고개는 목덜미를 축으로 숙인다
+    Z = 2.02; ox, oy = .655 * W - 800 * Z, .815 * H - 686 * Z; pv = px([(640, 660)])[0]; T = lambda ang: (lambda R: np.vstack([R, [0, 0, 1]]))(cv2.getRotationMatrix2D((float(pv[0]), float(pv[1])), ang, 1)); B = np.array([[Z, 0, ox], [0, Z, oy], [0, 0, 1]]); S4 = np.diag([1 / s, 1 / s, 1])
+    put = lambda q, ang=0: cv2.warpAffine(q, (B @ T(ang) @ S4)[:2], (W, H), flags=cv2.INTER_AREA)
+    b = bg('bg_hall', (.12, .20, .92, 1.0), 5, (.86, .89, .95)); tone = np.array([.90, .93, .99], np.float32); b = over(b, bg('bg_hall', (.12, .20, .92, 1.0), 1.2, (.90, .93, .98)), ramp(.56, .70, V)[..., None])
+    # 눈 위에 펼친 명부. 무릎 앞에서 화면 왼쪽 밖으로 이어진다
+    p, _ = scroll(3400, 760, 17, 150, 3, .16); q = [(-.10, .640), (.560, .655), (.600, .800), (-.16, .845)]; c, a = persp(p, q); sh = F(I(np.roll(a[..., 0], 10, 0)).filter(ImageFilter.GaussianBlur(9)))[..., None]; b = over(b * (1 - .38 * sh), c * tone * (.93 + .1 * (1 - V[..., None])), a)
+    R = np.random.default_rng(12)
+    def drift(d, ss):
+        for i in range(430):
+            x = R.uniform(-.02, .60); e = .845 - (x + .16) * .0592 if i % 3 else .640 + (x + .10) * .0227; r0 = R.exponential(9) + 3; y = e + R.normal(.004 if i % 3 else -.004, .006); d.ellipse([(x*W - r0*2.4)*ss, (y*H - r0*.7)*ss, (x*W + r0*2.4)*ss, (y*H + r0*.7)*ss], fill=int(R.uniform(120, 240)))
+        for i in range(60): x, y, r0 = R.uniform(0, .5), R.uniform(.66, .82), R.uniform(2, 7); d.ellipse([(x*W - r0*1.6)*ss, (y*H - r0*.8)*ss, (x*W + r0*1.6)*ss, (y*H + r0*.8)*ss], fill=int(R.uniform(120, 220)))
+    b = over(b, np.array([.80, .84, .91], np.float32), mask(drift, 2.2) * .92)
+    g = np.clip(cv2.GaussianBlur(put(mb), (0, 0), 16), 0, 1); b = b * (1 - .42 * np.roll(g, 14, 0) * ramp(.60, .74, V))[..., None]
+    am = put(mb)[..., None]; ah = put(mh, 27)[..., None]; an = (put(poly4(neck)) * (1 - am[..., 0]))[..., None]
+    b = over(b, put(up) * tone * .80, an); b = over(b, put(hd, 27) * tone, ah * (1 - am)); b = over(b, put(up) * tone, am)
+    b = breath(b, (.505, .335), (.07, .07), .42)
+    b = snow(b, 52, 170, 8); finish(b, 'hall_read', .42, .013, .92, 1.08)
+
 if __name__ == '__main__':
-    J = {'hall_neck': lambda: lone('hall_neck', 'neck'), 'hall_wept': lambda: lone('hall_wept', 'wept'), 'hall_ink': lambda: lone('hall_ink', 'ink'), 'hall_slay': slay}
+    J = {'hall_neck': lambda: lone('hall_neck', 'neck'), 'hall_wept': lambda: lone('hall_wept', 'wept'), 'hall_ink': lambda: lone('hall_ink', 'ink'), 'hall_slay': slay, 'hall_read': read, 'hall_names': names}
     for k in sys.argv[1:] or J: J[k]()

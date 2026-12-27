@@ -120,7 +120,7 @@ void main(){
     }
     return o;
   }
-  function say(who, ex){
+  function say(who, ex, low){
     if(!cv) return;
     const sp = SPR[who];
     for(const k in slots) slots[k].tdim = sp ? .5 : (who==="" ? .82 : .62);
@@ -138,7 +138,7 @@ void main(){
     s.Hp = (sp.hex||[]).includes(e) && s.meta.eye ? T(file(sp.set, e + "_happy")) : null;   // 이 표정의 웃는 눈 그림
     act(s, e, s.fresh || s.ex!==e || Math.random() < .5); s.fresh = false;
     for(const k in slots){ const o = slots[k]; if(o!==s && o.who && speaker!==s) listen(o); }   // 말하는 사람이 바뀌면 듣는 사람이 그쪽으로 고개를 조금 돌린다
-    s.cur = src; s.ex = e; s.ta = 1; s.tdim = 1; speaker = s; talker = s; kick();
+    s.tlow = low ? 1 : 0; if(s.a < .05) s.low = s.tlow; s.cur = src; s.ex = e; s.ta = 1; s.tdim = 1; speaker = s; talker = s; kick();
   }
   function clear(){ for(const k in slots){ slots[k].ta = 0; slots[k].gone = true; } speaker = null; kick(); }
   function hide(h){ hidden = !!h; kick(); }
@@ -203,7 +203,7 @@ void main(){
       const vis = hidden ? 0 : (portrait && speaker && s!==speaker ? 0 : s.ta);
       s.a += Math.max(-dt*3, Math.min(dt*3, vis - s.a));   // 들어오고 나가기 0.33초, 화면에는 부드러운 곡선(ea)으로
       if(s.gone && s.a < .01){ s.who = ""; s.gone = false; s.A = s.B = s.K = s.L = null; continue; }
-      s.dim += (s.tdim - s.dim) * Math.min(1, dt*5);
+      s.dim += (s.tdim - s.dim) * Math.min(1, dt*5); s.low = (s.low||0) + ((s.tlow||0) - (s.low||0)) * Math.min(1, dt*4);
       s.mix = Math.min(1, s.mix + dt*3);   // 표정 바꿈 0.33초(그림마다 이목구비 자리가 조금 달라 빨리 바꾸면 얼굴이 튀어 보인다)
       move(s, dt, now/1000);
       if(s.blink){
@@ -231,7 +231,7 @@ void main(){
     const h = H * (portrait ? .9 : .985), w = h * .75;   // 가로 화면에서도 관·상투가 잘리지 않게
     const cx = portrait ? W*.5 : W*(s.side==="left" ? .255 : .745);
     const slide = (1 - ea(s)) * (s.side==="left" ? -34 : 34);
-    return [cx - w/2 + slide, H - h*.985, w, h];
+    return [cx - w/2 + slide, H - h*.985 + (s.low||0) * H * (portrait ? .19 : .25), w, h];
   }
   function draw(W, H, portrait, time){
     const dpr = Math.min(2, cap, window.devicePixelRatio || 1), pw = Math.round(W*dpr), ph = Math.round(H*dpr);

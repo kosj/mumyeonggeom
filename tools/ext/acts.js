@@ -66,7 +66,7 @@ ACT_PRE.battle = node => {
 };
 // 대결 화면·눈매 컷인에 쓸 2D 그림: 그 표정이 없으면 있는 표정으로
 const battleArt = (set, ex) => { const sp = Object.values(CFG.sprites||{}).find(x => x.set === set); if(!sp) return null;
-  const e = [ex, (sp.map||{})[ex], "ser", "n"].find(x => sp.ex.includes(x)); return {url: "images/ch/" + set + "_" + e + ".webp", meta: (CFG.stage_meta||{})[set]}; };
+  const e = [ex, (sp.map||{})[ex], "ser", "n"].find(x => sp.ex.includes(x) || x === "blink" && sp.blink); return {url: "images/ch/" + set + "_" + e + ".webp", meta: (CFG.stage_meta||{})[set]}; };
 ACT.battle = (node, done) => {
   const id = node.a, cfg = (CFG.battles||{})[id] || {}, root = $("battle");
   const back = () => { $("game").classList.remove("battling"); fx.pause(false); root.hidden = true; root.textContent = ""; Stage.hide(false); setBgm((SCENE_AUDIO[curBg]||[CFG.default_bgm])[0]); done(); };

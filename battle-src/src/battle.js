@@ -13,7 +13,7 @@ const CHAR = {
   mj:  { model: 'mj', scale: 1.0,  idle: 'idleG', hem: 0.33, trail: 0x9fd8ff, locks: { at: [.005, .962, -.036], n: 20, len: .215, w: .0088, color: 0x3a3c4c, cord: 0xa8231c }, sword: { kind: 'jian', len: 0.44, blade: 0xd8e2ec, guard: 0x4a4a4c, plain: true, grip: 0x3a1512, tassel: 0x2c4f7a } },   // 아버지의 수수한 검: 쇠 코등이, 쪽빛 수술
   bh:  { model: 'bh', scale: 1.05, gold: true, idle: 'idleH', trail: 0xffd98a, sword: { kind: 'jian', len: 0.5, blade: 0xf2ecde, guard: 0xc9a45c, grip: 0xece2cc, tassel: 0xf0e6d0 } },   // 금 장식에 흰 수술
   ng:  { model: 'ng', scale: 1.12, idle: 'idleC', dark: true, trail: 0xff3a1c, sword: { kind: 'dao', len: 0.56, w: 0.036, blade: 0xc9c2ba, guard: 0x8e1e14, grip: 0x221410, tassel: null }, aura: 0xff3a1c },   // 맹주의 넓은 도(외날, 살짝 휨). 검 동작을 맨손으로 하면 어색하다
-  mask: { model: 'mask', scale: 1.0, edge: 1, idle: 'idleC', trail: 0x9a6bff, dark: true, sword: { kind: 'jian', len: 0.48, blade: 0x5b5668, guard: 0x2a2030, grip: 0x1a1420, tassel: 0x7a1420 } },   // 흑의인: 먹빛 검광
+  mask: { model: 'mask', scale: 1.0, edge: .55, idle: 'idleC', trail: 0x9a6bff, dark: true, sword: { kind: 'jian', len: 0.48, blade: 0x5b5668, guard: 0x2a2030, grip: 0x1a1420, tassel: 0x7a1420 } },   // 흑의인: 먹빛 검광
 };
 // 무진의 칼은 이야기를 따라 바뀐다: 배신 전투에서 부러지고(breakSword), 깨달음 수련은 매화 가지, 그 뒤는 반으로 다시 벼린 짧은 검.
 // 동작의 닿는 자리(clip_table pos)는 0.44 칼로 쟀으므로 칼이 짧으면 reachK 만큼 손 쪽으로 당겨 더 다가선다
@@ -162,6 +162,8 @@ class Battle {
   after(d, fn) { this.real(d).then(fn, () => {}); }
   // 칼날의 넓은 면이 화면을 보게 손목을 돌린다(모로 서면 칼이 실낱처럼 보였다). 멈춘 자세의 접사에만 쓴다
   flat(f) { const S = f.sword, Q = THREE.Quaternion, V = THREE.Vector3; f.root.updateMatrixWorld(true); const q = f.blade.getWorldQuaternion(new Q()), n = new V(1, 0, 0).applyQuaternion(q), z = new V(0, 0, 1).applyQuaternion(q), c = new V(Math.sin(this.camT.yaw), 0, Math.cos(this.camT.yaw)); c.addScaledVector(z, -c.dot(z)).normalize(); let a = Math.atan2(new V().crossVectors(n, c).dot(z), n.dot(c)); if (a > Math.PI / 2) a -= Math.PI; if (a < -Math.PI / 2) a += Math.PI; const l = new V(0, 0, 1).applyQuaternion(f.blade.quaternion); S.quaternion.multiply(new Q().setFromAxisAngle(l, a * .85)); f.root.updateMatrixWorld(true); }
+  // 자막이 떠 있는 동안 화면을 조금 들어 올린다: 발과 다리가 자막 뒤로 들어가던 것
+  capLift(rdt) { const on = this.capEnd !== 0 && this.cap.classList.contains('on') && this.shotSpec && !/^(face|close|neck)/.test(this.shotSpec[0]) ? 1 : 0, q = this.capS || 0; this.capS = q + (on - q) * (1 - Math.exp(-6 * rdt)); if (Math.abs(this.capS - (this.capV || 0)) < .004) return; this.capV = this.capS; const s = R.getSize(this._sz || (this._sz = new THREE.Vector2())); if (this.capS < .005) this.cam.clearViewOffset(); else this.cam.setViewOffset(s.x, s.y, 0, s.y * (this.portrait ? .03 : .062) * this.capS, s.x, s.y); }
   hitstop(d) { if (!this.ctx.reduce) this.freeze = Math.max(this.freeze, d); }
   slow(scale, d) { this.scale = scale; this.slowT = d; }
   shake(a) { if (!this.ctx.reduce) this.shakeAmp = Math.max(this.shakeAmp, a); }
@@ -225,7 +227,7 @@ class Battle {
   }
   // 구도는 그대로 두고 두 사람을 계속 따라간다(위치·거리·도약 높이). 예전에는 구도를 잡은 순간의 자리에 멈춰 있어 인물이 화면 밖으로 밀렸다
   follow(rdt = 0) {
-    if (this.nameEnd && this.shotSpec && /^face/.test(this.shotSpec[0])) this.nameEnd = Math.min(this.nameEnd, this.rt);   // 얼굴을 크게 잡으면 이름을 거둔다
+    if (this.nameEnd && this.shotSpec && /^(face|neck)/.test(this.shotSpec[0])) this.nameEnd = Math.min(this.nameEnd, this.rt);   // 얼굴을 크게 잡으면 이름을 거둔다
     this.nmK = (this.nmK || 0) + ((this.nameEnd && !this.portrait && !(this.shotSpec && this.shotSpec[1].zoom < 1) ? 1 : 0) - (this.nmK || 0)) * (1 - Math.exp(-7 * rdt));
     const sp = this.shotSpec; if (!sp || !this.fighters.length) return; const [name, o] = sp, ots = /^ots|^chase/.test(name), base = { wide: 0.8, wideR: 0.8, low: 0.6 }[name];
     if (/^(face|close)/.test(name)) {   // 얼굴 구도는 실제 머리뼈를 따라간다: 자세가 낮아지면 얼굴이 화면 밑으로 빠졌다
@@ -276,13 +278,14 @@ class Battle {
   // 맞은 자리: 별빛 + 속도 방향 불티 + 먹 방울 + 그 자리의 빛. 크게 맞으면 충격파·먼지·바닥 금까지
   impact(p, o = {}) {
     const tint = new THREE.Color(o.tint || 0xffe2b0), rgb = tint.clone().convertLinearToSRGB().toArray(), B = this.bursts, q = this.parts, big = !!o.big, dir = o.dir || 0, snow = this.arena.fx === 'snow'; this.focus(p);
-    const sp = p.clone(); sp.x -= dir * (o.guard ? 0 : .15); B.add('star', sp, { s0: big ? .34 : .2, s1: big ? .76 : .52, ttl: .12, color: o.guard ? 0xffd488 : tint, glow: big ? 1.3 : 1.2, front: true, follow: o.follow }); B.add('flare', sp, { s0: big ? .4 : .3, s1: big ? .72 : .5, ttl: .14, color: tint, glow: .7, a: .42, front: true });
+    const sp = p.clone(); sp.x -= dir * (o.guard ? 0 : .15); { const f = this.fighters.reduce((m, q) => !m || Math.abs(q.x + q.kx - p.x) < Math.abs(m.x + m.kx - p.x) ? q : m, null); if (f) { const hy = f.bone.Head.matrixWorld.elements[13] + .05; if (Math.abs(sp.y - hy) < .2) sp.y = hy - .22 * f.conf.scale; } }   // 섬광이 맞는 사람의 얼굴을 덮지 않게 가슴 높이로
+    B.add('star', sp, { s0: big ? .3 : .2, s1: big ? .52 : .42, ttl: .1, color: o.guard ? 0xffd488 : tint, glow: big ? 1.3 : 1.2, front: true, follow: o.follow }); B.add('flare', sp, { s0: big ? .3 : .24, s1: big ? .46 : .38, ttl: .1, color: tint, glow: .7, a: .4, front: true });
     if (o.guard) {   // 쇠와 쇠: 주황 불티가 쏟아지고 가로로 긴 섬광
       B.add('cut', p, { s0: .5, s1: big ? 1.25 : .85, ttl: .13, color: 0xfff0cc, glow: 1.7, roll: (o.roll || 0) + (Math.random() - .5) * .5, front: true, thin: .6 });
       q.burst(p, big ? 54 : 32, { speed: big ? 3.6 : 2.7, color: [1, .72, .34, 1], size: .02, ttl: .42, grav: 7, drag: 1.2, up: .9, tile: TILE.spark, stretch: .05, add: 1, glow: 5, dir: [dir * .9, .5, 0] }); q.burst(p, 10, { speed: 1.1, color: [1, .5, .18, 1], size: .022, ttl: .9, grav: 2.4, drag: 1.6, tile: TILE.dot, add: 1, glow: 4 });
     } else {
       q.burst(p, big ? 46 : 24, { speed: big ? 4.2 : 2.8, color: [rgb[0] * .5 + .5, rgb[1] * .5 + .5, rgb[2] * .5 + .5, 1], size: .022, ttl: .3, grav: 3, drag: 2.6, up: .8, tile: TILE.spark, stretch: .07, add: 1, glow: 3.4, dir: [dir * 1.8, .4, 0] });
-      if (o.ink !== false) { const lo = p.clone(); lo.y -= .16; q.burst(lo, big ? 16 : 11, { speed: big ? 2.2 : 1.6, color: [.05, .03, .04, .96], size: .04, ttl: .7, grav: 6.5, drag: .8, tile: TILE.drop, stretch: .035, up: .6, dir: [dir * 1.7, .25, -.7] }); B.add('splat', lo, { s0: .12, s1: big ? .78 : .42, ttl: big ? .34 : .3, a: .5, follow: o.follow }); }   // 먹이 얼굴을 덮지 않게 가슴 아래, 카메라 반대쪽으로. 먹 방울은 맞았을 때만(막을 때 검은 점이 허공에 튀었다)
+      if (o.ink !== false) { const lo = p.clone(); lo.y -= .16; q.burst(lo, big ? 16 : 11, { speed: big ? 2.2 : 1.6, color: [.05, .03, .04, .96], size: .04, ttl: .7, grav: 6.5, drag: .8, tile: TILE.drop, stretch: .035, up: .6, dir: [dir * 1.7, .25, -.7] }); { const bk = lo.clone(); bk.z = Math.min(bk.z, 0) - .24; B.add('splat', bk, { s0: .12, s1: big ? .9 : .5, ttl: big ? .34 : .3, a: .5, follow: o.follow }); /* 먹은 맞은 사람의 등 뒤로 번진다(옷에 도장처럼 찍히던 것) */ } }   // 먹이 얼굴을 덮지 않게 가슴 아래, 카메라 반대쪽으로. 먹 방울은 맞았을 때만(막을 때 검은 점이 허공에 튀었다)
     }
     this.pl.position.copy(p).add(new THREE.Vector3(0, .1, .35)); this.pl.color.set(o.guard ? 0xffc27a : tint); this.pl.intensity = big ? 1.7 : 1.0; this.stage.light(p, rgb, big ? 2.4 : 1.2);
     if (big) {
@@ -634,7 +637,7 @@ class Battle {
     const sx = (Math.random() - .5) * this.shakeAmp + hx, sy = (Math.random() - .5) * this.shakeAmp + hy;
     this.cam.position.set(c.tx + Math.sin(c.yaw) * Math.cos(c.pitch) * c.dist + sx, Math.max(c.ty + Math.sin(c.pitch) * c.dist, c.ty > 0 ? Math.min(.62, c.dist * .1) : -99) + sy, c.tz + Math.cos(c.yaw) * Math.cos(c.pitch) * c.dist);
     this.cam.lookAt(c.tx + sx, c.ty + sy, c.tz); this.rollK *= Math.exp(-7 * rdt); this.cam.rotateZ(c.roll + (this.ctx.reduce ? 0 : this.rollK + (Math.random() - .5) * this.shakeAmp * .35));
-    const fv = c.fov + clamp(this.punchF, -5, 3); if (Math.abs(this.cam.fov - fv) > 0.01) { this.cam.fov = fv; this.cam.updateProjectionMatrix(); }
+    this.capLift(rdt); const fv = c.fov + clamp(this.punchF, -5, 3) + (this.capS || 0) * 1.1; if (Math.abs(this.cam.fov - fv) > 0.01) { this.cam.fov = fv; this.cam.updateProjectionMatrix(); }
     this.cam.updateMatrixWorld(); this.post(rdt, c); if (draw) this.draw();
   }
   draw() {

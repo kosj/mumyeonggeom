@@ -25,6 +25,7 @@ import tempfile
 GRAMMAR = """
   @장면키 [~효과]        장면 전환 (효과: rain drizzle sleet storm snow petal leaf motes firefly star confetti none)
   @=변형 / @=            같은 장면의 표정 바뀐 그림 bg_장면_변형.jpg (카메라 이어받음) / 원래 그림으로
+  인물[표정.low]: 대사    꿇거나 쓰러진 사람: 스탠딩을 낮춘다
   @+컷 [~효과] / @+      같은 장면의 다른 컷 bg_장면_컷.jpg (새 카메라, 실내면 날씨도 따로) / 원래 그림으로
   #ch 아무숫자 제목       장 시작 (번호는 자동)
   N: 내레이션 [!효과음]   인물[표정]: 대사 [!효과음]
@@ -60,13 +61,13 @@ def parse_line(t, where):
         sfx, t = m.group(1), t[:m.start()]
     if t.startswith('N: '):
         return ['', t[3:], sfx, '']
-    m = re.match(r'^([^:\[]{1,16})(?:\[(\w+)\])?: (.*)$', t)
+    m = re.match(r'^([^:\[]{1,16})(?:\[(\w+)(?:\.(low))?\])?: (.*)$', t)   # 표정.low: 꿇거나 쓰러진 사람(스탠딩을 낮춘다)
     if not m:
         fail(where, '알 수 없는 줄입니다. "N: 내레이션" 또는 "인물[표정]: 대사" 형식이어야 합니다: ' + t)
-    who, ex, txt = m.group(1), m.group(2) or '', m.group(3)
+    who, ex, txt = m.group(1), m.group(2) or '', m.group(4)
     if ex and ex not in EXPR:
         fail(where, '모르는 표정 [%s]. 쓸 수 있는 표정: %s' % (ex, ' '.join(EXPR)))
-    return [who, txt, sfx, ex]
+    return [who, txt, sfx, ex + ('.low' if m.group(3) else '')]
 
 
 def parse_flags(s, where):
@@ -355,7 +356,7 @@ def main():
                 speakers.add(who)
                 fs = face_set(who, state['ch'])
                 if fs:
-                    used_faces.add((fs, n[3] or 'n'))
+                    used_faces.add((fs, n[3].replace('.low', '') or 'n'))
             if n[2] and n[2] not in sfxs:
                 problems.append('%s: 효과음 !%s 이 game.json sfx 에 없습니다' % (at, n[2]))
             return
