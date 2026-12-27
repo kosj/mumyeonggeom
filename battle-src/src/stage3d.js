@@ -39,7 +39,7 @@ export class Stage {
     const m = new THREE.ShaderMaterial({ uniforms: this.bgU, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'attribute vec3 aE; varying vec3 vE; varying vec2 vU; void main(){ vU = uv; vE = aE; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       // vE.x = 옆 폭인가. 가운데 폭의 양 끝 LAP 만큼은 옆 그림에 미리 섞어 둔 자리를 읽는다(이음매가 가운데 그림 안에서 풍경의 결을 따라 지나간다). 그림보다 위쪽 하늘은 흐린 하늘빛으로 녹인다
       fragmentShader: `varying vec2 vU; varying vec3 vE; uniform sampler2D map, side; uniform float uBias; uniform vec3 uMul;
-        vec3 px(sampler2D t, float u, float lod){ float q = max(0.0, vU.y - 1.0); vec3 c = q < .15 ? textureLod(t, vec2(u, 1.0 - abs(1.0 - vU.y)), max(0.0, lod + min(4.0, q * 34.0))).rgb : vec3(0.0); if (q > 0.0) c = mix(c, textureLod(t, vec2(u, .88), 6.2).rgb, smoothstep(.0, .15, q)); return c; }
+        vec3 px(sampler2D t, float u, float lod){ float q = max(0.0, vU.y - 1.0); vec3 c = q < .15 ? textureLod(t, vec2(u, 1.0 - abs(1.0 - vU.y)), max(0.0, lod + min(4.0, q * 34.0))).rgb : vec3(0.0); if (vU.y > .9) c = mix(c, (textureLod(side, vec2(.35, .86), 7.0).rgb + textureLod(side, vec2(.65, .86), 7.0).rgb) * .5, smoothstep(-.1, .12, vU.y - 1.0)); return c; }
         void main(){ const float L = ${LAP.toFixed(3)}, K = ${k.toFixed(5)}, T = K + 2.0 * L, E = (1.0 - K) * .5; vec3 c;
           vec2 sz = vec2(textureSize(map, 0)), gx = dFdx(vU) * sz, gy = dFdy(vU) * sz; float lod = .5 * log2(max(dot(gx, gx), dot(gy, gy)) + 1e-9) + uBias;   // 단계는 화면 크기로 한 번만 구한다(textureGrad 를 갈래마다 부르면 느리다)
           if (vE.x > .5) c = px(side, vU.x, lod + log2(T)); else if (vU.x > 1.0 - E - L) c = px(side, (vU.x - (1.0 - E - L)) / T, lod); else if (vU.x < E + L) c = px(side, (L + K + vU.x - E) / T, lod); else c = px(map, vU.x, lod);
@@ -54,7 +54,7 @@ export class Stage {
       fragmentShader: `varying vec3 vW; uniform sampler2D map, plate; uniform vec3 uTint, uGlowC; uniform vec4 uGlow; uniform float uFar, uRefl, uYh; ${NOISE}
         void main(){ vec2 p = vW.xz; float r = length(p), n = nn(p * 1.3) * .6 + nn(p * 3.7) * .4; vec3 c = texture2D(map, vec2(p.x, -p.y) / 7.0 + .5).rgb * uTint;
           c *= .93 + .16 * nn(p * .55 + 4.0);
-          if (uRefl > 0.0) { vec3 v = normalize(vW - cameraPosition); vec3 q = vec3(v.x, -v.y, v.z); float k = max(.12, -q.z); vec2 uv = vec2(.5 + q.x / k / (2.0 * ${HALF}), 1.0 - uYh + q.y / k / ${TH}); float f = pow(1.0 - abs(v.y), 3.0); c += texture2D(plate, uv + (n - .5) * .03, 3.2).rgb * uRefl * f; }
+          if (uRefl > 0.0) { vec3 v = normalize(vW - cameraPosition); vec3 q = vec3(v.x, -v.y, v.z); float k = max(.12, -q.z); vec2 uv = vec2(.5 + q.x / k / (2.0 * ${HALF}), 1.0 - uYh + q.y / k / ${TH}); float f = pow(1.0 - abs(v.y), 3.0); uv += (n - .5) * .03; vec3 rf = vec3(0.0); for (int i = -2; i <= 2; i++) rf += min(texture2D(plate, uv + vec2(0.0, float(i) * .05 + (n - .5) * .08), 4.6).rgb, vec3(.34)); c += rf * .2 * uRefl * f * (.55 + .9 * n); }   // 달이 동그란 얼룩으로 비치지 않게 세로로 길게 번진다
           float g = uGlow.w * exp(-dot(vW - uGlow.xyz, vW - uGlow.xyz) * 1.6); c += uGlowC * g * (c + .12);
           float a = 1.0 - smoothstep(uFar * .52, uFar, r + (n - .5) * 1.9); gl_FragColor = vec4(c, a); }` });
     const g = new THREE.CircleGeometry(A.far * 1.25, 48); g.rotateX(-Math.PI / 2); this.floor = new THREE.Mesh(g, m); this.floor.renderOrder = -10; this.group.add(this.floor);
@@ -88,7 +88,11 @@ export class Stage {
   }
   rocks(list, map, snow) {
     const R = rnd(5), gs = list.map(([x, z, s, sy]) => { let g = new THREE.IcosahedronGeometry(1, 7); g.deleteAttribute('normal'); g.deleteAttribute('uv'); g = mergeVertices(g, 1e-3); const p = g.attributes.position, f = [R() * 9, R() * 9, R() * 9]; for (let i = 0; i < p.count; i++) { const a = p.getX(i), b = p.getY(i), c = p.getZ(i), n = 1 + .22 * Math.sin(a * 3.1 + f[0]) * Math.sin(b * 2.7 + f[1]) + .14 * Math.sin(c * 5.3 + f[2] + a * 2) + .045 * Math.sin(a * 11 + f[1] * 3) * Math.sin(b * 13 + f[0]) + .03 * Math.sin(c * 19 + b * 9 + f[2]) - .10 * Math.abs(Math.sin(a * 4.2 + c * 3.1 + f[0])), up = snow ? Math.max(0, b - .25) * .16 * s : 0; p.setXYZ(i, x + a * s * n * 1.2, b * s * (sy || .7) * n + up, z + c * s * n); } g.computeVertexNormals(); const uv = new THREE.BufferAttribute(new Float32Array(p.count * 2), 2); g.setAttribute('uv', uv); for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) * .22 + p.getZ(i) * .1, p.getY(i) * .3 + p.getZ(i) * .2); return g; });
-    const m = this.toon(map); if (snow) m.onBeforeCompile = s => { s.vertexShader = 'varying float vUp;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vUp = normal.y;'); s.fragmentShader = 'varying float vUp;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.80, .85, .95) * (.86 + .14 * smoothstep(.4, .95, vUp)), smoothstep(.18, .46, vUp + (texture2D(map, vMapUv * 2.7).r - .4) * .5));'); };
+    const m = this.toon(map); m.onBeforeCompile = s => {   // 세 방향에서 비춘 무늬를 섞는다(한 방향으로만 펴면 옆면에서 무늬가 길게 밀렸다)
+      s.vertexShader = 'varying vec3 vRP, vRN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vRP = position; vRN = normal;');
+      s.fragmentShader = 'varying vec3 vRP, vRN;\n' + s.fragmentShader.replace('#include <map_fragment>', `vec3 rw = pow(abs(normalize(vRN)), vec3(4.0)); rw /= rw.x + rw.y + rw.z; float vUp = vRN.y; float rk = ${snow ? '.8' : '.34'};
+        vec3 rc = texture2D(map, vRP.zy * rk).rgb * rw.x + texture2D(map, vRP.xz * rk).rgb * rw.y + texture2D(map, vRP.xy * rk + .37).rgb * rw.z; float fine = dot(texture2D(map, vRP.xy * rk * 3.7 + vRP.z).rgb, vec3(.333)); diffuseColor.rgb *= rc * (.72 + .7 * fine);` + (snow ? `
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.80, .85, .95) * (.86 + .14 * smoothstep(.4, .95, vUp)), smoothstep(.18, .46, vUp + (fine - .4) * .5));` : '')); };
     return this.solid(gs, m);
   }
   tufts(list, colA, colB, h = .3) {   // 풀 포기(붓으로 친 잎 몇 줄)
@@ -119,7 +123,7 @@ export class Stage {
     for (let i = 0; i < 46; i++) { const back = i < 30, x = back ? (R() - .5) * 11 : (R() < .5 ? -1 : 1) * (3.1 + R() * 2.8), z = back ? -1.9 - R() * 4.2 : -1.6 + R() * 3.2; pos.push([x, z, .034 + R() * .03, (R() - .5) * .14, (R() - .5) * .14]); }
     const H = 5.2, mk = (h, y0) => { const g = new THREE.CylinderGeometry(.92, 1, h, 8, 1, false); g.translate(0, h / 2, 0); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, (uv.getY(i) * h + y0) / 1.9); return g; };
     const mat = this.toon(tex, 0xc4e2ec); mat.emissive.set(0x44685f); mat.emissiveMap = tex; const im = new THREE.InstancedMesh(mk(H, 0), mat, pos.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(); im.castShadow = true; im.frustumCulled = false;
-    pos.forEach((p, i) => { Q.setFromEuler(E.set(p[3], R() * 6, p[4])); im.setMatrixAt(i, M.compose(new THREE.Vector3(p[0], 0, p[1]), Q, new THREE.Vector3(p[2], 1, p[2]))); }); this.group.add(im); this.stalks = { im, pos, mk, mat };
+    pos.forEach((p, i) => { Q.setFromEuler(E.set(p[3], R() * 6, p[4])); im.setMatrixAt(i, M.compose(new THREE.Vector3(p[0], 0, p[1]), Q, new THREE.Vector3(p[2], 1, p[2]))); }); this.group.add(im); const mat2 = this.toon(tex, 0xd6f0ee); mat2.emissive.set(0x9ccbb8); mat2.emissiveMap = tex; mat2.side = THREE.DoubleSide; this.stalks = { im, pos, mk, mat, mat2 };   // mat2: 베인 밑동. 안개 앞에 홀로 서므로 달빛을 더 받는다(예전에는 검은 말뚝처럼 보였다)
     const lt = cv(128, 128, (g, w, h) => { const q = rnd(8); for (let i = 0; i < 13; i++) { const a = -2.5 + i * .33 + q() * .3, l = 34 + q() * 26; g.save(); g.translate(64, 40); g.rotate(a + 1.57); g.fillStyle = ['#254a3c', '#3a6b52', '#16332b', '#5b8f6e'][i % 4]; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(6, l * .4, 0, l); g.quadraticCurveTo(-6, l * .4, 0, 0); g.fill(); g.restore(); } });
     const n = 220, lm = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ map: lt, alphaTest: .4, side: THREE.DoubleSide, color: 0xb6d8e8 }), n); lm.frustumCulled = false; for (let i = 0; i < n; i++) { const p = pos[i % pos.length], y = 1.5 + R() * 2.6, s = .35 + R() * .45; Q.setFromEuler(E.set((R() - .5) * 1.2, R() * 6.28, (R() - .5) * .8)); lm.setMatrixAt(i, M.compose(new THREE.Vector3(p[0] + (R() - .5) * .6, y, p[1] + (R() - .5) * .6), Q, new THREE.Vector3(s, s, s))); } this.group.add(lm);
     { const q = rnd(61); this.tufts([...Array(34)].map((_, i) => { const e = i < 24; return [e ? (q() - .5) * 9 : (q() < .5 ? -1 : 1) * (3.4 + q() * 1.8), e ? -1.75 - q() * 2.2 : -1 + q() * 2.2, .55 + q() * .75]; }), '#39685a', '#1d3f38', .34); };
@@ -129,11 +133,11 @@ export class Stage {
   cutBamboo(x, y = .75, n = 3) {
     const S = this.stalks; if (!S) return []; const free = S.pos.map((p, i) => [Math.hypot(p[0] - x, p[1] + 2.2), i]).filter(q => !S.pos[q[1]].cut && S.pos[q[1]][1] < -1.5).sort((a, b) => a[0] - b[0]).slice(0, n), out = [];
     const M = new THREE.Matrix4(); free.forEach(([, i], k) => {
-      const p = S.pos[i], h = y + k * .06; p.cut = true; const E = new THREE.Euler(p[3], 0, p[4]), Q = new THREE.Quaternion().setFromEuler(E); S.im.setMatrixAt(i, M.compose(new THREE.Vector3(p[0], -9, p[1]), Q, new THREE.Vector3(1e-3, 1e-3, 1e-3))); const low = new THREE.Mesh(S.mk(h, 0), S.mat); low.scale.set(p[2], 1, p[2]); low.quaternion.copy(Q); low.position.set(p[0], 0, p[1]); low.castShadow = true; this.group.add(low);   // 밑동은 따로 만든다: 통째로 눌러 줄이면 마디가 촘촘히 겹쳐 검은 말뚝이 됐다
+      const p = S.pos[i], h = y + k * .06; p.cut = true; const E = new THREE.Euler(p[3], 0, p[4]), Q = new THREE.Quaternion().setFromEuler(E); S.im.setMatrixAt(i, M.compose(new THREE.Vector3(p[0], -9, p[1]), Q, new THREE.Vector3(1e-3, 1e-3, 1e-3))); const low = new THREE.Mesh(S.mk(h, 0), S.mat2); low.scale.set(p[2], 1, p[2]); low.quaternion.copy(Q); low.position.set(p[0], 0, p[1]); low.castShadow = true; this.group.add(low);   // 밑동은 따로 만든다: 통째로 눌러 줄이면 마디가 촘촘히 겹쳐 검은 말뚝이 됐다
       
       const top = new THREE.Mesh(S.mk(5.2 - h, h), S.mat); top.scale.set(p[2], 1, p[2]); top.quaternion.copy(Q); top.position.set(0, h, 0).applyQuaternion(Q); top.position.x += p[0]; top.position.z += p[1]; top.castShadow = true; this.group.add(top);
       const cap = new THREE.Mesh(new THREE.CircleGeometry(p[2] * 1.02, 10), new THREE.MeshBasicMaterial({ color: 0xcfe2c0 })); cap.rotation.x = -Math.PI / 2 + .35; cap.position.set(p[0], h + .012, p[1]); this.group.add(cap);
-      this.cut.push({ m: top, t: -.12 - k * .09, d: k % 2 ? 1 : -1, y: top.position.y, x: top.position.x }); out.push(new THREE.Vector3(p[0], h, p[1]));
+      this.cut.push({ m: top, t: -.12 - k * .09, d: [.8, 1.15, .62, 1][(k + this.cut.length) % 4] * (x > 0 ? 1 : -1), y: top.position.y, x: top.position.x }); out.push(new THREE.Vector3(p[0], h, p[1]));
     }); S.im.instanceMatrix.needsUpdate = true; return out;
   }
   banners(list, col, trim, mark) {
@@ -161,6 +165,14 @@ export class Stage {
     if (!gs.length) return; const m = new THREE.Mesh(mergeGeometries(gs), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); m.renderOrder = -9; this.group.add(m);
   }
   bay(x) { return (this.railSeg || []).filter(q => q.m.visible && Math.abs(Math.abs(q.x) - 2.5) > .7).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x)).map(q => q.x)[0]; }   // 기둥 옆이 아닌, 가장 가까운 난간 칸의 가운데
+  // 난간 너머 아래: 달빛이 부서지는 강과 그 위에 걸린 안개. 떨어지는 사람을 내려다보는 한 컷에만 쓴다
+  abyss(x, z, y = -9.4) {
+    const g = new THREE.PlaneGeometry(26, 26); g.rotateX(-Math.PI / 2); const m = new THREE.ShaderMaterial({ depthWrite: true, uniforms: { uT: this.time }, vertexShader: 'varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `varying vec2 vP; uniform float uT; ${NOISE} void main(){ vec2 p = vP; float bank = abs(p.x * .8 + p.y * .25 + (nn(p * .7) - .5) * 1.6 + (nn(p * 2.6) - .5) * .5) - 2.1; float r = nn(vec2(p.x * 3.2 + p.y * .8, p.y * .9 - uT * .8)) * .6 + nn(vec2(p.x * 8.0, p.y * 2.2 - uT * 1.5)) * .4; vec3 w = mix(vec3(.012, .022, .05), vec3(.05, .09, .17), r); w += vec3(.5, .62, .85) * smoothstep(.66, .86, r) * exp(-pow(p.x - .5, 2.0) * .5) * .8;
+        float k = nn(p * 2.1) * .5 + nn(p * 5.3) * .3 + nn(p * 13.0) * .2; vec3 c = mix(vec3(.008, .01, .02), vec3(.055, .065, .1), smoothstep(.35, .75, k)); c = mix(w, c, smoothstep(-.12, .1, bank)); c += vec3(.3, .36, .5) * smoothstep(.14, .0, abs(bank)) * smoothstep(.45, .7, r) * .6;
+        float f = nn(p * .55 + vec2(uT * .16, 0.0)) * .6 + nn(p * 1.4 - vec2(uT * .1, 3.0)) * .4; c = mix(c, vec3(.13, .17, .28), smoothstep(.42, .85, f) * .7); gl_FragColor = vec4(c * smoothstep(9.0, 2.0, length(p)), 1.0); }` });
+    const q = new THREE.Mesh(g, m); q.position.set(x, y, z); q.frustumCulled = false; this.group.add(q); return q;
+  }
   // 난간이 부서진다: 그 칸의 가로대를 없애고 부러진 토막들을 돌려준다(날리는 것은 battle.js 가)
   breakRail(x) {
     const s = (this.railSeg || []).filter(q => q.m.visible).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]; if (!s) return []; s.m.visible = false; const out = [];

@@ -27,7 +27,10 @@ export function loader(BASE) {
     return Object.assign(h, { pos, uv, jo, we, nor, idx: I }, cloth ? { cloth, lodL: L[0], lodS: L[1] } : {});
   });
   const face = m => once('f:' + m, () => new THREE.TextureLoader().loadAsync(BASE + 'face_' + m + '.webp').catch(() => null));   // 표정 덧그림(없으면 표정만 없다)
-  const texture = m => once('t:' + m, () => new THREE.TextureLoader().loadAsync(BASE + m + '.webp'));
+  // 몸 텍스처는 3072. 휴대폰에서는 2048 로 줄여 올린다(그림판 메모리 절반 이하)
+  const small = () => { try { return matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820 || (navigator.deviceMemory || 8) <= 3; } catch (e) { return false; } };
+  const texture = m => once('t:' + m, () => new THREE.TextureLoader().loadAsync(BASE + m + '.webp').then(t => {
+    const im = t.image; if (!small() || im.width <= 2048) return t; const c = document.createElement('canvas'); c.width = c.height = 2048; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, 2048, 2048); return new THREE.CanvasTexture(c); }));
   const clips = () => once('clips', async () => {
     const [h, ref] = await Promise.all([getJSON(BASE + 'clips.json'), model('mj')]);
     let pack = h;

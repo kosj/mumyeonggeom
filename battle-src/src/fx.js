@@ -192,11 +192,19 @@ export class Flows {
     const d = p1.clone().sub(p0), L = d.length(), g = new THREE.PlaneGeometry(L, o.w || .75, 1, 1), M = new THREE.Mesh(g, m); M.position.copy(p0).lerp(p1, .5); M.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), d.normalize()); const X = new THREE.Mesh(g, m); X.rotation.x = Math.PI / 2; X.frustumCulled = false; X.renderOrder = 6; M.add(X);
     this.push(M, o.ttl || .55, k => { m.uniforms.uK.value = k; });
   }
-  // 땅에서 솟는 강기 기둥: 패천강기
+  // 땅에서 솟는 강기 기둥: 패천강기. 어긋나게 겹친 판 셋(바깥 검붉은 기운, 솟구치는 결, 흰 심)이 치솟았다가 결대로 뜯겨 사라진다. 뒤가 비쳐 보이게 옅게 덮는다
   pillar(p, col, o = {}) {
-    // 불길 모양: 일렁이는 붓결로 끝이 갈라지고, 바깥(검붉음)·가운데(붉은 주황)·심(밝은 노랑) 세 단으로 또렷이 나뉜다. 스러질 때는 흐려지지 않고 뜯겨 나간다
-    const h = o.h || 1.8, sd = (Math.random() * 90).toFixed(2), m = this.mk('void main(){ float y = vU.y, X = (vU.x - .5) * 2.0, up = smoothstep(0.0, .16, uK), fo = smoothstep(.4, 1.0, uK); X += (nn(vec2(y * 2.2 - uT * 3.0, ' + sd + ')) - .5) * (.15 + y * .9) + (nn(vec2(y * 6.0 - uT * 6.5, ' + sd + ' + 7.0)) - .5) * .32 * y; float w = (.66 * pow(max(0.0, 1.0 - y), .62) + .16 * exp(-y * 14.0)) * (1.0 - fo * .45); float d = 1.0 - abs(X) / (w + .001); float n = nn(vec2(X * 3.4 + ' + sd + ', y * 4.2 - uT * 6.0)) * .62 + nn(vec2(X * 8.0, y * 10.0 - uT * 11.0 + ' + sd + ')) * .38; float f = d * .95 + (n - .5) * 1.5 - fo * 1.15 - smoothstep(up * 1.1 - .22, up * 1.1, y) * 2.0; f -= smoothstep(.05, 0.0, y - (.5 - abs(X) * .5) * .06 + (n - .5) * .05) * 1.2; float a = smoothstep(.05, .13, f), b = smoothstep(.36, .44, f), c = smoothstep(.72, .84, f + (1.0 - y) * .1); vec3 k = mix(vec3(.2, .008, .012), uC * 1.15, b); k = mix(k, vec3(2.1, 1.15, .5), c); gl_FragColor = vec4(k * a, a * mix(.72, .9, b)); }'); m.uniforms.uC.value.set(col);
-    const g = new THREE.PlaneGeometry(o.w || .8, h); g.translate(0, h / 2, 0); const M = new THREE.Mesh(g, m); M.position.copy(p); this.push(M, o.ttl || .7, (k, dt, it) => { m.uniforms.uK.value = k; if (this.cam) M.rotation.y = Math.atan2(this.cam.position.x - p.x, this.cam.position.z - p.z); });
+    const h = o.h || 1.8, w = o.w || .8, G = new THREE.Group(); G.position.copy(p);
+    for (const [q, dx, dz, kh, kw] of [[0, .1, -.12, 1.12, 1.35], [1, 0, 0, 1, 1], [2, -.07, .1, .74, .6]]) {
+      const m = this.mk(`uniform float uS, uL; void main(){ float y = vU.y, X = (vU.x - .5) * 2.0, up = 1.0 - pow(1.0 - min(1.0, uK * 3.4), 3.0), fo = smoothstep(.3, 1.0, uK); X += (nn(vec2(y * 1.7 - uT * 2.6, uS)) - .5) * .5 * y + (nn(vec2(y * 5.0 - uT * 5.0, uS + 4.0)) - .5) * .16 * y;
+        float w = (.3 + .5 * exp(-y * 9.0)) * (1.0 - y * .5), e = abs(X) / w; float s = nn(vec2(X * 6.0 + uS, y * 1.5 - uT * 7.5)) * .6 + nn(vec2(X * 15.0 + uS, y * 3.0 - uT * 13.0)) * .4;
+        float env = exp(-e * e * 1.7), top = smoothstep(up, up - .5, y + (s - .5) * .7), f = env * top, k = smoothstep(.2 + fo * .55, .62 + fo * .5, s * .62 + env * .5) * f, c = pow(env, 4.0) * top * smoothstep(.3, .75, s + .3 * (1.0 - y)) * (1.0 - fo), ft = exp(-y * 14.0) * exp(-X * X * 3.0) * (1.0 - fo);
+        float edge = smoothstep(1.0, .75, abs(vU.x - .5) * 2.0); vec3 r = uL < .5 ? mix(vec3(.16, .01, .02), uC * .55, s) * k : uL < 1.5 ? uC * k * 1.25 + vec3(1.3, .5, .18) * c * .9 : vec3(1.7, 1.05, .62) * c + uC * k * .6; r += uC * ft * .5;
+        gl_FragColor = vec4(r * edge, (uL < .5 ? .5 : uL < 1.5 ? .34 : .12) * k * edge); }`, { uS: { value: Math.random() * 90 }, uL: { value: q } }); m.uniforms.uC.value.set(col);
+      const g = new THREE.PlaneGeometry(w * kw, h * kh); g.translate(dx, h * kh / 2, dz); const M = new THREE.Mesh(g, m); M.frustumCulled = false; M.renderOrder = 6; G.add(M);
+    }
+    G.geometry = { dispose: () => G.children.forEach(c => { c.geometry.dispose(); c.material.dispose(); }) }; G.material = { dispose() {} };
+    this.push(G, o.ttl || .7, k => { for (const c of G.children) c.material.uniforms.uK.value = k; if (this.cam) G.rotation.y = Math.atan2(this.cam.position.x - p.x, this.cam.position.z - p.z); });
   }
   // 몸을 감싼 기운: 인물 뒤에 붙어 다니는 불꽃 판. k 로 세기를 바꾼다
   aura(f, col, col2) {
@@ -206,7 +214,7 @@ export class Flows {
   }
   // 둥글게 퍼지는 기의 막
   dome(p, col, o = {}) {
-    const m = new THREE.ShaderMaterial(Object.assign({}, PRE, { side: THREE.DoubleSide, uniforms: { uT: this.t, uK: { value: 0 }, uC: { value: new THREE.Color(col) } }, vertexShader: 'varying vec3 vN, vV; varying vec3 vP; void main(){ vP = position; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }', fragmentShader: `varying vec3 vN, vV, vP; uniform float uT, uK; uniform vec3 uC; ${NOISE} void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 4.0); float n = nn(vP.xy * 6.0 + uT); float a = f * (1.0 - uK) * (.6 + n * .7); gl_FragColor = vec4(uC * a * 1.2, a * .15); }` }));
+    const m = new THREE.ShaderMaterial(Object.assign({}, PRE, { side: THREE.DoubleSide, uniforms: { uT: this.t, uK: { value: 0 }, uC: { value: new THREE.Color(col) } }, vertexShader: 'varying vec3 vN, vV; varying vec3 vP; void main(){ vP = position; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }', fragmentShader: `varying vec3 vN, vV, vP; uniform float uT, uK; uniform vec3 uC; ${NOISE} void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.6), an = atan(vP.z, vP.x); float s = nn(vec2(an * 3.0 + 9.0, vP.y * 2.2 - uT * 1.6)) * .55 + nn(vec2(an * 9.0, vP.y * 7.0 - uT * 3.2)) * .45; float a = f * smoothstep(.38 + uK * .4, .78 + uK * .3, s + f * .22) * smoothstep(.8, .12, vP.y) * (1.0 - uK); gl_FragColor = vec4(uC * a * 1.5, a * .12); }` }));
     const M = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 16, 0, 6.2832, 0, 1.7), m); M.position.copy(p); this.push(M, o.ttl || .45, k => { m.uniforms.uK.value = k; M.scale.setScalar((o.s0 || .2) + ((o.s1 || 1.6) - (o.s0 || .2)) * (1 - Math.pow(1 - k, 3))); });
   }
   update(dt, cam) { this.t.value += dt; this.cam = cam; for (let i = this.items.length - 1; i >= 0; i--) { const it = this.items[i]; it.t += dt; if (it.t >= it.ttl) { this.kill(it); this.items.splice(i, 1); } else it.fn(it.t / it.ttl, dt, it); } }

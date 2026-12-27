@@ -53,10 +53,11 @@ void main(){ vUV = aUV; vec2 P = vec2(aUV.x * uAsp, aUV.y); float neck = uBody.x
   vec2 o = vec2(0.5 * uAsp, 1.12), m = P - o; float cb = cos(uBd.x), sb = sin(uBd.x);
   P = o + vec2(m.x * cb - m.y * sb, m.x * sb + m.y * cb);                // 몸 기울기: 화면 아래를 축으로 전체가 단단하게
   gl_Position = vec4(uRect.x + P.x / uAsp * uRect.z, uRect.y - P.y * uRect.w, 0.0, 1.0); }`;
-  const FS = `precision mediump float; varying vec2 vUV; uniform sampler2D uA, uB, uK, uM, uH, uC, uP; uniform float uMix, uAlpha, uDim, uBlink, uTalk, uLip, uHappy, uMode; uniform vec4 uEye, uMouth;
+  const FS = `precision mediump float; varying vec2 vUV; uniform sampler2D uA, uB, uK, uM, uH, uC, uP; uniform float uMix, uAlpha, uDim, uBlink, uTalk, uLip, uHappy, uMode; uniform vec4 uEye, uMouth; uniform vec3 uEnv;
+vec3 lit(vec4 c){ float l = dot(c.rgb, vec3(.3, .59, .11)) / max(c.a, .01); return c.rgb * uDim * mix(vec3(1.0), uEnv, smoothstep(.12, .85, l)); }   // 장소의 빛: 밝은 곳(흰옷)일수록 많이 물든다
 void main(){
   // uMode: 0 그대로, 1 몸 판, 2 앞(머리 + 옷 위 머리카락), 3 뒤 머리카락
-  if(uMode > 0.5 && uMode < 1.5){ vec4 t = texture2D(uP, vUV); t.rgb *= uDim; gl_FragColor = t * uAlpha; return; }
+  if(uMode > 0.5 && uMode < 1.5){ vec4 t = texture2D(uP, vUV); t.rgb = lit(t); gl_FragColor = t * uAlpha; return; }
   float k = uMode < 0.5 ? 1.0 : texture2D(uC, vec2(vUV.x * 0.5 + (uMode > 2.5 ? 0.5 : 0.0), vUV.y)).r;
   if(k < 0.004) discard;
   vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
@@ -64,8 +65,8 @@ void main(){
   if(uHappy > 0.0){ vec2 e = (vUV - uEye.xy) / uEye.zw; float m = smoothstep(0.0, 0.2, e.x) * smoothstep(1.0, 0.8, e.x) * smoothstep(0.0, 0.25, e.y) * smoothstep(1.0, 0.75, e.y); c = mix(c, texture2D(uH, vUV), m * uHappy); }
   if(uTalk > 0.0){ float top = uLip; vec2 mu = vec2(vUV.x, top + (vUV.y - top) / (0.6 + 0.4 * uTalk));   // 다문 입술 선(uLip)을 축으로 접는다. 60% 아래로 접으면 위아래 입술이 겹쳐 보여 60~100%만 쓴다
     vec4 o = texture2D(uM, mu); float w = smoothstep(0.04, 0.12, uTalk); c = c * (1.0 - o.a * w) + o * w; }   // 반투명으로 겹치면 입이 두 겹으로 보여 거의 켜고 끄기만 한다
-  c *= k;
-  c.rgb *= uDim; gl_FragColor = c * uAlpha; }`;
+  c.rgb = lit(c); c *= k;
+  gl_FragColor = c * uAlpha; }`;
   function init(){
     if(gl || c2 || !cv) return;
     try{ gl = cv.getContext("webgl", {premultipliedAlpha:true, alpha:true, antialias:true}); }catch(e){ gl = null; }
@@ -76,7 +77,7 @@ void main(){
       if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("link");
     }catch(e){ console.warn("stage: 셰이더를 만들지 못해 스탠딩을 끕니다", e); gl = null; lost = true; return; }
     gl.useProgram(prog);
-    ["uRect","uHead","uBody","uHd","uBd","uHr","uAsp","uPart","uA","uB","uK","uMix","uAlpha","uDim","uBlink","uEye","uM","uTalk","uLip","uMouth","uH","uC","uP","uHappy","uMode"].forEach(k => U_[k] = gl.getUniformLocation(prog, k));
+    ["uRect","uHead","uBody","uHd","uBd","uHr","uAsp","uPart","uA","uB","uK","uMix","uAlpha","uDim","uBlink","uEye","uM","uTalk","uLip","uMouth","uH","uC","uP","uHappy","uMode","uEnv"].forEach(k => U_[k] = gl.getUniformLocation(prog, k));
     const GX = 24, GY = 64, v = [], ix = [];   // 머리카락 층이 부드럽게 휠 만큼만
     for(let y=0; y<=GY; y++) for(let x=0; x<=GX; x++) v.push(x/GX, y/GY);
     for(let y=0; y<GY; y++) for(let x=0; x<GX; x++){ const a = y*(GX+1)+x, b = a+1, c = a+GX+1, d = c+1; ix.push(a,c,b, b,c,d); }
@@ -224,8 +225,10 @@ void main(){
     if(pf.t > 2){ if(pf.t/pf.n > .024 && cap > 1) cap = cap > 1.5 ? 1.5 : cap > 1.25 ? 1.25 : 1; pf.t = 0; pf.n = 0; }
     if(alive && !lost && !film) raf = requestAnimationFrame(tick);
   }
+  // 장소마다 다른 빛. 밤 장면에서 흰옷만 대낮처럼 뜨지 않게 한다
+  const ENV = {_:[1,1,1], hut:[1,.95,.86], peak:[1,.93,.84], inn:[1,.9,.76], bamboo:[.6,.68,.75], garden:[.72,.75,.83], pavilion:[.64,.68,.78], valley:[.95,.96,1], hall:[.91,.93,.98], arena:[1,.98,.95], luoyang:[1,.98,.94]}, env = [1,1,1];
   function rect(s, W, H, portrait){
-    const h = H * (portrait ? 1.0 : 1.06), w = h * .75;
+    const h = H * (portrait ? .9 : .985), w = h * .75;   // 가로 화면에서도 관·상투가 잘리지 않게
     const cx = portrait ? W*.5 : W*(s.side==="left" ? .255 : .745);
     const slide = (1 - ea(s)) * (s.side==="left" ? -34 : 34);
     return [cx - w/2 + slide, H - h*.985, w, h];
@@ -244,6 +247,7 @@ void main(){
       c2.globalAlpha = 1; c2.filter = "none"; return;
     }
     if(!gl || lost) return;
+    { const want = ENV[typeof curBg !== 'undefined' ? curBg : ''] || ENV._; for(let i=0;i<3;i++) env[i] += (want[i] - env[i]) * (env.on ? .06 : 1); env.on = 1; gl.uniform3f(U_.uEnv, env[0], env[1], env[2]); }
     gl.viewport(0, 0, pw, ph); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
     for(const s of order){
       const r = rect(s, W, H, portrait), m = s.meta, A = s.A && s.A.ready ? s.A : s.B;

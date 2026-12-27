@@ -21,9 +21,10 @@ const lance = (b, e, a, how = false) => {
   b.sfx('qi'); b.shock(p0, .022); b.stage.light(p0, [1, .72, .3], 2.6); b.pl.position.set(X(a), .8, .4); b.pl.color.set(GOLD); b.pl.intensity = miss ? 1.6 : 2.4;
   const d = p1.clone().sub(p0), L = d.length() || 1; for (let i = 0; i < 26; i++) { const u = R(), q = p0.clone().addScaledVector(d, u); b.parts.spawn([q.x, q.y + (R() - .5) * .18, q.z + (R() - .5) * .26], [d.x / L * (2 + R() * 3), d.y / L * 3 + (R() - .5) * .8, 0], [1, .8, .42, 1], .02, .5, 0, 1.6, 0, { tile: TILE.spark, stretch: .09, add: 1, glow: 4 }); }
 };
-const crush = (b, f, n = 4, dir) => {   // 패천강기: 내리친 자리에서 바닥이 갈라지며 기둥이 줄지어 솟는다
+const crush = (b, f, n = 4, dir) => {   // 패천강기: 내리친 자리에서 바닥이 갈라지며 기둥이 줄지어 솟는다. 큰 기둥은 필살(n>4)에만, 보통 칼질에는 낮은 불길과 눈보라
   const x = f.tip.x, d = dir || f.face; b.crack(x, 0, 2); b.shake(.08); b.sfx('thud'); if (n > 2) b.sfx('qi'); b.bursts.add('ring', V(x, .012), { s0: .4, s1: 4.2, ttl: .6, color: RED, a: .85, glow: 1.4 });
-  for (let i = 0; i < n; i++) b.after(i * .055, () => { if (b.dead) return; const px = x + d * i * .46, o = b.fighters.find(q => q !== f), p = V(px, 0, o && Math.abs(px - X(o)) < .5 ? -.6 : i % 2 ? .22 : -.18); b.flows.pillar(p, RED, { h: 1.15 + R() * .5, w: .7 + i * .06, ttl: .62 }); if (i % 2) b.crack(p.x, p.z, 1.1); b.parts.burst(p, 9, { speed: 1.6, color: [1, .36, .16, 1], size: .026, ttl: .8, grav: -.6, drag: 1.2, up: 2.2, tile: TILE.spark, stretch: .06, add: 1, glow: 4 }); b.shake(.04); });
+  const tall = n > 4; n = Math.min(3, Math.ceil(n * .7)); b.pl.position.set(x + d * .4, .5, .5); b.pl.color.set(RED); b.pl.intensity = 3; b.stage.light(V(x + d * .5, .3), [1, .25, .1], 2.4);
+  for (let i = 0; i < n; i++) b.after(i * .07, () => { if (b.dead) return; const px = x + d * i * .55, o = b.fighters.find(q => q !== f), p = V(px, 0, o && Math.abs(px - X(o)) < .5 ? -.6 : i % 2 ? .22 : -.18); if (tall) b.flows.pillar(p, RED, { h: 1.5 + R() * .5, w: .8 + i * .1, ttl: .7 }); else { b.flows.pillar(p, RED, { h: .34 + R() * .16, w: 1.15, ttl: .5 }); b.dust({ x: p.x, z: p.z }, 7); } if (i % 2 || !tall) b.crack(p.x, p.z, 1.1); b.parts.burst(p, 9, { speed: 1.6, color: [1, .36, .16, 1], size: .026, ttl: .8, grav: -.6, drag: 1.2, up: 2.2, tile: TILE.spark, stretch: .06, add: 1, glow: 4 }); b.shake(.04); });
 };
 // 목 한 치 앞: 칼끝이 상대의 목을 향하게 팔을 맞춘다
 const neckOf = (e, a) => new THREE.Vector3().setFromMatrixPosition(e.bone.Neck.matrixWorld).add(V(-a.face * .085 * e.conf.scale, 0, .03));
@@ -36,7 +37,7 @@ const passCut = async (b, a, e, o = {}) => {
   await b.tween(.2, k => { a.x = x0 + (x1 - x0) * k; a.z = .34 * Math.sin(k * Math.PI); });
   a.dash = a.swing = false; b.speed(false); a.kv = a.face * 1.2; b.slow(.12, 9); e.cur.paused = true; await b.real(o.hold || .6);   // 정적: 아무 일도 없었던 것 같다
   b.scale = 1; b.slowT = 0; b.P.hushT = 0; e.cur.paused = false; const p = V(X(e), .72, .06); b.cuts(p, o.n || 6, { color: ROSE, follow: e, gap: .045 }); await b.real(.24);
-  b.sfx('qi'); if (o.big !== false) b.impactCut(2); b.impact(p, { big: true, tint: ROSE, dir: a.face, follow: e }); e.express(1, 2); b.petals(p, 70, { v: 2.4, ttl: 2.8, r: .2, size: .07, grav: .45 }); b.flows.dome(p, ROSE, { s0: .2, s1: 1.6, ttl: .5 }); b.sfx('hit'); b.sfx('thud'); b.shake(.07); b.hitstop(.16); b.punch(22); e.flash.value.w = .4;
+  b.sfx('qi'); if (o.big !== false) b.impactCut(2); b.impact(p, { big: true, tint: ROSE, dir: a.face, follow: e }); e.express(1, 2); b.petals(p, 70, { v: 2.4, ttl: 2.8, r: .2, size: .07, grav: .45 }); b.sfx('hit'); b.sfx('thud'); b.shake(.07); b.hitstop(.16); b.punch(22); e.flash.value.w = .4;
 };
 const split = (b, p, o) => {   // 낙엽·눈송이가 둘로 갈라진다
   b.hitstop(0.12); b.shock(p, .012); b.cuts(p, 1, { s: .7, roll: .5, ttl: .4 });
@@ -64,14 +65,17 @@ export const SCRIPTS = {
     b.caption('늦었다. 숨이 찼다.', 1.9); await b.move(a, -.3, .45);
     // 숨이 다 나간 자리
     b.face(a, { k: 1.2 }); await b.breath({ dur: 1.7, stand: false }); b.P.hushT = .9; b.scale = 1;
-    await cut('lunge', 1.15, 0, 'hero', { pre: .15, fr: { w: 2.05, dx: .5, hgt: 1.24, ty: .55, yaw: .3, clear: false }, at: { tail: .9 }, on: q => { a.meet = { at: () => V(X(a) + 1.05, .6, .2), a: .16, b: .3, tip: true, hold: true, lim: .5 }; b.slow(.18, 1.5); b.hitstop(.1); b.cuts(q, 1, { s: .7, roll: .5, ttl: .4 }); for (const s of [-1, 1]) b.parts.spawn([q.x, q.y, q.z], [.16 * s, .16, .1 * s], LEAF.col, LEAF.size * .8, 3.4, .32, .7, 0, { tile: LEAF.tile, spin: 2 * s, flip: 1.6 }); b.after(.9, () => { b.P.hushT = 0; }); b.after(1.2, () => wind(b, a, null, { far: 2.6 })); } });
+    { const p = b.strikePoint(a, 'lunge'), sp = 1.15, yw = .7, lf = b.halves('leaf', p, .15, { yaw: yw, ang: -.35 }); b.frame('hero', { k: 2.5, cut: true, w: 2.05, dx: .5, hgt: 1.24, ty: .55, yaw: .3, clear: false }); lf.fall(.42, 1.3 / sp + .02);
+      b.wait(.78).then(() => { b.shotSpec = null; b.shot({ yaw: yw, pitch: .03, tx: p.x, ty: p.y, tz: p.z, dist: b.portrait ? 2.1 : 1.45, fov: 26, cut: true, roll: 0 }, 1); b.camT.dist *= .93; }).catch(() => {});
+      await b.attack(a, null, { clip: 'lunge', res: 'air', speed: sp, tail: .3, onHit: () => { b.slow(.2, 9); b.hitstop(.1); lf.split(.62); b.cuts(p, 1, { h: 0, s: .55, roll: -.3, ttl: .1 }); } });
+      lf.hide(); b.scale = 1; b.slowT = 0; b.P.hushT = 0; b.frame('hero', { k: 2, cut: true, w: 2.05, dx: .5, hgt: 1.24, ty: .55, yaw: .3, clear: false }); for (const s of [-1, 1]) b.parts.spawn([p.x, p.y - .06, p.z], [.16 * s, .1, .1 * s], LEAF.col, LEAF.size * .8, 3.4, .32, .7, 0, { tile: LEAF.tile, spin: 2 * s, flip: 1.6 }); wind(b, a, null, { far: 2.6 }); await b.wait(.5); }
     a.meet = null; a.play('stand', .5); b.frame('solo', { k: 1.4, zoom: 1.1 }); b.title('淸風拂塵', '청풍불진'); await b.wait(.5); a.express(1, 1.1, .6); await b.wait(1.0); b.cine(false);
   },
   // 매화 가지로 하는 깨달음: 받고, 맞서던 버릇을 차례로 내려놓고, 마지막에는 가지를 그저 놓아 둔다
   async awaken(b, a) {
     a.idleName = 'stand'; a.x = 0; b.frame('crane', { cut: true, w: 3, hgt: 2.7 }); b.cine(true); b.frame('soloB', { k: .7, cut: false, yaw: -.5 }); a.play('stand', 0);
     await b.real(1.0); b.caption('받아 내는 것은 힘이다.', 1.9); a.express(0, 1.3, .7); await b.attack(a, null, { clip: 'guard', res: 'air', speed: 1, tail: .5, hits: [.55], keep: true, onHit: () => { b.shake(.02); b.dust(a, 12); } });
-    b.caption('맞서는 것도 힘이다.', 1.9); b.frame('hero', { cut: true, k: 2, yaw: .5 }); a.express(0, 1.4, 1); await b.attack(a, null, { clip: 'cleave', res: 'air', speed: 1.2, tail: .7, onHit: () => { b.stage.gust += 1; b.dust(a, 14); b.shake(.03); } });
+    b.caption('맞서는 것도 힘이다.', 1.9); b.frame('hero', { cut: true, k: 2, yaw: 1.2, pitch: -.1 }); a.express(0, 1.4, 1); await b.attack(a, null, { clip: 'cleave', res: 'air', speed: 1.2, tail: .7, onHit: () => { b.stage.gust += 1; b.dust(a, 14); b.shake(.03); } });
     b.face(a, { k: 1 }); await b.breath({ dur: 2.0, stand: false, text: '받지 않는다. 맞서지 않는다. 그저, 놓는다.' });
     // 춤처럼 비켜난다. 지나간 자리마다 꽃잎이 남는다
     b.P.hushT = .55; const drop = (t, n) => { for (let i = 0; i < n; i++) b.after(i * t / n, () => { if (b.dead) return; const p = a.tip; b.petals(V(p.x, p.y, p.z), 3, { v: .22, ttl: 3.2, r: .05, h: .05, size: .055, grav: .26, up: .1 }); }); b.sfx('whoosh'); };   // 꽃잎은 가지 끝이 지나간 길에 남는다
@@ -79,8 +83,11 @@ export const SCRIPTS = {
     a.swing = true; for (const [c, t, sp, at, rm] of [['whirl', 1.05, .8, .1, .2], ['sweep', 1.05, .78, .25, .2], ['cross', 1.0, .7, .1, .3]]) { a.play(c, .38, sp, at); a.rmK = rm; drop(t * .8, 9); await b.wait(t); } a.swing = false; if (Math.abs(a.x) > .3) b.move(a, a.x * .3, .8).catch(() => {});
     // 눈송이 하나
     a.play('stand', .35); b.frame('hero', { cut: true, k: 1.4, yaw: .95, w: 1.3 }); a.express(2, 1.3); await b.wait(.45); b.P.hushT = 1;
-    const p = b.strikePoint(a, 'spin'), sp = 1.05, L = drift(b, p, FLAKE, 1.32 / sp + .05, 0, .16); b.slow(.6, 2);
-    await b.attack(a, null, { clip: 'spin', res: 'air', speed: sp, tail: .7, keep: true, onHit: () => { b.parts.kill(L.i); b.slow(.16, 1.7); b.cuts(p, 1, { s: .55, roll: .3, ttl: .4 }); for (const s of [-1, 1]) b.parts.spawn([p.x, p.y, p.z], [.1 * s, .1, .05 * s], FLAKE.col, .06, 3.4, .2, .8, 0, { tile: TILE.snow, spin: s }); } });
+    // 접사: 떨어지는 눈송이 하나, 그 뒤로 흐릿한 무진. 가지 끝이 지나간 뒤에야 둘로 갈라진다
+    const p = b.strikePoint(a, 'spin'), sp = 1.05, yw = .75, fl = b.halves('flake', p, .1, { yaw: yw, ang: -.5 }); fl.fall(.34, 1.32 / sp + .02); b.slow(.6, 3);
+    b.wait(.86).then(() => { b.shotSpec = null; b.shot({ yaw: yw, pitch: .03, tx: p.x, ty: p.y, tz: p.z, dist: b.portrait ? 1.7 : 1.15, fov: 24, cut: true, roll: 0 }, 1); b.camT.dist *= .92; }).catch(() => {});
+    await b.attack(a, null, { clip: 'spin', res: 'air', speed: sp, tail: .3, keep: true, onHit: () => { b.slow(.2, 9); fl.split(.62); b.cuts(p, 1, { h: 0, s: .42, roll: -.35, ttl: .1 }); for (let i = 0; i < 14; i++) b.parts.spawn([p.x, p.y, p.z], [(R() - .5) * .7, (R() - .3) * .6, (R() - .5) * .4], [1, 1, 1, .9], .008, 1.2, .3, 1.6, 0, { tile: TILE.dot, add: .6, glow: 1.6 }); } });
+    fl.hide(); b.scale = 1; b.slowT = 0; b.frame('solo', { cut: true, k: 1, zoom: .96 });
     b.frame('solo', { k: 1.2, zoom: 1.12 }); b.petals(V(X(a) + .2, .5), 70, { v: 1.5, ttl: 3.4, r: .5, size: .065, grav: .32 }); b.sfx('qi'); b.title('落梅無聲', '낙매무성'); a.play('stand', .7); b.after(.7, () => { b.P.hushT = 0; }); await b.wait(1.7); b.cine(false);
   },
 
@@ -97,7 +104,7 @@ export const SCRIPTS = {
     await b.flow([
       [a, e, { clip: 'chop', res: 'block', cam: 'chaseA', camO: { cut: true }, speed: 1.25 }],
       [e, a, { clip: 'cross', res: 'dodge', dodge: 'weave', cam: 'wideR', camO: { cut: true }, speed: 1.25, tail: 0.18 }]]);
-    await b.cutin(a, 'ser', .6);
+    await b.cutin(a, 'ser', .6); b.apart(a, e, 2.6);
     await b.attack(a, e, { clip: 'lunge', res: 'hit', speed: 1.3, cam: b.portrait ? 'wideR' : 'wide', name: '淸風拂塵', sub: '청풍불진', tail: 0.45, keep: true, onHit: () => wind(b, a, e) });
     await b.reset(0.3);
     await b.flow([
@@ -131,7 +138,7 @@ export const SCRIPTS = {
     // 사형의 검은 허공을 가르고, 무진의 검은 목 한 치 앞에서 멎는다
     await b.attack(e, a, { clip: 'cleave', res: 'dodge', dodge: 'duck', cam: 'wideR', speed: 1.3, tail: 0.2, keep: true });
     b.slow(.6, .5); e.play('hit', .3, .55);
-    a.meet = null; await b.attack(a, e, { clip: 'spin', res: 'stop', cam: 'wide', camO: { k: 6, zoom: 0.86, ty: 0.62 }, name: '淸風拂塵', sub: '청풍불진', hold: 0.35, keep: true, speed: 1.5, onHit: () => { const x0 = a.x, x1 = X(e) - a.face * .87; b.rtween(.14, k => { a.x = x0 + (x1 - x0) * k; }).catch(() => {}); atNeck(b, a, e); wind(b, a, e, { far: 2.4, y: .8 }); } });
+    a.meet = null; await b.attack(a, e, { clip: 'spin', res: 'stop', cam: 'wide', camO: { k: 6, zoom: 0.86, ty: 0.62 }, name: '淸風拂塵', sub: '청풍불진', hold: 0.35, keep: true, speed: 1.5, onHit: () => { const x0 = a.x, x1 = X(e) - a.face * .87; b.rtween(.14, k => { a.x = x0 + (x1 - x0) * k; }).catch(() => {}); atNeck(b, a, e); b.after(.35, () => { e.meet = null; e.play('stand', .7); }); b.after(1.9, () => { e.express(2, 3, .9); e.nod = .1; }); wind(b, a, e, { far: 2.4, y: .8 }); } });
     await b.real(.7); b.frame('neck', { cut: true, k: 1, w: 1.75, hgt: .92, ty: .76, tx: (X(a) + X(e)) / 2 + .06 * a.face, yaw: -.3 }); b.camSpin = .05; await b.real(1.7); b.cine(false);
   },
 
@@ -142,7 +149,7 @@ export const SCRIPTS = {
       [a, e, { clip: 'leap', res: 'block', fly: true, heavy: true, cam: 'low', camO: { cut: true }, speed: 1.2 }],
       [a, e, { clip: 'combo', skip: 1, res: ['block', 'dodge'], dodge: 'side', cam: 'chaseB', camO: { cut: true }, speed: 1.45, tail: 0.15 }]]);
     await b.attack(a, e, { clip: 'chop', speed: 1.4, res: 'block', heavy: true, repel: true, cam: 'wide' });
-    b.caption('검을 댄 손목부터 어깨까지 얼어붙는다.', 2.6); a.express(1, 1.4); await b.wait(0.3); await b.reset();
+    b.caption('검을 댄 손목부터 어깨까지 저려 온다.', 2.6); a.express(1, 1.4); await b.wait(0.3); await b.reset();
     glowUp(b, e); b.warp(a, a.x - 1.2); e.play('charge', .2, 1.1); b.frame('heroB', { cut: true, k: 1 }); await b.real(1.0); b.toIdle(e, .3);
     b.face(a, { k: 3 }); await b.breath({ dur: 1.2, text: '숨으로 받아 낸다. 스승에게 배운 대로.' });
     await b.cutin(e, 'smk', .65); b.apart(e, a, 2.8);
@@ -158,8 +165,13 @@ export const SCRIPTS = {
     b.stage.gust += 1; glowUp(b, e, 1.2); await b.attack(e, a, { clip: 'lunge', res: 'hit', heavy: true, down: true, noslow: true, cam: 'wide', camO: { yaw: .3, k: 5, cut: true }, keep: true, tail: 0.05, speed: 1.35, onHit: () => lance(b, e, a) });
     const P = b.portrait, x0 = a.x + a.kx, xr = b.stage.bay(x0 - .62), z0 = a.z, m0 = a.aim; a.kv = a.kx = 0; a.dash = true; a.play('heavy', .08, .7, .1); a.trailT = 0; a.fling = { d: V(.25, 0, 1).normalize(), k: 0 }; b.slow(.5, 1.6);
     b.after(.2, () => { b.flows.drop(); b.speed(false); b.shotSpec = null; b.shot({ yaw: P ? .06 : -.5, pitch: .06, tx: xr + (P ? .16 : .12), ty: .7, tz: -2.1, dist: P ? 4.9 : 3.3, fov: 34, cut: true, roll: .03 }, 2); b.camSpin = 0; });
-    b.tween(.62, k => { a.x = x0 + (xr - x0) * k; a.z = z0 + (-2.5 - z0) * k; a.y = .34 * Math.sin(Math.PI * Math.min(1, k * 1.02)) + .2 * k; a.aim = m0 - 1.1 * Math.min(1, k * 1.8); a.fling.k = .8 * Math.min(1, k * 2.4); a.tilt = .85 * k; a.tiltV = 0; }, k => k).catch(() => {}); await b.wait(.58);
-    b.breakRail(xr); b.hitstop(.1); await b.tween(.42, k => { a.z = -2.5 - .8 * k; a.x = xr - .06 * k; a.y = .2 - 1.7 * k * k; a.tilt = .85 + .8 * k; a.tiltV = 0; }, k => k); a.root.visible = false; a.dash = false; a.fling = null;
+    b.tween(.6, k => { a.x = x0 + (xr - x0) * k; a.z = z0 + (-2.34 - z0) * k; a.y = .1 * Math.sin(Math.PI * k) - .02 * k; a.aim = m0 - 1.1 * Math.min(1, k * 1.8); a.fling.k = .8 * Math.min(1, k * 2.4); a.tilt = .62 * k; a.tiltV = 0; }, k => k).catch(() => {}); await b.wait(.59);
+    b.breakRail(xr); b.hitstop(.16); b.shake(.06); b.sfx('thud'); b.stage.fog.visible = false; await b.tween(.6, k => { a.z = -2.34 - 1.25 * k; a.x = xr - .05 * k; a.y = -.02 + .22 * Math.sin(Math.PI * Math.min(1, k * 1.6)) * (k < .625 ? 1 : 0) - 2.5 * k * k; a.tilt = .62 + 1.0 * k; a.tiltV = 0; }, k => k);
+    // 난간 너머를 내려다본다: 달빛 부서지는 강으로 작아지는 몸
+    { const ab = b.stage.abyss(xr, -4.2); b.slowT = 0; b.scale = 1; a.fling.d = V(.1, 1, .15).normalize(); a.fling.k = .85; a.tilt = 1.5; b.shotSpec = null; b.shot({ yaw: .25, pitch: 1.52, tx: xr + .1, ty: -9, tz: -4.2, dist: P ? 9.4 : 8.8, fov: P ? 40 : 32, cut: true, roll: .1 }, 1); b.camT.roll = -.08; b.sfx('whoosh');
+      await b.tween(.95, k => { a.y = -2.5 - 6.7 * Math.pow(k, 1.35); a.x = xr + .2 * k; a.z = -3.9 - .25 * k; a.aim = m0 - 1.1 + 1.2 * k; a.tiltV = 0; }, k => k); a.root.visible = false;
+      for (const s of [1, 1.8]) b.bursts.add('ring', V(xr + .2, -9.36, -4.15), { s0: .1, s1: 1.3 * s, ttl: .8 * s, color: 0xcfe0ff, a: .8 }); b.parts.burst(V(xr + .2, -9.3, -4.15), 26, { speed: 1.6, color: [.85, .92, 1, .9], size: .07, ttl: .6, grav: 5, drag: .6, up: 1.6, tile: TILE.drop, stretch: .04 }); await b.real(.5); ab.visible = false; }
+    b.stage.fog.visible = true; a.dash = false; a.fling = null;
     // 내려다보는 사형. 부서진 난간 너머로 달
     if (e.au) e.au.want = e.au.k = 0; e.play('stand', 0, 1, .6); e.express(0, 0); b.warp(e, xr + .55); e.z = -1.35; e.aim = 0; e.nod = .3; b.scale = 1; b.slowT = 0; b.P.hushT = .45; e.kx = e.kv = 0; e.update(0);
     b.frame('faceB', { cut: true, k: 1, w: .7, hgt: .56, yaw: -.72, pitch: -.12, clear: false }); await b.real(1.1); e.aim = -1.2; e.nod = .5; e.update(0); b.shotSpec = null; b.shot({ yaw: -.3, pitch: -.02, tx: xr + (P ? .42 : .3), ty: .72, tz: -1.5, dist: P ? 4 : 3.1, fov: 34, cut: true, roll: 0 }, 1); b.camSpin = -.05; b.camT.dist = P ? 3.5 : 2.7; await b.real(1.8); b.P.hushT = 0; b.cine(false);
@@ -194,11 +206,11 @@ export const SCRIPTS = {
     await b.reset(.2); await b.cutin(a, 'ser', .7); b.title('落梅無聲', '낙매무성');
     await passCut(b, a, e); if (e.au) e.au.want = 0; e.play('stagger', .1, .8); e.kv += a.face * 1.5; a.rmK = 0; a.play('stand', .5);
     // 검이 손을 떠나 눈밭에 꽂힌다
-    const sx = X(e) + a.face * .1, drop = b.disarm(e, X(e) - a.face * .62, .34, { t: .95, h: .75, n: 2 }).catch(() => {}); b.slow(.4, 1.6); b.frame('wideR', { k: 5, cut: true }); await b.wait(.42);
-    b.shotSpec = null; b.shot({ yaw: .25, pitch: .1, tx: sx - a.face * .72, ty: .24, tz: .3, dist: 1.7, fov: 30, cut: true, roll: 0 }, 1); b.camSpin = .06; await drop; e.kneel(1, .55); b.scale = 1; b.slowT = 0; await b.real(.85);
+    const d = a.face, sx = X(e) + d * .42, drop = b.disarm(e, sx, -.42, { t: .95, h: .75, n: 2 }).catch(() => {}); b.slow(.5, 1.5); b.frame('wideR', { k: 5, cut: true }); b.wait(.16).then(() => b.turn(e, .46)).catch(() => {}); await b.wait(.8);   // 비틀거리다 무진 쪽으로 돌아선다. 놓친 검은 두 사람 사이, 한 걸음 뒤로 떨어진다
+    b.shotSpec = null; b.shot({ yaw: .34 * d, pitch: .1, tx: sx - d * .06, ty: .25, tz: -.36, dist: 1.8, fov: 30, cut: true, roll: 0 }, 1); b.camSpin = .06; await drop; e.kneel(1, .55); b.scale = 1; b.slowT = 0; await b.real(.85);
     // 꿇은 사형의 목에 반 토막 검 끝이 닿는다
-    a.warped = true; a.x = X(e) + a.face * .6; a.kx = 0; a.face = -a.face; a.aim = 0; a.play('spin', 0, 1, 1.12); a.z = .2; e.face = -e.face; e.kx = e.kv = 0; e.play('hit', 0, .5, .45); e.meet = { at: () => V(X(e) - e.face * .1, .04, .3), a: .01, b: .2, tip: true, hold: true }; b.frame('wide', { cut: true, k: 1.4, zoom: .95 }); await b.wait(.2); a.cur.paused = true; a.meet = { at: () => neckOf(e, a).add(V(a.face * .06, .025, .075)), a: .25, b: .2, tip: true, hold: true, lim: 1.1 }; e.nod = -.2; e.express(1, 9, 1); b.dustSnow(X(e));
-    await b.real(1.2); b.frame('neck', { cut: true, k: 1, w: 1.3, hgt: 1.0, ty: .68, yaw: -.1 * a.face }); await b.real(1.2); b.frame('faceB', b.portrait ? { cut: true, k: 1, w: .56, hgt: .5 } : { cut: true, k: 1, w: .46, hgt: .4 }); await b.real(1.1);
+    a.warped = true; a.x = X(e) + d * .6; a.kx = 0; a.face = -d; a.aim = 0; a.play('spin', 0, 1, 1.12); a.z = .2; e.kx = e.kv = 0; e.play('hit', 0, .5, .45); e.meet = { at: () => V(X(e) - e.face * .1, .04, .3), a: .01, b: .2, tip: true, hold: true }; b.frame('wide', { cut: true, k: 1.4, zoom: .95 }); await b.wait(.2); a.cur.paused = true; a.meet = { at: () => neckOf(e, a).add(V(a.face * .06, .025, .075)), a: .25, b: .2, tip: true, hold: true, lim: 1.1 }; e.nod = -.2; e.express(1, 9, 1); b.dustSnow(X(e));
+    await b.real(1.2); b.frame('neck', { cut: true, k: 1, w: 1.3, hgt: 1.0, ty: .68, yaw: -.1 * a.face }); await b.real(1.2); b.frame('faceB', { cut: true, k: 1, w: b.portrait ? .5 : .46, hgt: b.portrait ? .46 : .36, yaw: .1 * e.face, pitch: .02, tx: X(e) + e.face * .1, clear: false }); await b.real(1.1);
     a.express(1, 2, .6); b.frame('closeA', { cut: true, k: 1, w: 1.05, hgt: .7, yaw: .16 * a.face, pitch: .0, tx: X(a) + a.face * .26, clear: false }); await b.real(1.5); b.cine(false);
   },
 
@@ -213,7 +225,7 @@ export const SCRIPTS = {
       [a, e, { clip: 'chop', res: 'block', cam: 'chaseA', camO: { cut: true }, speed: 1.4 }],
       [e, a, { clip: 'cleave', res: 'dodge', dodge: 'duck', cam: 'wideR', speed: 1.2, tail: 0.2, onHit: () => crush(b, e, 2) }]]);
     await b.attack(a, e, { clip: 'cleave', res: 'block', repel: true, heavy: true, cam: 'wide', keep: true, tail: 0.3, speed: 1.35 });
-    b.flows.dome(V(X(e), .1), RED, { s0: .6, s1: 1.5, ttl: .9 }); b.caption('베이지 않는다. 강기가 벽처럼 서 있다.', 2.4); b.toIdle(e, 0.3); glowUp(b, e, 1);
+    b.caption('베이지 않는다. 강기가 벽처럼 서 있다.', 2.4); b.toIdle(e, 0.3); glowUp(b, e, 1);
     await b.wait(0.2);
     await b.flow([
       [e, a, { clip: 'chop', res: 'block', heavy: true, cam: 'wideR', speed: 1.2, onHit: () => crush(b, e, 3) }],
@@ -229,8 +241,9 @@ export const SCRIPTS = {
     await passCut(b, a, e, { wait: .3, hold: .45, n: 5 }); e.play('heavy', .08, 1); e.kv += a.face * 2; if (e.au) e.au.want = .3;
     b.frame('wideR', { k: 5, cut: true }); b.caption('"이, 이놈이…!"', 1.8); await b.wait(0.9);
     // 서로 자리를 바꿔 다시 마주 선다
-    a.face = -a.face; e.face = -e.face; a.aim = e.aim = 0; await b.reset(.5);
+    b.toIdle(a, .3); await b.wait(.25);
     // 마지막 한 수: 맹주가 내공을 끌어모으고, 무진은 숨 한 번을 기다린다
+    { const m = (X(a) + X(e)) / 2 * .4, s = Math.sign(X(a) - X(e)) || 1; a.face = -s; e.face = s; a.aim = e.aim = 0; b.warp(a, m + s * 1.05); b.warp(e, m - s * 1.05); a.play('idleG', 0); e.play('idleC', 0); }   // 돌아서는 순간은 얼굴 컷 뒤에 숨긴다
     glowUp(b, e, 1.25); b.frame('faceB', { k: 1.2, cut: true, w: .6, hgt: .56 }); b.caption('맹주가 이 갑자의 내공을 남김없이 끌어올린다.', 2.6); e.play('charge', 0.2, 0.9); e.gather = true; e.express(0, 3, .9); b.stage.gust += 1.5; await b.real(1.1);
     b.frame('wide', { k: 2, cut: true, zoom: 1.12, pitch: -.06 }); for (let i = 0; i < 6; i++) b.after(i * .16, () => { if (b.dead) return; const s = i % 2 ? 1 : -1; b.flows.pillar(V(X(e) + s * (.35 + i * .13), 0, -.3 - R() * .5), RED, { h: 1.5 + R() * .4, w: .85, ttl: 1 }); b.crack(X(e) + s * .3 * i, -.1, 1.3); b.shake(.03 + i * .008); b.sfx('thud'); }); await b.real(1.5);
     b.flows.drop(); const ex = e.x; b.warp(e, ex + e.face * -1.5); b.frame('hero', { k: 2.5, cut: true, yaw: .35 * a.face }); a.play('focus', 0.3); await b.breath({ dur: 2.0, text: '눈 속에 이름은 없다. 다 내쉰다.' });
@@ -241,7 +254,7 @@ export const SCRIPTS = {
     await b.tween(.24, k => { a.x = x0 + (x1 - x0) * k; a.z = .36 * Math.sin(k * Math.PI); });
     a.dash = false; const p = V(X(e), .72, .3); b.slow(.02, 99); b.cuts(p, 1, { ink: true, color: 0x050505, s: 7, roll: -.22, ttl: .09 }); await b.real(1.25);   // 정적. 먹선만 남는다
     b.ink(false); b.scale = 1; b.slowT = 0; b.impactCut(2); b.breakSword(e, .4, { stick: [X(e) - dir * .85, .42] }); b.sfx('snap'); b.sfx('qi'); if (e.au) e.au.want = 0; e.au = null; e.play('stagger', 0.1, 0.7); a.play('stand', .4);
-    b.impact(p, { big: true, ring: true, tint: SKY, dir }); b.flows.dome(p, 0xffffff, { s0: .3, s1: 3.4, ttl: .8 }); b.shake(0.09); b.sfx('hit'); b.sfx('thud'); b.frame('wideR', { cut: true, k: 3 }); b.slow(.3, 1.4);
+    b.impact(p, { big: true, ring: true, tint: SKY, dir }); b.shake(0.09); b.sfx('hit'); b.sfx('thud'); b.frame('wideR', { cut: true, k: 3 }); b.slow(.3, 1.4);
     b.petals(V(X(e), .1), 90, { tile: TILE.snow, color: [1, 1, 1, .95], v: 2.6, r: 1.1, size: .045, ttl: 3, up: 1.3, grav: 1.1 });
     e.express(1, 2.4); await b.wait(.62); const kx = X(e);   // 무릎이 눈에 닿는다
     e.kneel(1, .5); await b.wait(.5); b.scale = 1; b.slowT = 0; e.meet = { at: () => V(X(e) + e.face * .34, .02, .2), a: .4, b: .3, tip: true, hold: true, lim: .9 }; b.dustSnow(kx, 46); b.sfx('thud'); b.shake(.05); b.punch(8); await b.real(.75);
@@ -262,7 +275,7 @@ export const TR = {
       "…숨을 센다. 하나. 둘. 셋.": "...Count your breaths. One. Two. Three.",
       "건너뛰기": "Skip",
       "걸음마다 눈이 녹아 김이 오른다. 내공 이 갑자.": "Snow melts to steam with every step. A hundred and twenty years of inner energy.",
-      "검을 댄 손목부터 어깨까지 얼어붙는다.": "From wrist to shoulder, my arm turns to ice.",
+      "검을 댄 손목부터 어깨까지 저려 온다.": "From wrist to shoulder, my arm goes numb.",
       "검이 닿지 않는다.": "The blade never reaches me.",
       "검이 부러졌다. 아버지의 검이.": "The sword broke. My father's sword.",
       "낙매무성": "Falling Plum, No Sound",

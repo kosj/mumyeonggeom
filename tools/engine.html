@@ -94,7 +94,7 @@ h1 span{display:inline-block;clip-path:inset(0 100% 0 0);animation:write 1.5s .3
 .scene::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(10,14,30,.5)),linear-gradient(180deg,transparent 52%,rgba(10,14,30,.45))}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @media (max-aspect-ratio:4/5){
-  .scene{bottom:auto;height:66%;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+  .scene{bottom:auto;height:82%;-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
   .layer.on img{animation:pan var(--kbd,32s) ease-in-out infinite alternate}
   :root{--fs:clamp(88px,12.5vh,124px)}
 }
@@ -139,7 +139,7 @@ h1 span{display:inline-block;clip-path:inset(0 100% 0 0);animation:write 1.5s .3
 @media (prefers-reduced-motion:no-preference){#game[data-mood=ang] .mood i[data-m=ang]{animation:throb 1.7s ease-in-out infinite}}
 @keyframes throb{50%{opacity:.5}}
 .burst{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-@media (max-aspect-ratio:4/5){.burst{bottom:auto;height:66%}}
+@media (max-aspect-ratio:4/5){.burst{bottom:auto;height:80%}}
 .burst b{position:absolute;display:block}
 .burst .sp{width:var(--z);height:var(--z);background:#fff7cf;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 6px #ffe9a0);opacity:0;animation:twinkle 1.4s ease-out forwards}
 @keyframes twinkle{0%{opacity:0;transform:scale(.2) rotate(0)}30%{opacity:1;transform:scale(1.1) rotate(25deg)}100%{opacity:0;transform:scale(.6) rotate(70deg) translateY(-10px)}}

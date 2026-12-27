@@ -107,14 +107,15 @@ export function makeSword(c = {}) {
     // 가까이서 보면 무늬 없는 회색 판이었다: 등줄 옆의 혈조(홈), 날을 따라 물결치는 담금질 무늬, 접쇠 결을 넣고, 반사가 하얗게 타 광선검처럼 보이지 않게 위를 자른다
     s.fragmentShader = `uniform vec3 uDark; uniform vec3 uLight; varying float vEdge; varying vec3 vBl;
       float bh(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); } float bn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(bh(i), bh(i + vec2(1, 0)), f.x), mix(bh(i + vec2(0, 1)), bh(i + vec2(1, 1)), f.x), f.y); }
-      ` + s.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', `float hz = vBl.z * 1000.0, wv = sin(hz * .085) * .05 + sin(hz * .19 + 1.3) * .03 + (bn(vec2(hz * .12, 3.0)) - .5) * .12;
-      vec3 bc = mix(uDark, uLight, .16 + .3 * vEdge); bc *= .9 + .2 * bn(vec2(hz * .05 + vEdge * 2.0, vEdge * 26.0 + bn(vec2(hz * .03, 7.0)) * 6.0));
-      bc = mix(bc, uLight, smoothstep(.62, .72, vEdge + wv) * .62); bc += uLight * .22 * smoothstep(.05, .0, abs(vEdge + wv - .66)); bc = mix(bc, vec3(1.0), smoothstep(.95, 1.0, vEdge) * .55);
-      bc *= 1.0 - .5 * smoothstep(.05, .02, abs(vEdge - .16)) * smoothstep(${(-L * .28).toFixed(4)}, ${(-L * .2).toFixed(4)}, vBl.z); vec4 diffuseColor = vec4( bc, opacity );`)
+      ` + s.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', `float aw = fwidth(vEdge) + fwidth(vBl.z) * 30.0, fine = 1.0 - smoothstep(.1, .34, aw);   // 멀어서 무늬가 화소보다 잘아지면 지운다(톱니처럼 일렁였다)
+      float hz = vBl.z * 1000.0, wv = fine * (sin(hz * .085) * .05 + sin(hz * .19 + 1.3) * .03 + (bn(vec2(hz * .12, 3.0)) - .5) * .12);
+      vec3 bc = mix(uDark, uLight, .16 + .3 * vEdge); bc *= mix(1.0, .9 + .2 * bn(vec2(hz * .05 + vEdge * 2.0, vEdge * 26.0 + bn(vec2(hz * .03, 7.0)) * 6.0)), fine);
+      bc = mix(bc, uLight, smoothstep(.62, .72, vEdge + wv) * .62); bc += uLight * .22 * fine * smoothstep(.05, .0, abs(vEdge + wv - .66)); bc = mix(bc, vec3(1.0), smoothstep(.95, 1.0, vEdge) * .55);
+      bc *= 1.0 - .5 * smoothstep(.05, .02, abs(vEdge - .16)) * smoothstep(${(-L * .28).toFixed(4)}, ${(-L * .2).toFixed(4)}, vBl.z); bc += uLight * .4 * fine * smoothstep(.05, .0, vEdge); vec4 diffuseColor = vec4( bc, opacity );`)
       .replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight / max(1.0, max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)) / 1.02);\n#include <opaque_fragment>');
   };
   const blade = new THREE.Mesh(bg, bm); blade.position.z = -(0.052 + L / 2);   // 칼날 뿌리 = 코등이 바로 앞(-0.052), 칼끝 = 예전 상자 칼의 칼끝 자리
-  const bo = outline(bg, 0.0014); bo.position.copy(blade.position);
+  const bo = outline(bg, 0.0009); bo.position.copy(blade.position);
   sw.add(blade, bo);
   // 코등이
   let guard;
@@ -174,13 +175,16 @@ function plumBranch(c) {
   const flower = new THREE.MeshPhongMaterial({ color: c.petal || 0xf7c9d4, shininess: 4, side: THREE.DoubleSide, emissive: 0x3a1620 });
   const white = new THREE.MeshPhongMaterial({ color: 0xfff3f5, shininess: 4, side: THREE.DoubleSide, emissive: 0x2a1a1c });
   const stamen = new THREE.MeshBasicMaterial({ color: 0xf2c94c });
-  const petalG = new THREE.CircleGeometry(0.0125, 12); petalG.scale(1, 0.85, 1); petalG.translate(0, 0.0125, 0);
+  const petalG = new THREE.CircleGeometry(0.0095, 14); petalG.translate(0, 0.0102, 0);   // 꽃잎: 끝이 살짝 파이고 숟가락처럼 오목하다. 안쪽은 붉고 끝은 밝다
+  { const P = petalG.attributes.position, cl = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i); const v = y / 0.0197, u = x / 0.0095; y -= 0.0022 * Math.max(0, v - .72) / .28 * (1 - Math.min(1, Math.abs(u) * 2.4)); P.setXYZ(i, x * (.72 + .5 * Math.sin(Math.min(1, v) * 2.4)), y, .0062 * v * v + .0045 * u * u - .0008); const k = .62 + .42 * Math.min(1, v * 1.25); cl[i * 3] = Math.min(1, k + .16); cl[i * 3 + 1] = k; cl[i * 3 + 2] = k + .04; } petalG.setAttribute('color', new THREE.BufferAttribute(cl, 3)); petalG.computeVertexNormals(); }
+  flower.vertexColors = white.vertexColors = true;
   const bloom = (at, size, mat, face) => {   // 꽃 한 송이: 꽃잎 다섯 장 + 노란 꽃술
     const f = new THREE.Group(); for (let k = 0; k < 5; k++) { const m = new THREE.Mesh(petalG, mat); m.rotation.z = k * Math.PI * 0.4; f.add(m); }
-    const d = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 6, 4), stamen); d.position.z = 0.002; f.add(d);
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.0028, 6, 4), stamen); d.position.z = 0.002; f.add(d);
     f.position.copy(at); f.scale.setScalar(size); f.lookAt(at.clone().add(face)); sw.add(f);
   };
-  const bud = (at, mat) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.0075, 8, 6), mat); m.scale.set(1, 1, 1.3); m.position.copy(at); sw.add(m); };
+  const budG = new THREE.SphereGeometry(0.0055, 8, 6); budG.setAttribute('color', new THREE.BufferAttribute(new Float32Array(budG.attributes.position.count * 3).fill(.86), 3));
+  const bud = (at, mat) => { const m = new THREE.Mesh(budG, mat); m.scale.set(1, 1, 1.3); m.position.copy(at); sw.add(m); };
   // 잔가지 둘
   for (const [u, dx, dy, l] of [[0.42, 1, 0.6, 0.11], [0.68, -0.8, 0.9, 0.09]]) {
     const o = curve.getPointAt(u), tw = new THREE.CatmullRomCurve3([o, o.clone().add(new THREE.Vector3(dx * l * 0.4, dy * l * 0.5, -l * 0.5)), o.clone().add(new THREE.Vector3(dx * l * 0.7, dy * l, -l))]);

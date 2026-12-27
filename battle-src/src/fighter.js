@@ -113,7 +113,7 @@ function softNormals(P16, sn, nor, idx, n, faceK) {
   const o = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const j = id[i] * 3, f = faceK[i], v = [0, 0, 0]; for (let q = 0; q < 3; q++) v[q] = nor[i * 3 + q] * (.3 * (1 - f) + .06 * f) + wide[j + q] * .7 * (1 - f) + a[j + q] * .94 * f; const l = Math.hypot(v[0], v[1], v[2]) || 1; for (let q = 0; q < 3; q++) o[i * 3 + q] = v[q] / l; } return o;
 }
 
-// 표정: b3d/face_*.webp(화남 | 놀람 | 눈감음, 알파 = 덮을 자리)를 묶인 자세의 앞면에서 곧게 비춰 얼굴 위에 얹는다.
+// 표정: b3d/face_*.webp(화남 | 놀람 | 눈감음 | 평상시, 알파 = 덮을 자리)를 묶인 자세의 앞면에서 곧게 비춰 얼굴 위에 얹는다.
 // 비추는 상자의 아래 끝(머리뼈에서, 모델 좌표)과 반너비. 만든 상자와 같아야 눈·입이 제자리에 온다
 const FACE_W = .036, FACE_LO = { mj: -.018, bh: -.0115, ng: .019, mask: .006 };
 // 앞머리·코에 가린 뒤쪽 면에는 칠하지 않는다: 앞에서 본 깊이를 성긴 칸에 재어, 가장 앞에 있는 정점만 받는다
@@ -169,9 +169,10 @@ export class Fighter {
       if (fc) sh.vertexShader = 'attribute vec3 aFace; varying vec3 vFace;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vFace = aFace;');
       // 테두리빛: 빛이 오는 쪽 가장자리만 가늘게 밝힌다. 천 색에 비례하므로 어두운 바지·머리에 살색·하늘색 조각이 찍히지 않는다
       if (fc) sh.fragmentShader = 'varying vec3 vFace; uniform sampler2D uFace; uniform vec4 uEx;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
- vec2 fq = clamp(vFace.xy, .004, .996); fq.x /= 3.0; float fz = vFace.z * step(.001, vFace.x) * step(vFace.x, .999) * step(.001, vFace.y) * step(vFace.y, .999); vec2 fdx = dFdx(vFace.xy) * vec2(.3333, 1.0), fdy = dFdy(vFace.xy) * vec2(.3333, 1.0);
- if (fz > 0.0) for (int k = 0; k < 3; k++) { float w = (k == 0 ? uEx.x : k == 1 ? uEx.y : uEx.z) * fz; if (w > .003) { vec4 e = textureGrad(uFace, fq + vec2(float(k) / 3.0, 0.0), fdx, fdy); diffuseColor.rgb = mix(diffuseColor.rgb, e.rgb, w * e.a); } }`).replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * uEx.w * vFace.z;\n#include <opaque_fragment>');
-      sh.fragmentShader = 'uniform vec3 uRim, uRimD; uniform vec4 uFl;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'float fr = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); float rs = clamp(dot(normal, uRimD) * .8 + .35, 0.0, 1.0); float rl = dot(diffuseColor.rgb, vec3(.3, .59, .11)); outgoingLight += uRim * diffuseColor.rgb * (.25 + .85 * smoothstep(.02, .3, rl)) * smoothstep(.46, .82, fr * rs + fr * fr * .1); outgoingLight += uFl.rgb * uFl.w * (diffuseColor.rgb * 1.5 + .06 + fr * fr * .9);\n#include <opaque_fragment>'); }; this.mat.onBeforeCompile = shade(0); this.mat.customProgramCacheKey = () => 'body' + (opt.face ? 1 : 0) + (ink ? 1 : 0);
+ vec2 fq = clamp(vFace.xy, .004, .996); fq.x /= 4.0; float fz = vFace.z * step(.001, vFace.x) * step(vFace.x, .999) * step(.001, vFace.y) * step(vFace.y, .999); vec2 fdx = dFdx(vFace.xy) * vec2(.25, 1.0), fdy = dFdy(vFace.xy) * vec2(.25, 1.0);
+ if (fz > 0.0) { vec4 n0 = textureGrad(uFace, fq + vec2(.75, 0.0), fdx, fdy); diffuseColor.rgb = mix(diffuseColor.rgb, n0.rgb, fz * n0.a); }
+ if (fz > 0.0) for (int k = 0; k < 3; k++) { float w = (k == 0 ? uEx.x : k == 1 ? uEx.y : uEx.z) * fz; if (w > .003) { vec4 e = textureGrad(uFace, fq + vec2(float(k) * .25, 0.0), fdx, fdy); diffuseColor.rgb = mix(diffuseColor.rgb, e.rgb, w * e.a); } }`).replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * uEx.w * vFace.z;\n#include <opaque_fragment>');
+      sh.fragmentShader = 'uniform vec3 uRim, uRimD; uniform vec4 uFl;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'float fr = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); float rs = clamp(dot(normal, uRimD) * .8 + .35, 0.0, 1.0); float rl = dot(diffuseColor.rgb, vec3(.3, .59, .11)); outgoingLight += uRim * diffuseColor.rgb * (.25 + .85 * smoothstep(.02, .3, rl)) * smoothstep(.46, .82, fr * rs + fr * fr * .1) * (dot(vNormal, vViewPosition) < 0.0 ? .12 : 1.0); { float pk = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (pk > .98) outgoingLight *= (.98 + (1.0 - exp(-(pk - .98) * 1.6)) * .16) / pk; } outgoingLight += uFl.rgb * uFl.w * (diffuseColor.rgb * 1.5 + .06 + fr * fr * .9);\n#include <opaque_fragment>'); }; this.mat.onBeforeCompile = shade(0); this.mat.customProgramCacheKey = () => 'body' + (opt.face ? 1 : 0) + (ink ? 1 : 0);
     this.mesh = new THREE.SkinnedMesh(g, this.mat); this.mesh.bind(this.skeleton, new THREE.Matrix4()); this.mesh.frustumCulled = false;
     this.root.add(this.mesh);
     // 윤곽선·그림자는 삼각형을 줄인 판으로(정점은 함께 쓴다)
@@ -383,12 +384,14 @@ export class Fighter {
   }
   // 받을 채비(rdT = 1: 상대가 칼을 드는 동안): 무릎을 굽혀 골반을 낮추고, 칼은 상대의 칼끝을 느슨하게 좇는다. 닿기 직전까지 선 자세로 굳어 있지 않게
   ready(dt) {
-    const off = this.swing || this.down || this.kn > .001 || this.dash || ['fall', 'roll', 'hop', 'heavy', 'reel', 'hit', 'stagger'].includes(this.curName); this.rd = (this.rd || 0) + ((this.rdT && !off ? 1 : 0) - (this.rd || 0)) * (1 - Math.exp(-dt * (off ? 14 : 7))); if (this.rd < .01) return;
+    const off = this.swing || this.down || this.kn > .001 || this.dash || ['fall', 'roll', 'hop', 'heavy', 'reel', 'hit', 'stagger'].includes(this.curName); const gp = this.foe && this.foe.root.visible && !this.foe.down ? Math.abs(this.foe.x + this.foe.kx - this.x - this.kx) : 9, nr = !this.meet && /^idle/.test(this.curName) && gp < 1.7; this.rd = (this.rd || 0) + (((this.rdT || nr) && !off ? 1 : 0) - (this.rd || 0)) * (1 - Math.exp(-dt * (off ? 14 : 7))); if (this.rd < .01) return;
     const B = this.bone, V = THREE.Vector3, sc = this.root.scale.x || 1, P = n => new V().setFromMatrixPosition(B[n].matrixWorld), idle = /^idle|^stand$|^focus$/.test(this.curName);
     const f0 = ['Left', 'Right'].map(n => P(n + 'Foot')), k0 = ['Left', 'Right'].map(n => P(n + 'Leg')); this.lean.position.y -= (idle ? .05 : .025) * this.rd; this.lean.position.z = -(idle ? .05 : .02) * this.rd; this.lean.updateMatrixWorld(true);
     ['Left', 'Right'].forEach((n, i) => { if (f0[i].y > this.y + .14 * sc) return; const a = P(n + 'UpLeg'); this.leg(B[n + 'UpLeg'], B[n + 'Leg'], B[n + 'Foot'], f0[i], k0[i].sub(a).add(new V(this.face * .2 * sc, 0, 0))); }); this.keep(/^(Left|Right)(UpLeg|Leg|Foot)$/);
     const F = this.foe; if (!idle || !F || this.meet || !this.sword.visible || !F.sword.visible) return;
     const o = P('RightArm'), m = new V(0, 0, -this.swordLen * .3).applyMatrix4(this.blade.matrixWorld), t = F.tip.clone(); t.x = o.x + this.face * Math.max(.25, (t.x - o.x) * this.face); t.y = Math.max(o.y - .3, Math.min(o.y + .28, t.y)); this.turn(B.RightArm, m.sub(o), t.sub(o), .5 * this.rd, .75); this.keep(/^RightArm$/);
+    // 상대가 칼 길이 안에 있으면 칼끝을 세운다: 겨눈 칼이 상대 배에 꽂힌 채 서 있던 것
+    if (gp < 1.7) { const w = P('RightHand'), tp = new V(0, 0, -this.swordLen / 2).applyMatrix4(this.blade.matrixWorld).sub(w), u = Math.min(1, (1.7 - gp) / .45); this.turn(B.RightHand, tp, new V(this.face * (.75 - .35 * u), .35 + .75 * u, .12), this.rd * (.45 + .55 * u), 1.25); this.keep(/^RightHand$/); }
   }
   // 나가떨어지는 몸: 팔다리가 날아가는 반대쪽(fling.d)으로 끌리며 벌어진다. fling = { d: 세계 방향, k: 세기 }
   flung() {
