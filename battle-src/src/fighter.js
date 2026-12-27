@@ -192,15 +192,16 @@ export class Fighter {
   shroud(color, hot, amp = .6) {
     const U = this.shU = { uAmp: { value: amp }, uK: { value: 0 }, uT: { value: 0 }, uHot: { value: new THREE.Color(hot) } }, m = new THREE.MeshBasicMaterial({ color, side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     m.onBeforeCompile = s => { Object.assign(s.uniforms, U); const N = 'float hh(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); } float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(hh(i), hh(i + vec3(1,0,0)), f.x), mix(hh(i + vec3(0,1,0)), hh(i + vec3(1,1,0)), f.x), f.y), mix(mix(hh(i + vec3(0,0,1)), hh(i + vec3(1,0,1)), f.x), mix(hh(i + vec3(0,1,1)), hh(i + vec3(1,1,1)), f.x), f.y), f.z); }\n';
-      s.vertexShader = 'attribute vec3 aSN; uniform float uK, uT; varying vec3 vSP; varying float vRise;\n' + N + s.vertexShader.replace('#include <project_vertex>', `vec4 sn = vec4(aSN, 0.0);
+      s.vertexShader = 'attribute vec3 aSN; uniform float uK, uT; varying vec3 vSP; varying float vRise, vFc;\n' + N + s.vertexShader.replace('#include <project_vertex>', `vec4 sn = vec4(aSN, 0.0);
         #ifdef USE_SKINNING
           sn = skinMatrix * vec4(aSN, 0.0);
         #endif
         float q = vn(transformed * vec3(9.0, 5.0, 9.0) + vec3(20.0, 20.0 - uT * 5.0, 20.0)), q2 = vn(transformed * vec3(21.0, 11.0, 21.0) + vec3(40.0, 40.0 - uT * 9.0, 40.0)); vRise = q;
         transformed += normalize(sn.xyz + 1e-5) * (.006 + .040 * q * q + .014 * q2) * min(uK, 1.4) + vec3(0.0, (.02 + .16 * q * q * q2) * uK, 0.0); vSP = transformed;
         #include <project_vertex>
+        vFc = dot(normalize((modelViewMatrix * vec4(sn.xyz, 0.0)).xyz + 1e-5), normalize(mvPosition.xyz));
         gl_Position.z += .012 * gl_Position.w / max(1.0, -mvPosition.z);`);
-      s.fragmentShader = 'uniform float uK, uT, uAmp; uniform vec3 uHot; varying vec3 vSP; varying float vRise;\n' + N + s.fragmentShader.replace('#include <opaque_fragment>', 'float n = vn(vSP * vec3(16.0, 7.0, 16.0) + vec3(9.0, 60.0 - uT * 7.0, 9.0)); float al = smoothstep(.25, .75, n + .25) * (1.0 - vRise * .55) * min(uK, 1.3); outgoingLight = mix(uHot, diffuse, smoothstep(.15, .6, vRise)) * al * uAmp; diffuseColor.a = 1.0;\n#include <opaque_fragment>'); };
+      s.fragmentShader = 'uniform float uK, uT, uAmp; uniform vec3 uHot; varying vec3 vSP; varying float vRise, vFc;\n' + N + s.fragmentShader.replace('#include <opaque_fragment>', 'float n = vn(vSP * vec3(16.0, 7.0, 16.0) + vec3(9.0, 60.0 - uT * 7.0, 9.0)); float al = smoothstep(.25, .75, n + .25) * (1.0 - vRise * .55) * min(uK, 1.3) * smoothstep(.02, .5, vFc) * 1.35; outgoingLight = mix(uHot, diffuse, smoothstep(.15, .6, vRise)) * al * uAmp; diffuseColor.a = 1.0;\n#include <opaque_fragment>'); };
     const q = this.shell = new THREE.SkinnedMesh(this.outline.geometry, m); q.bind(this.skeleton, new THREE.Matrix4()); q.frustumCulled = false; q.renderOrder = 2; q.visible = false; this.root.add(q); return U;
   }
   setClips(clips) {
