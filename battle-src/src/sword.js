@@ -3,6 +3,7 @@
 //  - dao(도): 외날, 살짝 휜 넓은 칼날(끝 쪽이 더 넓다), 두꺼운 칼등, 원반 코등이. 남궁혁의 넓은 도.
 // 좌표: 칼날은 -z 쪽으로 뻗고(코등이 z = -0.05), 날은 ±y(도는 +y가 날), 두께는 x. 예전 상자 칼과 같은 자리라 쥠새·칼끝 계산이 그대로다.
 import * as THREE from 'three';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const C = v => new THREE.Color(v);
 const mix = (a, b, k) => C(a).lerp(C(b), k);
@@ -74,10 +75,10 @@ function jianGuard(gw, depth) {
   s.moveTo(-gw, -0.010); s.quadraticCurveTo(-gw * 0.55, 0.004, 0, 0.012); s.quadraticCurveTo(gw * 0.55, 0.004, gw, -0.010);
   s.quadraticCurveTo(gw * 0.98, -0.019, gw * 0.82, -0.014); s.quadraticCurveTo(gw * 0.4, -0.004, 0, -0.012);
   s.quadraticCurveTo(-gw * 0.4, -0.004, -gw * 0.82, -0.014); s.quadraticCurveTo(-gw * 0.98, -0.019, -gw, -0.010);
-  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.0015, bevelSegments: 2, curveSegments: 10 });
+  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.0015, bevelSegments: 3, curveSegments: 26 });
   // 모양의 (x, y, 밀기) → 칼의 (y, z, x)
   g.applyMatrix4(new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1)); g.translate(-depth / 2, 0, 0);
-  return g;
+  return toCreasedNormals(g, .7);   // 굽은 면이 계단처럼 각지지 않게
 }
 
 // 끈을 비스듬히 감은 손잡이 무늬
@@ -102,8 +103,15 @@ export function makeSword(c = {}) {
   const bm = new THREE.MeshPhongMaterial({ color: 0xffffff, flatShading: true, shininess: 95, specular: c.ink ? 0x8070a0 : 0xe8f0ff, emissive: mix(steel, 0x000000, 0.82) });
   bm.onBeforeCompile = s => {
     s.uniforms.uDark = { value: dark }; s.uniforms.uLight = { value: light };
-    s.vertexShader = 'attribute float edge; varying float vEdge;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vEdge = edge;');
-    s.fragmentShader = 'uniform vec3 uDark; uniform vec3 uLight; varying float vEdge;\n' + s.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 diffuseColor = vec4( mix(uDark, uLight, smoothstep(0.15, 0.95, vEdge)), opacity );');
+    s.vertexShader = 'attribute float edge; varying float vEdge; varying vec3 vBl;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vEdge = edge; vBl = position;');
+    // 가까이서 보면 무늬 없는 회색 판이었다: 등줄 옆의 혈조(홈), 날을 따라 물결치는 담금질 무늬, 접쇠 결을 넣고, 반사가 하얗게 타 광선검처럼 보이지 않게 위를 자른다
+    s.fragmentShader = `uniform vec3 uDark; uniform vec3 uLight; varying float vEdge; varying vec3 vBl;
+      float bh(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); } float bn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(bh(i), bh(i + vec2(1, 0)), f.x), mix(bh(i + vec2(0, 1)), bh(i + vec2(1, 1)), f.x), f.y); }
+      ` + s.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', `float hz = vBl.z * 1000.0, wv = sin(hz * .085) * .05 + sin(hz * .19 + 1.3) * .03 + (bn(vec2(hz * .12, 3.0)) - .5) * .12;
+      vec3 bc = mix(uDark, uLight, .16 + .3 * vEdge); bc *= .9 + .2 * bn(vec2(hz * .05 + vEdge * 2.0, vEdge * 26.0 + bn(vec2(hz * .03, 7.0)) * 6.0));
+      bc = mix(bc, uLight, smoothstep(.62, .72, vEdge + wv) * .62); bc += uLight * .22 * smoothstep(.05, .0, abs(vEdge + wv - .66)); bc = mix(bc, vec3(1.0), smoothstep(.95, 1.0, vEdge) * .55);
+      bc *= 1.0 - .5 * smoothstep(.05, .02, abs(vEdge - .16)) * smoothstep(${(-L * .28).toFixed(4)}, ${(-L * .2).toFixed(4)}, vBl.z); vec4 diffuseColor = vec4( bc, opacity );`)
+      .replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight / max(1.0, max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)) / 1.02);\n#include <opaque_fragment>');
   };
   const blade = new THREE.Mesh(bg, bm); blade.position.z = -(0.052 + L / 2);   // 칼날 뿌리 = 코등이 바로 앞(-0.052), 칼끝 = 예전 상자 칼의 칼끝 자리
   const bo = outline(bg, 0.0014); bo.position.copy(blade.position);
@@ -149,6 +157,7 @@ export function makeSword(c = {}) {
   return { group: sw, blade, len, L, anchor, snap, tassel: c.tassel === undefined ? (kind === 'jian' ? 0xa8261c : null) : c.tassel };
 }
 
+// 가지: bare 면 마른 나뭇가지(첫 수련 때 주워 온 것), 아니면
 // 매화 가지(낙매무성 수련): 부러진 검 대신 든 가지. 굽은 줄기, 잔가지 둘, 매화 몇 송이와 봉오리.
 // 칼끝 계산이 칼과 같게 되도록 보이지 않는 blade 를 칼날 자리에 둔다
 function plumBranch(c) {
@@ -175,12 +184,12 @@ function plumBranch(c) {
   // 잔가지 둘
   for (const [u, dx, dy, l] of [[0.42, 1, 0.6, 0.11], [0.68, -0.8, 0.9, 0.09]]) {
     const o = curve.getPointAt(u), tw = new THREE.CatmullRomCurve3([o, o.clone().add(new THREE.Vector3(dx * l * 0.4, dy * l * 0.5, -l * 0.5)), o.clone().add(new THREE.Vector3(dx * l * 0.7, dy * l, -l))]);
-    const tg = branch(tw, 0.005, 0.0016, 10); sw.add(new THREE.Mesh(tg, bark)); bloom(tw.getPointAt(1), 1.05, flower, new THREE.Vector3(dx, dy, 0.2)); bud(tw.getPointAt(0.55), flower);
+    const tg = branch(tw, 0.005, 0.0016, 10); sw.add(new THREE.Mesh(tg, bark)); if (c.bare) continue; bloom(tw.getPointAt(1), 1.05, flower, new THREE.Vector3(dx, dy, 0.2)); bud(tw.getPointAt(0.55), flower);
   }
-  for (const [u, sz, side, m] of [[0.24, 1.0, [0.9, -0.3], white], [0.38, 0.85, [-0.6, -0.7], flower], [0.55, 1.05, [-0.7, 0.6], flower], [0.66, 0.8, [0.8, -0.5], white], [0.8, 0.95, [0.6, 0.8], white], [0.93, 0.8, [-0.4, 0.9], flower]]) {
+  if (!c.bare) for (const [u, sz, side, m] of [[0.24, 1.0, [0.9, -0.3], white], [0.38, 0.85, [-0.6, -0.7], flower], [0.55, 1.05, [-0.7, 0.6], flower], [0.66, 0.8, [0.8, -0.5], white], [0.8, 0.95, [0.6, 0.8], white], [0.93, 0.8, [-0.4, 0.9], flower]]) {
     const o = curve.getPointAt(u); bloom(o.clone().add(new THREE.Vector3(side[0] * 0.011, side[1] * 0.011, 0)), sz, m, new THREE.Vector3(side[0], side[1], 0.3));
   }
-  bud(curve.getPointAt(0.18).add(new THREE.Vector3(0.006, 0.004, 0)), flower); bud(curve.getPointAt(0.99), flower);
+  if (!c.bare) bud(curve.getPointAt(0.18).add(new THREE.Vector3(0.006, 0.004, 0)), flower); if (!c.bare) bud(curve.getPointAt(0.99), flower);
   const blade = new THREE.Object3D(); blade.position.z = -(0.052 + L / 2); sw.add(blade);
   const anchor = new THREE.Object3D(); anchor.position.z = 0.072; sw.add(anchor);
   return { group: sw, blade, len, L, anchor, tassel: null, snap: null };

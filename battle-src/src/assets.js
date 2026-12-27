@@ -26,6 +26,7 @@ export function loader(BASE) {
     }
     return Object.assign(h, { pos, uv, jo, we, nor, idx: I }, cloth ? { cloth, lodL: L[0], lodS: L[1] } : {});
   });
+  const face = m => once('f:' + m, () => new THREE.TextureLoader().loadAsync(BASE + 'face_' + m + '.webp').catch(() => null));   // 표정 덧그림(없으면 표정만 없다)
   const texture = m => once('t:' + m, () => new THREE.TextureLoader().loadAsync(BASE + m + '.webp'));
   const clips = () => once('clips', async () => {
     const [h, ref] = await Promise.all([getJSON(BASE + 'clips.json'), model('mj')]);
@@ -42,5 +43,5 @@ export function loader(BASE) {
     }
     return buildClips(pack, ref.rest[0]);
   });
-  return { model, texture, clips };
+  return { face, model, texture, clips };
 }

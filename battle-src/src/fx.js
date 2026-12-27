@@ -89,11 +89,11 @@ export class Arcs {   // 검광: 휘두르는 칼끝 바로 뒤를 따라가는 
       // 가로(vU.x): 0 꼬리 → 1 칼끝. 세로(vU.y): 0 칼날 안쪽 → 1 칼끝 바깥. 바깥 심은 하얗게 타고(HDR), 안쪽은 마른 붓결이 성기게 남는다. uE = 스러지는 정도, uDark = 먹빛 검
       fragmentShader: `uniform vec3 uC; uniform float uA, uG, uE, uDark, uS; uniform sampler2D map; varying vec2 vU;
         void main(){ float x = clamp(vU.x, 0.0, 1.0), y = clamp(vU.y, 0.0, 1.0); float b = texture2D(map, vec2(x * .55 + uS, y)).r, al = pow(x, 1.25);
-          float edge = 1.0 - smoothstep(.94, 1.0, y), core = exp(-pow((y - .9) / .055, 2.0)) * smoothstep(0.0, .45, x), body = smoothstep(.02, .85, y) * edge;
+          float edge = 1.0 - smoothstep(.94, 1.0, y), core = exp(-pow((y - .9) / .055, 2.0)) * smoothstep(0.0, .45, x), body = smoothstep(.3, .92, y) * edge;
           float br = smoothstep(.18 + (1.0 - x) * .5 + uE, .55 + (1.0 - x) * .4 + uE, b + y * .28 + x * .18);
           float w = body * br * al * (1.0 - uE), k = core * al * (1.0 - uE * uE);
-          vec3 lit = uC * w * .42 * uG + mix(uC, vec3(1.0), .7) * k * 1.35 * uG; float ink = uDark * clamp(w * 1.5, 0.0, 1.0);
-          gl_FragColor = vec4(mix(lit, vec3(.012, .008, .02) * ink + uC * (k * 1.5 + w * (1.0 - br) * .3) * uG, uDark) * uA, clamp(mix(w * .42 + k * .5, ink * .92, uDark), 0.0, 1.0) * uA); }` }));
+          vec3 lit = uC * w * .26 * uG + mix(uC, vec3(1.0), .7) * k * 1.4 * uG; float ink = uDark * clamp(w * 1.5, 0.0, 1.0);
+          gl_FragColor = vec4(mix(lit, vec3(.012, .008, .02) * ink + uC * (k * 1.5 + w * (1.0 - br) * .3) * uG, uDark) * uA, clamp(mix(w * .2 + k * .5, ink * .74, uDark), 0.0, 1.0) * uA); }` }));
   }
   // pts: 시간순 [{t: 동작 시각, o: 칼끝 바깥, i: 칼날 안쪽}] (인물 좌표), stop: 머리가 멈추는 동작 시각(막히면 닿는 순간)
   add(f, clip, pts, o = {}) {
@@ -111,7 +111,7 @@ export class Arcs {   // 검광: 휘두르는 칼끝 바로 뒤를 따라가는 
       // 지금 동작 시각. 다른 동작으로 바뀌었으면(밀려남 등) 시계만 흘려 꼬리가 줄어들며 사라지게
       it.tau = f.curName === it.clip && f.cur ? f.cur.time : it.tau + dt; const head = Math.min(it.tau, it.stop, P[P.length - 1].t);
       // 머리가 멈춘 뒤에는 꼬리를 거두면서 붓결대로 스러진다: 칼은 지나갔는데 밝은 띠가 허공에 굳어 있지 않게
-      if (it.tau > head + 1e-4) it.e += dt / .2; it.mesh.material.uniforms.uE.value = Math.min(1, it.e);
+      if (it.tau > head + 1e-4 || f.curName === it.clip && f.cur && f.cur.paused) it.e += dt / .2; it.mesh.material.uniforms.uE.value = Math.min(1, it.e);
       const start = Math.max(P[0].t, it.tau - it.tail, it.tau > head ? head - it.tail + (it.tau - head) * 1.2 : -1);
       if (start >= head - 1e-4 || it.e >= 1) { if (it.tau > P[0].t + .01) { this.scene.remove(it.mesh); it.mesh.geometry.dispose(); this.pool.push(it.mesh.material); this.items.splice(k, 1); } else it.mesh.geometry.setDrawRange(0, 0); continue; }
       const at = t => { let j = 0; while (j < P.length - 2 && P[j + 1].t < t) j++; const a = P[j], b = P[j + 1], u = Math.max(0, Math.min(1, (t - a.t) / ((b.t - a.t) || 1))); return [a.o.clone().lerp(b.o, u), a.i.clone().lerp(b.i, u)]; };
@@ -187,7 +187,7 @@ export class Flows {
   }
   // 검강 한 줄기: 백홍관일. 심은 희게 타고 가장자리는 금빛으로 풀린다
   lance(p0, p1, col, o = {}) {
-    const m = this.mk('void main(){ float x = vU.x, y = abs(vU.y - .5) * 2.0; float hd = min(1.0, uK * 5.0), fo = 1.0 - smoothstep(.35, 1.0, uK); float n = nn(vec2(x * 7.0 - uT * 16.0, vU.y * 5.0)), taper = smoothstep(0.0, .16, x) * (1.0 - smoothstep(.86, 1.0, x)); float w = (.5 + n * .3) * taper * fo; float core = 1.0 - smoothstep(w * .22, w * .4 + .001, y), body = 1.0 - smoothstep(w * .35, w + .001, y); float a = smoothstep(hd, hd - .04, x); float s = smoothstep(.45, .8, texture2D(map, vec2(x * 1.4 - uT * 3.0, vU.y)).r + .2) * (1.0 - y) * fo; gl_FragColor = vec4((vec3(1.0, .98, .92) * core * 3.2 + uC * body * 1.5 + uC * s * .6) * a, (core * .5 + body * .2) * a); }'); m.uniforms.uC.value.set(col);
+    const m = this.mk('void main(){ float x = vU.x, y = abs(vU.y - .5) * 2.0; float hd = min(1.0, uK * 5.0), fo = 1.0 - smoothstep(.35, 1.0, uK); float n = nn(vec2(x * 7.0 - uT * 16.0, vU.y * 5.0)), taper = smoothstep(0.0, .16, x) * (1.0 - smoothstep(.86, 1.0, x)); float w = (.5 + n * .3) * taper * fo; float core = 1.0 - smoothstep(w * .22, w * .4 + .001, y), body = 1.0 - smoothstep(w * .35, w + .001, y); float a = smoothstep(hd, hd - .04, x); float s = smoothstep(.45, .8, texture2D(map, vec2(x * 1.4 - uT * 3.0, vU.y)).r + .2) * (1.0 - y) * fo; gl_FragColor = vec4((vec3(1.0, .96, .86) * core * 1.9 + uC * body * 1.3 + uC * s * .6) * a, (core * .5 + body * .2) * a); }'); m.uniforms.uC.value.set(col);
     const d = p1.clone().sub(p0), L = d.length(), g = new THREE.PlaneGeometry(L, o.w || .75, 1, 1), M = new THREE.Mesh(g, m); M.position.copy(p0).lerp(p1, .5); M.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), d.normalize()); const X = new THREE.Mesh(g, m); X.rotation.x = Math.PI / 2; X.frustumCulled = false; X.renderOrder = 6; M.add(X);
     this.push(M, o.ttl || .55, k => { m.uniforms.uK.value = k; });
   }
@@ -198,9 +198,9 @@ export class Flows {
   }
   // 몸을 감싼 기운: 인물 뒤에 붙어 다니는 불꽃 판. k 로 세기를 바꾼다
   aura(f, col, col2) {
-    const m = this.mk('void main(){ vec2 p = vec2(vU.x * 2.0 - 1.0, vU.y); float n = nn(vec2(p.x * 3.2, p.y * 3.0 - uT * 2.3)) * .6 + nn(vec2(p.x * 7.5 + 3.0, p.y * 6.5 - uT * 4.1)) * .4; float w = .62 * sqrt(max(0.0, 1.0 - p.y)) * (.72 + .28 * smoothstep(0.0, .15, p.y)) + (n - .5) * .5 * p.y; float d = abs(p.x) - w; float edge = exp(-abs(d) * 9.0) * smoothstep(.98, .5, p.y + (1.0 - n) * .4), in_ = smoothstep(0.0, -.35, d) * smoothstep(1.0, .3, p.y); float a = (edge * (.55 + n * .8) + in_ * n * .35) * smoothstep(0.0, .06, p.y) * uK; gl_FragColor = vec4(mix(uC2, uC, smoothstep(.25, .8, n)) * a * 1.5, a * .3); }'); m.uniforms.uC.value.set(col); m.uniforms.uC2.value.set(col2 || col);
+    const m = this.mk('void main(){ vec2 p = vec2(vU.x * 2.0 - 1.0, vU.y); float n = nn(vec2(p.x * 3.2, p.y * 3.0 - uT * 2.3)) * .6 + nn(vec2(p.x * 7.5 + 3.0, p.y * 6.5 - uT * 4.1)) * .4; float w = .46 * sqrt(max(0.0, 1.0 - p.y)) * (.72 + .28 * smoothstep(0.0, .15, p.y)) + (n - .5) * .5 * p.y; float d = abs(p.x) - w; float edge = exp(-abs(d) * 9.0) * smoothstep(.98, .5, p.y + (1.0 - n) * .4), in_ = smoothstep(0.0, -.35, d) * smoothstep(1.0, .3, p.y); float a = (edge * n * n * .8 + in_ * n * .4) * smoothstep(0.0, .06, p.y) * uK; gl_FragColor = vec4(mix(uC2, uC, smoothstep(.25, .8, n)) * a * 1.5, a * .3); }'); m.uniforms.uC.value.set(col); m.uniforms.uC2.value.set(col2 || col);
     const g = new THREE.PlaneGeometry(1.05, 1.75); g.translate(0, .84, 0); const M = new THREE.Mesh(g, m); const it = { k: 0, want: 0 };
-    this.push(M, 1e9, (k, dt) => { it.k += (it.want - it.k) * (1 - Math.exp(-5 * dt)); m.uniforms.uK.value = it.k * .5; M.visible = it.k > .01; if (f.shU) { f.shU.uK.value = it.k; f.shU.uT.value = this.t.value; f.shell.visible = it.k > .02; } if (!this.cam) return; const a = Math.atan2(this.cam.position.x - f.x, this.cam.position.z - f.z), s = f.conf.scale; M.scale.setScalar(s); M.rotation.y = a; M.position.set(f.x + f.kx - Math.sin(a) * .16, 0, f.z - Math.cos(a) * .16); }); this.items[this.items.length - 1].mesh.renderOrder = 1; return it;
+    this.push(M, 1e9, (k, dt) => { it.k += (it.want - it.k) * (1 - Math.exp(-5 * dt)); m.uniforms.uK.value = it.k * .5; M.visible = it.k > .01; if (f.shU) { f.shU.uK.value = it.k; f.shU.uT.value = this.t.value; f.shell.visible = it.k > .02; } if (!this.cam) return; const a = Math.atan2(this.cam.position.x - f.x, this.cam.position.z - f.z), s = f.conf.scale; M.scale.setScalar(s * 1.12); M.rotation.y = a; M.position.set(f.x + f.kx - Math.sin(a) * .7, 0, f.z - Math.cos(a) * .7);   /* 상대보다 뒤에 둔다: 앞에 서면 상대가 금빛으로 물든다 */ }); this.items[this.items.length - 1].mesh.renderOrder = 1; return it;
   }
   // 둥글게 퍼지는 기의 막
   dome(p, col, o = {}) {
