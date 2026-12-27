@@ -107,6 +107,11 @@ h1 span{display:inline-block;clip-path:inset(0 100% 0 0);animation:write 1.5s .3
   .scene .layer.on img{animation-name:pan2}
 }}
 @keyframes pan2{from{transform:translateX(calc(var(--pa0,.22)*100cqw - var(--pa0,.22)*100%)) scale(1.02)}to{transform:translateX(calc(var(--pa1,.78)*100cqw - var(--pa1,.78)*100%)) scale(1.06)}}
+/* 살아 있는 배경(tools/ext/live.js): 캔버스가 그림을 대신 그리는 동안 아래 그림은 그리지 않는다 */
+#live{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+#live.on{opacity:1}
+.scene.lv .layer,#title.lv .cover,.ending.lv .bgi{visibility:hidden}
+.scene.lv .layer img,#title.lv .cover,.ending.lv .bgi{animation-play-state:paused}
 /* 전투(불투명한 전체 화면) 중에는 뒤의 장면·입자·스탠딩을 그리지 않는다 */
 #game.battling .scene,#game.battling #fx{visibility:hidden}
 #game.battling .layer img{animation-play-state:paused}
@@ -275,6 +280,13 @@ html[lang=en] .book p{font-size:clamp(23px,3.2vh,30px)}
 /* 엔딩 */
 .ending{position:absolute;inset:0;z-index:9;overflow:hidden;background:var(--night);color:var(--paper);cursor:default}
 .ending .bgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;animation:kb 50s ease-in-out infinite alternate}
+.ending #live{opacity:.42;transition:opacity 1.6s ease}
+.ending .bgi{transition:opacity 1.6s ease}
+.ending.pre #live,.ending.pre .bgi{opacity:1}
+.ending.pre .polaroid,.ending.pre .rollwin,.ending.pre .endbtns{display:none}
+.ending .ebig{position:absolute;left:0;right:0;bottom:calc(9% + var(--safe-b));z-index:1;text-align:center;font-family:var(--display);font-size:clamp(34px,6vw,78px);line-height:1.15;padding:0 24px;text-wrap:balance;color:#f8f1e2;text-shadow:0 2px 30px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.7),0 0 3px rgba(0,0,0,.6);opacity:0;transition:opacity .8s;pointer-events:none}
+.ending.pre .ebig{animation:ebig 5.4s 1.5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ebig{0%{opacity:0;letter-spacing:.3em;filter:blur(10px)}28%{opacity:1;letter-spacing:.06em;filter:blur(0)}86%{opacity:1}100%{opacity:0;letter-spacing:.03em}}
 .ending canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ending .etag{position:absolute;left:50%;top:calc(2% + var(--safe-t));transform:translateX(-50%);font-size:13px;letter-spacing:.42em;color:var(--lamp);white-space:nowrap;opacity:0;animation:fadein .8s 1.4s forwards;z-index:1}
 .roll .hint{font-size:15px;color:var(--lamp);max-width:440px;line-height:1.7;padding:0 16px}
@@ -532,6 +544,7 @@ h2{font-family:var(--display);font-weight:400;font-size:38px;line-height:1;margi
   <div class="ending" id="ending" hidden>
     <img class="bgi" id="eBg" alt="">
     <span class="etag" id="eTag"></span>
+    <div class="ebig" id="eBig" aria-hidden="true"></div>
     <canvas id="efx" aria-hidden="true"></canvas>
     <div class="polaroid"><img id="ePic" alt=""><span id="eName"></span></div>
     <div class="rollwin"><div class="roll" id="roll"></div></div>
@@ -754,20 +767,27 @@ function setLang(l, redraw){
 function FX(canvas, opt){
   opt = opt || {};
   const ctx = canvas.getContext("2d"); let type = "none", ps = [], sp = [], raf = 0, w = 0, h = 0, t = 0, nextFlash = 0;
-  const N = {rain:110, drizzle:48, sleet:96, storm:180, snow:70, petal:28, leaf:30, motes:46, firefly:26, star:60, confetti:60};
+  const N = {rain:110, drizzle:48, sleet:96, storm:180, snow:110, petal:30, leaf:30, motes:46, firefly:26, star:60, confetti:60};
   const R = (a,b) => a + Math.random()*(b-a);
   const LEAF = ["#e8a23c","#d9634a","#c9912e","#b8492f","#e7c15a","#a5582a"];
   const wet = () => type==="rain"||type==="drizzle"||type==="storm"||type==="sleet";
   function size(){ const d = Math.min(1.5, devicePixelRatio||1);   // 흐릿한 입자라 1.5배면 충분(2배는 지우고 합성할 픽셀이 1.8배)
     w = canvas.clientWidth; h = canvas.clientHeight; canvas.width = Math.round(w*d); canvas.height = Math.round(h*d); ctx.setTransform(d,0,0,d,0,0); }
+  // 눈·꽃잎·빛은 미리 그린 부드러운 그림을 찍는다: 가까운 것은 크고 흐리고 빠르게, 먼 것은 작고 또렷하고 느리게
+  const SP = {}, sprite = (k, n, draw) => SP[k] || (SP[k] = (() => { const c = document.createElement("canvas"); c.width = c.height = n; draw(c.getContext("2d"), n); return c; })());
+  const glow = (k, c, core) => sprite(k, 64, (g, n) => { const q = g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2); q.addColorStop(0, "rgba("+c+",1)"); q.addColorStop(core, "rgba("+c+",.82)"); q.addColorStop(core+(1-core)*.45, "rgba("+c+",.22)"); q.addColorStop(1, "rgba("+c+",0)"); g.fillStyle = q; g.fillRect(0,0,n,n); });
+  const PETAL = [["#fff3f5","#f6b9c8"],["#ffffff","#f7dbe2"],["#fbd3dc","#e88aa2"]];
+  const petal = (i, soft) => sprite("p"+i+(soft?"s":""), 72, (g, n) => { const [a, b] = PETAL[i], z = n/2; if(soft) g.filter = "blur(4px)"; g.translate(z, z); g.scale(z*.8, z*.8); const q = g.createLinearGradient(-1,0,1,0); q.addColorStop(0, b); q.addColorStop(.55, a); q.addColorStop(1, "#ffffff"); g.fillStyle = q;
+    g.beginPath(); g.moveTo(-.95,0); g.bezierCurveTo(-.5,-.62,.45,-.72,.92,-.2); g.lineTo(.74,0); g.lineTo(.92,.2); g.bezierCurveTo(.45,.72,-.5,.62,-.95,0); g.fill(); g.strokeStyle = "rgba(214,120,146,.35)"; g.lineWidth = .04; g.beginPath(); g.moveTo(-.85,0); g.quadraticCurveTo(-.1,-.08,.55,0); g.stroke(); });
+  const put = (im, x, y, r, a) => { ctx.globalAlpha = a; ctx.drawImage(im, x-r, y-r, r*2, r*2); };
   function mk(init){
     const p = {x:R(0,w), y:init?R(0,h):R(-40,-6), r:2, vx:0, vy:0, a:R(0,6.28), va:0, s:R(0,6.28), c:"", k:"", g:h*R(.72,.99)};
     if(type==="rain"){ p.vy=R(9,15); p.vx=-1.6; p.r=R(12,22); }
     if(type==="drizzle"){ p.vy=R(5,7.5); p.vx=-.7; p.r=R(6,11); }
     if(type==="storm"){ p.vy=R(15,22); p.vx=R(-5.5,-3.5); p.r=R(18,30); p.x=R(0,w*1.35); }
     if(type==="sleet"){ if(Math.random()<.55){ p.k="d"; p.vy=R(6,9); p.vx=-1.3; p.r=R(8,14); } else { p.k="f"; p.vy=R(1.3,2.5); p.vx=R(-.9,-.2); p.r=R(1.4,3); } }
-    if(type==="snow"){ p.vy=R(.35,1.1); p.r=R(1,3.2); }
-    if(type==="petal"){ p.vy=R(.5,1.2); p.vx=R(.2,.9); p.r=R(4,7); p.va=R(-.04,.04); p.c=Math.random()<.7?"#f8c9d2":"#fff4f6"; }
+    if(type==="snow"){ const z = Math.random(); p.z = z; p.vy = .45 + z*z*1.9; p.vx = -.12 - z*z*.5; p.r = z>.95 ? R(12,22) : 1.8 + z*z*4.4; p.o = z>.95 ? R(.16,.3) : .5 + z*.42; if(p.r>12) p.y = init ? p.y : -24; p.x = R(-20,w*1.15); }
+    if(type==="petal"){ p.vy=R(.5,1.2); p.vx=R(.2,.9); p.r=R(4,7); p.va=R(-.04,.04); p.k=Math.random()*3|0; p.z=Math.random(); if(p.z>.93){ p.r=R(15,24); p.vy*=1.8; p.vx*=1.8; } }
     if(type==="leaf"){ p.vy=R(.55,1.25); p.vx=R(-.3,.9); p.r=R(6,11); p.va=R(-.05,.05); p.c=LEAF[Math.random()*LEAF.length|0]; p.x=R(-w*.2,w); }
     if(type==="motes"){ p.y=R(0,h); p.vy=R(-.18,.08); p.vx=R(-.12,.12); p.r=R(.6,2); }
     if(type==="firefly"){ p.y=R(h*.2,h); p.vy=R(-.3,.3); p.vx=R(-.3,.3); p.r=R(1.4,2.6); }
@@ -778,7 +798,7 @@ function FX(canvas, opt){
   let paused = false;
   function frame(){
     if(paused){ raf = 0; return; }
-    ctx.clearRect(0,0,w,h); t++;
+    ctx.globalAlpha = 1; ctx.clearRect(0,0,w,h); t++;
     const gust = type==="leaf" ? Math.max(0, Math.sin(t/260))*1.8 : 0;
     for(const p of ps){
       p.s += .02;
@@ -789,19 +809,21 @@ function FX(canvas, opt){
         continue;
       }
       if(type==="sleet"){ ctx.fillStyle="rgba(240,244,250,.78)"; ctx.beginPath(); ctx.arc(p.x+Math.sin(p.s*1.4)*4,p.y,p.r,0,7); ctx.fill(); p.x+=p.vx; p.y+=p.vy; }
-      else if(type==="snow"){ ctx.fillStyle="rgba(255,255,255,.85)"; ctx.beginPath(); ctx.arc(p.x+Math.sin(p.s)*8,p.y,p.r,0,7); ctx.fill(); p.y+=p.vy; }
+      else if(type==="snow"){ const wd = Math.sin(t/190)*.5 + Math.sin(t/73)*.2; put(glow("snow", "255,255,255", p.r>10 ? .05 : .34), p.x+Math.sin(p.s*(1.2-p.z*.5))*(4+p.z*9), p.y, p.r*1.35, p.o); p.y += p.vy; p.x += p.vx*(1+wd*2) + wd*p.z*.6; }
       else if(type==="leaf"){
         ctx.save(); ctx.translate(p.x+Math.sin(p.s*1.3)*16,p.y); ctx.rotate(p.a); ctx.scale(.22+.78*Math.abs(Math.cos(p.s*1.9)),1);
         ctx.fillStyle=p.c; ctx.beginPath(); ctx.moveTo(0,-p.r); ctx.quadraticCurveTo(p.r*.8,0,0,p.r); ctx.quadraticCurveTo(-p.r*.8,0,0,-p.r); ctx.fill();
         ctx.strokeStyle="rgba(80,45,20,.38)"; ctx.lineWidth=.8; ctx.beginPath(); ctx.moveTo(0,-p.r*.85); ctx.lineTo(0,p.r*1.3); ctx.stroke(); ctx.restore();
         p.x += p.vx + gust; p.y += p.vy*(1-gust*.12); p.a += p.va + gust*.012;
       }
-      else if(type==="petal"||type==="confetti"){ ctx.save(); ctx.translate(p.x+Math.sin(p.s)*12,p.y); ctx.rotate(p.a); ctx.scale(1,Math.abs(Math.cos(p.s*1.6))*.8+.2); ctx.fillStyle=p.c; ctx.beginPath(); if(type==="confetti") ctx.rect(-p.r/2,-p.r/4,p.r,p.r/2); else ctx.ellipse(0,0,p.r,p.r*.55,0,0,7); ctx.fill(); ctx.restore(); p.x+=p.vx; p.y+=p.vy; p.a+=p.va; }
-      else if(type==="motes"){ ctx.fillStyle="rgba(255,236,190,"+(.25+.35*Math.sin(p.s*1.3)).toFixed(3)+")"; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); p.x+=p.vx; p.y+=p.vy; }
-      else if(type==="firefly"){ ctx.shadowColor="#f9e27a"; ctx.shadowBlur=10; ctx.fillStyle="rgba(249,226,122,"+(.35+.6*Math.max(0,Math.sin(p.s*2))).toFixed(3)+")"; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); ctx.shadowBlur=0; p.vx=(p.vx+R(-.05,.05))*.98; p.vy=(p.vy+R(-.05,.05))*.98; p.x+=p.vx; p.y+=p.vy; }
+      else if(type==="petal"){ const sx = Math.cos(p.s*1.6), near = p.r>12; ctx.save(); ctx.translate(p.x+Math.sin(p.s)*14, p.y+Math.sin(p.s*2.1)*3); ctx.rotate(p.a); ctx.scale(1, Math.abs(sx)*.78+.22); put(petal(p.k, near), 0, 0, p.r*1.25, near ? .5 : .82+.18*Math.abs(sx)); ctx.restore(); ctx.globalAlpha = 1; p.x += p.vx*(1+.6*Math.sin(t/170)); p.y += p.vy; p.a += p.va; }
+      else if(type==="confetti"){ ctx.save(); ctx.translate(p.x+Math.sin(p.s)*12,p.y); ctx.rotate(p.a); ctx.scale(1,Math.abs(Math.cos(p.s*1.6))*.8+.2); ctx.fillStyle=p.c; ctx.beginPath(); if(type==="confetti") ctx.rect(-p.r/2,-p.r/4,p.r,p.r/2); else ctx.ellipse(0,0,p.r,p.r*.55,0,0,7); ctx.fill(); ctx.restore(); p.x+=p.vx; p.y+=p.vy; p.a+=p.va; }
+      else if(type==="motes"){ put(glow("mote", "255,232,184", .16), p.x, p.y, p.r*3.4, Math.max(0, .34+.34*Math.sin(p.s*1.3))); p.x+=p.vx; p.y+=p.vy; }
+      else if(type==="firefly"){ const b = Math.max(0,Math.sin(p.s*2)); put(glow("ff", "214,236,110", .07), p.x, p.y, p.r*7*(.7+.3*b), .22+.72*b); put(glow("ffc", "255,250,205", .3), p.x, p.y, p.r*1.5, .4+.6*b); p.vx=(p.vx+R(-.05,.05))*.98; p.vy=(p.vy+R(-.05,.05))*.98; p.x+=p.vx; p.y+=p.vy; }
       else if(type==="star"){ ctx.fillStyle="rgba(241,243,246,"+(.3+.6*Math.abs(Math.sin(p.s*.7))).toFixed(3)+")"; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); }
       if(p.y>h+30||p.x<-80||p.x>w*1.45||p.y<-80){ Object.assign(p, mk(false)); if(type==="motes"||type==="firefly"){ p.x=R(0,w); p.y=R(0,h); } }
     }
+    ctx.globalAlpha = 1;
     for(let i=sp.length-1;i>=0;i--){ const s=sp[i]; ctx.strokeStyle="rgba(225,232,248,"+s.a.toFixed(3)+")"; ctx.lineWidth=1; ctx.beginPath(); ctx.ellipse(s.x,s.y,s.r*2.3,s.r*.55,0,0,7); ctx.stroke(); s.r+=s.gr; s.a-=.028; if(s.a<=0) sp.splice(i,1); }
     if(type==="storm" && t>=nextFlash){ nextFlash = t + R(380,820); if(opt.onFlash) opt.onFlash(); }
     raf = requestAnimationFrame(frame);
@@ -927,7 +949,7 @@ function sfxLoad(file){
   if(sfxBuf[file] || sfxLoading[file] || !ac() || location.protocol==="file:") return;
   sfxLoading[file] = fetch(file).then(r => r.arrayBuffer()).then(b => new Promise((res, rej) => actx.decodeAudioData(b, res, rej))).then(buf => { sfxBuf[file] = buf; }).catch(() => {});
 }
-function sfxWarm(){ for(const id in SFX){ const f = SFX[id]; if(f && f.file && !/^v_/.test(id)) sfxLoad(f.file); } }
+function sfxWarm(){ for(const id in SFX){ const f = SFX[id]; if(f && f.file && !/^v_/.test(id)) [f.file].concat(f.alt||[]).forEach(sfxLoad); } }
 document.addEventListener("pointerdown", function w(){ document.removeEventListener("pointerdown", w, true); if(conf.sound) sfxWarm(); }, true);
 function sfx(id){
   const f = (L!==SRC && SFX[id + "_" + L]) || SFX[id];   // 음성은 언어마다 따로 둘 수 있다(v_open_en)
@@ -935,8 +957,10 @@ function sfx(id){
   if(!conf.sound || view!=="play" || !f || !f.file || !conf.volS || away) return;
   const vol = Math.min(1, conf.volS/100*(f.vol||1));
   {
-    const buf = sfxBuf[f.file];
-    if(buf && actx && actx.state === "running"){ const src = actx.createBufferSource(), g = actx.createGain(); g.gain.value = vol; src.buffer = buf; src.connect(g).connect(actx.destination); src.start(); return; }
+    // alt: 같은 소리의 다른 테이크. 바로 앞과 다른 것을 고르고 높낮이도 조금 흔들어, 칼 소리가 기계처럼 되풀이되지 않게 한다
+    const pool = f.alt ? [f.file].concat(f.alt).filter(x => sfxBuf[x] && x !== f.last) : [], file = pool.length ? pool[Math.random()*pool.length|0] : f.file; f.last = file;
+    const buf = sfxBuf[file];
+    if(buf && actx && actx.state === "running"){ const src = actx.createBufferSource(), g = actx.createGain(); g.gain.value = vol; src.buffer = buf; if(f.alt) src.playbackRate.value = .94 + Math.random()*.12; src.connect(g).connect(actx.destination); src.start(); return; }
     sfxLoad(f.file);   // 아직 안 풀렸으면 이번만 <audio>로 내고 다음부터 버퍼로
   }
   const a = new Audio(f.file); a.volume = vol; a.play().catch(()=>{});
@@ -1035,7 +1059,7 @@ function blurBg(img, src){
 }
 /* 무대 */
 const KB = [["0%","0%","-2%","-1%"],["-1%","0%","1.5%","-1.5%"],["1%","-1%","-1%","1%"],["0%","1%","-1.5%","-1.5%"]];
-function showScene(src, same){
+function showScene(src, same, fade){
   const nextId = layerOn==="la" ? "lb" : "la", L = $(nextId), img = L.querySelector("img"), O = $(layerOn);
   let fired = false;
   const go = () => {
@@ -1054,12 +1078,14 @@ function showScene(src, same){
     }
     img.style.animationDelay = (-(performance.now()-L.t0)/1000).toFixed(2)+"s";
     L.classList.add("on"); O.classList.remove("on"); layerOn = nextId;
+    Live.show(img, src, same, {fade});
     blurBg(img, src);
   };
   // 그림을 다 풀어 둔 뒤에 바꾼다(decode): 보이는 순간 1280×720 그림을 푸느라 전환 첫 프레임이 멈추지 않게
-  const ready = () => { if(img.decode) img.decode().then(go, go); else go(); };
+  const map = Promise.race([Live.load(src), new Promise(r => setTimeout(r, 1200))]);   // 깊이 지도까지 받은 뒤에 바꾼다(늦으면 그림만으로)
+  const ready = () => { (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => map).then(go, go); };
   img.onload = ready; img.onerror = go;
-  if(img.getAttribute("src")===src && img.complete) go(); else img.src = src;
+  if(img.getAttribute("src")===src && img.complete) ready(); else img.src = src;
 }
 function showLoc(name){
   const el = $("loc"); el.textContent = name; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
@@ -1078,7 +1104,7 @@ function setScene(node){
   if(key!==curBg){
     const first = !curBg;
     curBg = key; curVar = src; Stage.clear(); setMood(""); $("burst").textContent = "";
-    if(first || !CFG.ink) showScene(src); else Ink.wipe(() => { if(curVar===src) showScene(src); });   // game.json "ink": true 면 장면이 바뀔 때 먹이 번진다
+    if(first || !CFG.ink) showScene(src); else Ink.wipe(() => { if(curVar===src) showScene(src, false, 320); });   // game.json "ink": true 면 장면이 바뀔 때 먹이 번진다
     const nd = cur();
     if(cardOn || (nd && nd.ch)) pendingLoc = b.name; else showLoc(b.name);
     if(!seen.has(key)){ seen.add(key); store(SEEN, [...seen]); }
@@ -1254,7 +1280,7 @@ function swapFace(src, cut){
 function hideFace(){ $("face").hidden = true; $("box").classList.remove("hasface"); faceWho = ""; }
 /* 미리 받기: 지금 자리부터 앞으로 나올 얼굴·장면 그림을 먼저 받아 둡니다 */
 const fetched = new Set();
-function fetchImg(src){ if(!src || fetched.has(src)) return; fetched.add(src); const im = new Image(); im.decoding = "async"; im.src = src; }
+function fetchImg(src){ if(!src || fetched.has(src)) return; fetched.add(src); if(/\/bg_/.test(src)) Live.load(src); const im = new Image(); im.decoding = "async"; im.src = src; }
 function ahead(){
   let ch = chNow(), key = curBg, n = 0;
   const one = x => {
@@ -1354,6 +1380,7 @@ function buildRoll(id){
     (others.length ? '<div class="k">'+esc(U("notYet"))+'</div>' + others.map(k=>'<div class="hint">'+esc(ENDS[k].hint)+'</div>').join("") : '<div class="k">　</div><div class="v">'+esc(U("rollAll"))+'</div>') +
     '<div class="k">　</div><h3 style="font-size:36px">'+esc(U("rollThanks"))+'</h3><div class="v">'+esc(U("rollLast"))+'</div>';
 }
+let preT = 0;
 function showEnding(id){
   id = ENDS[id] ? id : "A"; const E = ENDS[id];
   endOn = true; clearTimeout(autoT); $("box").classList.add("hid"); hideFace(); hideBook(); ambStop(); setMood(""); Stage.clear();
@@ -1363,8 +1390,12 @@ function showEnding(id){
   $("roll").innerHTML = buildRoll(id);
   const r = $("roll"); r.style.animation = "none"; r.classList.remove("paused"); void r.offsetWidth; r.style.animation = "";
   // 사진이 들어가 길어진 만큼 천천히: 초당 40px 안팎
-  requestAnimationFrame(()=>{ r.style.animationDuration = Math.max(42, Math.round((r.scrollHeight + innerHeight*.6) / 40)) + "s"; });
+  const rollGo = () => { r.style.animation = "none"; void r.offsetWidth; r.style.animation = ""; requestAnimationFrame(()=>{ r.style.animationDuration = Math.max(42, Math.round((r.scrollHeight + innerHeight*.6) / 40)) + "s"; }); }; rollGo();
   $("ending").hidden = false; fx.stop(); curFx = "";
+  // 마지막 그림을 먼저 화면 가득 보여 준 뒤(한 번 누르면 넘어간다) 사진과 크레딧이 올라온다
+  const en = $("ending"); en.classList.toggle("pre", !reduce); $("eBig").textContent = E.t;
+  Live.load(img).then(() => { const b = $("eBg"); (b.decode ? b.decode().catch(() => {}) : Promise.resolve()).then(() => { if(endOn && view==="play") Live.show(b, img, false, {host:en, before:$("eTag"), fade:10}); }); });
+  if(!reduce){ const open = () => { clearTimeout(preT); en.removeEventListener("click", open); if(!en.classList.contains("pre")) return; en.classList.remove("pre"); rollGo(); }; clearTimeout(preT); preT = setTimeout(open, 7200); setTimeout(() => { if(en.classList.contains("pre")) en.addEventListener("click", open); }, 900); }
   if(conf.sound && BGM[E.bgm]){ track = E.bgm; bgmTo(BGM[E.bgm].file); } else bgmStop();
   requestAnimationFrame(()=>efx.set(E.fx));
 }
@@ -1524,7 +1555,7 @@ $("logClose").onclick = () => { $("logm").hidden = true; };
 $("logm").addEventListener("click", e => { if(e.target===$("logm")) $("logm").hidden = true; });
 $("bareBtn").onclick = () => { $("menu").hidden = true; setBare(true); };
 $("full").onclick = () => { try{ const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); p && p.catch(()=>{ $("full").querySelector("small").textContent = U("fullNo"); }); }catch(e){ $("full").querySelector("small").textContent = U("fullNo"); } };
-$("emoBtn").onclick = () => { conf.emo = !conf.emo; store(CONF, conf); drawMenu(); if(!conf.emo){ setMood(""); $("burst").textContent = ""; } else { const n = cur(); if(Array.isArray(n) && FACE[n[0]]) emote(n[3]||"n", ""); } };
+$("emoBtn").onclick = () => { conf.emo = !conf.emo; store(CONF, conf); drawMenu(); if(conf.emo && view==="play") Live.again(); if(!conf.emo){ Live.hide(); setMood(""); $("burst").textContent = ""; } else { const n = cur(); if(Array.isArray(n) && FACE[n[0]]) emote(n[3]||"n", ""); } };
 $("snd").onclick = () => { conf.sound = !conf.sound; store(CONF, conf); drawMenu(); if(view==="play"){ setBgm((SCENE_AUDIO[curBg]||[CFG.default_bgm])[0]); ambType = "-"; amb(curFx); } };
 $("speedSeg").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; conf.speed = Number(b.dataset.s); store(CONF, conf); drawMenu(); });
 $("volB").oninput = e => { conf.volB = Number(e.target.value); bgmVol(); store(CONF, conf); };
@@ -1567,7 +1598,8 @@ function route(){
     $("chcard").hidden = true; $("ending").hidden = true; efx.stop();
     requestAnimationFrame(()=>{ render(); $("box").focus({preventScroll:true}); });
   } else { bgmStop(); ambStop(); fx.stop(); efx.stop(); curFx = ""; Stage.stop(); if(window.VNBattle) window.VNBattle.stop(); $("battle").hidden = true; $("cal").hidden = true; actOn = false; actSkip = null; $("game").classList.remove("acting","battling"); fx.pause(false); }
-  if(view==="title"){ drawTitle(); requestAnimationFrame(()=>tfx.set("motes")); } else tfx.stop();
+  if(view!=="play") Live.hide();
+  if(view==="title"){ drawTitle(); requestAnimationFrame(()=>tfx.set("motes")); const c = $("cover"), src = c.getAttribute("src"); if(src) Live.load(src).then(() => (c.decode ? c.decode().catch(() => {}) : 0)).then(() => { if(view==="title") Live.show(c, src, false, {host:$("title"), before:$("tfx")}); }); } else tfx.stop();
   if(view==="gallery") drawGallery();
   if(view!=="play" && was==="play") scrollTo(0,0);
 }
@@ -1592,7 +1624,7 @@ function preload(ch, limit){   // limit: 타이틀 화면에서는 첫 장면 �
   S.forEach(one);
   if(ch>=NCH-1) [...PHOTOS, ...endPhotos()].forEach(k=>list.push(photoSrc(k)));
   if(limit) list.length = Math.min(list.length, limit);
-  let i = 0; const next = () => { while(i<list.length && fetched.has(list[i])) i++; if(i>=list.length) return; const src = list[i++]; fetched.add(src); const im = new Image(); im.onload = im.onerror = next; im.src = src; };
+  let i = 0; const next = () => { while(i<list.length && fetched.has(list[i])) i++; if(i>=list.length) return; const src = list[i++]; fetched.add(src); if(/\/bg_/.test(src)) Live.load(src); const im = new Image(); im.onload = im.onerror = next; im.src = src; };
   for(let k=0;k<4;k++) next();
 }
 function start(saved){

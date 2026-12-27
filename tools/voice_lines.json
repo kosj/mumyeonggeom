@@ -1,5 +1,5 @@
 {
- "_comment": "주요 대사 음성 기록(2026-12-19). ElevenLabs eleven_v4, 한 줄에 한 테이크. 대본 줄 끝의 !v_lNN 이 이 파일의 id다. 다시 만들 때 같은 voice_id·태그를 쓴다. 후처리: 앞뒤 무음 자르기 → loudnorm I=-18 → 모노 80kbps mp3.",
+ "_comment": "주요 대사 음성 기록(2026-12-19). ElevenLabs eleven_v4, 한 줄에 한 테이크. 대본 줄 끝의 !v_lNN 이 이 파일의 id다. 다시 만들 때 같은 voice_id·태그를 쓴다. 후처리: 앞뒤 무음 자르기 → loudnorm I=-18 → 모노 80kbps mp3. v_nNN(2026-12-27)은 VARCO Sound 음성이다(voices_varco, lines_varco): 기존 목소리와 높이·음색이 가장 가까운 목소리를 골랐다.",
  "flow": {
   "elevenlabs_flow_id": "OcdWusNbNfMblGNMX582",
   "model_id": "eleven_v4"
@@ -432,6 +432,103 @@
    "gen": {
     "ko": "qqzufi3237yjhDBQuxEn",
     "en": "exT3HObpQfAa5ZFB21hJ"
+   }
+  }
+ ],
+ "voices_varco": {
+  "bh": {
+   "name": "Eric",
+   "id": "6c8c8669-e7d2-4f19-986e-448b7c7ddf9f"
+  },
+  "sh": {
+   "name": "Emma",
+   "id": "97e1a97c-a93b-406f-b123-dd8c701ddceb"
+  },
+  "co": {
+   "name": "Victor",
+   "id": "69d5bdef-fc34-4066-a1cd-1dd902c93819"
+  },
+  "fa": {
+   "name": "Adam",
+   "id": "d0c72676-6c05-406d-8cb2-0dd66521c518"
+  }
+ },
+ "lines_varco": [
+  {
+   "id": "v_n01",
+   "who": "백리현",
+   "voice": "bh",
+   "ko": "(딱 한 번만 여는 거다. 아무도 다치지 않는다고, 맹주님이 약속하셨으니까.)",
+   "en": "(I'll open it just this once. No one gets hurt. The Alliance Leader promised me that.)",
+   "varco_file": {
+    "ko": "0115c4ba-fcc5-4ed6-b3c8-3a98e3e2659a",
+    "en": "48d8709f-7ff5-4f5d-8d37-14cf78242155"
+   }
+  },
+  {
+   "id": "v_n02",
+   "who": "설하",
+   "voice": "sh",
+   "ko": "그럼 적지 마요. 이름 대신 숨을 불어 넣어요. 숨은 한 번이면 다 들어가니까.",
+   "en": "Then don't write. Breathe into it instead. One breath is enough to hold them all.",
+   "varco_file": {
+    "ko": "46d2010d-ee82-4314-acf7-7a3534ffc41d",
+    "en": "116687c6-2b3c-4155-a557-4473dc485abd"
+   }
+  },
+  {
+   "id": "v_n03",
+   "who": "아버지",
+   "voice": "fa",
+   "ko": "내 아들이, 벗을 용서할 수 있는 놈이면 좋겠네.",
+   "en": "I hope my son grows up to be the kind of man who can forgive a friend.",
+   "varco_file": {
+    "ko": "8487c956-9086-4ce2-be89-923f7c581ec1",
+    "en": "672ff250-9457-47f8-be88-1cc604662c0c"
+   }
+  },
+  {
+   "id": "v_n04",
+   "who": "백리현",
+   "voice": "bh",
+   "ko": "이번엔… 닫는다. 이번엔, 내가 닫는다!",
+   "en": "This time... it stays shut. This time, I'm the one who shuts it!",
+   "varco_file": {
+    "ko": "fad3e43a-68bf-4405-b1b6-7a914134011c",
+    "en": "6bf20628-218d-4b4a-9304-994ddbfd6f8c"
+   }
+  },
+  {
+   "id": "v_n05",
+   "who": "백리현",
+   "voice": "bh",
+   "ko": "돌아보지 마! 네 앞만 봐라, 무진아!",
+   "en": "Don't look back! Just look ahead, Mujin!",
+   "varco_file": {
+    "ko": "98466776-ae4d-46c5-90ba-157d1ff322e7",
+    "en": "0699361c-547c-4108-b906-370f97c5c370"
+   }
+  },
+  {
+   "id": "v_n06",
+   "who": "취옹",
+   "voice": "co",
+   "ko": "태경이. 이번엔, 자네 문 앞에 서 있네.",
+   "en": "Taegyeong. This time, I'm standing on your side of the gate.",
+   "varco_file": {
+    "ko": "5ef16ebd-c59d-4550-9f0e-4d627670b9db",
+    "en": "c8b23885-ac31-4dcf-989b-1e7ebf307951"
+   }
+  },
+  {
+   "id": "v_n07",
+   "who": "설하",
+   "voice": "sh",
+   "ko": "그럼 올해는, 등이 모자라지 않겠네요.",
+   "en": "Then this year, there'll be enough lanterns.",
+   "varco_file": {
+    "ko": "5f5c6341-e52c-4167-8b0b-426fffd8cce6",
+    "en": "926c2774-59b6-45d5-a449-f5d4389a7531"
    }
   }
  ]

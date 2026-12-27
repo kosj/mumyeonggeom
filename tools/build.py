@@ -33,7 +33,7 @@ GRAMMAR = """
   ?if 조건 / ?else / ?end      :라벨 / -> 라벨 / ?go 조건 -> 라벨 / $ 플래그=1
   #end 엔딩ID
 """
-ACTS = {'battle', 'title'}   # 멈추는 연출: %battle 전투id, %title 큰 글씨 | 작은 글씨
+ACTS = {'battle', 'title', 'bgm'}   # 멈추는 연출: %battle 전투id, %title 큰 글씨 | 작은 글씨. %bgm 곡id 는 멈추지 않고 곡만 바꾼다(다음 장면 전환까지)
 EXPR = ['n', 's', 'l', 'sad', 'cry', 'sur', 'ang', 'emb', 'wor', 'tsm', 'ser', 'tir', 'pout', 'smk', 'thk', 'pan']
 FX = {'rain', 'drizzle', 'sleet', 'storm', 'snow', 'petal', 'leaf', 'motes', 'firefly', 'star', 'confetti', 'none'}
 LANG_NAMES = {'ko': '한국어', 'en': 'English', 'ja': '日本語', 'zh': '中文', 'es': 'Español', 'fr': 'Français', 'de': 'Deutsch', 'pt': 'Português'}
@@ -378,6 +378,8 @@ def main():
                 problems.append('%s: 모르는 연출 %%%s (있는 것: %s)' % (at, n['act'], ' '.join(sorted(ACTS))))
             elif n['act'] == 'battle' and n.get('a') not in G.get('battles', {}):
                 problems.append('%s: 전투 %s 가 game.json battles 에 없습니다' % (at, n.get('a')))
+            elif n['act'] == 'bgm' and n.get('a') not in bgms:
+                problems.append('%s: %%bgm %s 가 game.json bgm 에 없습니다' % (at, n.get('a')))
             elif n['act'] == 'title' and not n.get('a'):
                 problems.append('%s: %%title 큰 글씨 | 작은 글씨' % at)
         if 'end' in n and n['end'] not in endings:
@@ -528,6 +530,8 @@ def main():
         need(b['file'], 'bgm', key=k)
     for k, s in sfxs.items():
         need(s['file'], 'sfx', key=k)
+        for q in s.get('alt', []):   # 같은 소리의 다른 테이크(칼 소리가 똑같이 되풀이되지 않게 번갈아 쓴다)
+            need(q, 'sfx', key=k)
 
     def exists(p):
         if os.path.exists(os.path.join(ROOT, p)):
@@ -553,6 +557,10 @@ def main():
     DEF = G.get('default_lang', SRC)
     if DEF not in LANGS:
         sys.exit('설정 오류\n  default_lang %s 가 langs 에 없습니다' % DEF)
+    # 살아 있는 배경: 깊이 지도(images/anim/d_*.webp)가 있는 그림만. 카메라·안개·빛 설정만 넘긴다(윤곽은 tools/make_depth.py 가 쓴다)
+    lp = os.path.join(TOOLS, 'live.json')
+    LIVE = {k: {q: v[q] for q in ('f', 'z', 'pan', 'fog', 'ray', 'fire', 'snow') if q in v} for k, v in (json.load(open(lp, encoding='utf-8')) if os.path.exists(lp) else {}).items()
+            if k != '_' and os.path.exists(os.path.join(ROOT, 'images/anim/d_%s.webp' % k))}
     CFG = {'id': G['id'], 'langs': LANGS, 'default_lang': DEF, 'protagonist': P or '', 'book_speaker': book, 'cover': G['cover'], 'default_bgm': G['default_bgm'],
            'heart': G.get('heart', {}), 'album': G.get('album', []), 'cast': G.get('cast', []),
            'sprites': SPR, 'ink': bool(G.get('ink')), 'battles': G.get('battles', {}), 'stage_meta': G.get('stage_meta', {}),
@@ -591,12 +599,13 @@ def main():
         'const S = [\n' + ',\n'.join('  ' + J(n) for n in S_clean) + '\n];',
         'const BG = {\n' + ',\n'.join('  %s:%s' % (J(k), J(v)) for k, v in BG.items()) + '\n};',
         'const BGM = %s;' % J({k: {'name': b.get('name', {}).get(SRC, k), 'file': b['file']} for k, b in bgms.items()}),
-        'const SFX = %s;' % J({k: {kk: vv for kk, vv in s.items() if kk in ('file', 'vol', 'fx')} for k, s in sfxs.items()}),
+        'const SFX = %s;' % J({k: {kk: vv for kk, vv in s.items() if kk in ('file', 'vol', 'fx', 'alt')} for k, s in sfxs.items()}),
         'const SCENE_AUDIO = %s;' % J({k: [sc.get('bgm', G['default_bgm']), sc.get('sfx', '')] for k, sc in scenes.items()}),
         'const ENDS = %s;' % J(ENDS),
         'const AGE = %s;' % J(AGE),
         'const AVS = new Set(%s);' % J(avs),
         'const OLD = %s;' % J(G.get('jpg_fallback', '')),
+        'const LIVE = %s;' % J(LIVE),
         'const FACESETS = %s;' % J(FACESETS),
         'const FACE = Object.fromEntries(Object.entries(FACESETS).map(([w, l]) => [w, ch => (l.find(x => ch <= x[0]) || l[l.length - 1])[1]]));',
         'const I18N = %s;' % J(I18N),

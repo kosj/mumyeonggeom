@@ -12,19 +12,19 @@ export function loader(BASE) {
   async function getBin(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return new Uint8Array(await r.arrayBuffer()); }
   const bytes = bin => bin.data ? Promise.resolve(Uint8Array.from(atob(bin.data), c => c.charCodeAt(0))) : getBin(BASE + bin.file);   // JSON 안의 base64, 또는 따로 둔 .bin
   const decoder = () => once('dec', () => (MD.supported ? MD.ready.then(() => MD) : Promise.reject(new Error('no wasm'))).catch(() => MDref));
-  // 모델: 머리 JSON + meshopt로 압축한 정점·삼각형(pack_models.mjs). 정점 하나 24바이트를 Fighter가 읽는 배열들로 나눈다
+  // 모델: 머리 JSON + meshopt로 압축한 정점·삼각형(pack_models.mjs). 정점 하나 24바이트를 Fighter가 읽는 배열들로 나눈다. l·s = 윤곽선·그림자용으로 삼각형을 줄인 판
   const model = m => once('m:' + m, async () => {
     const h = await getJSON(BASE + m + '.json'); if (!h.bin) return h;
     const [b, D] = await Promise.all([bytes(h.bin), decoder()]), at = k => b.subarray(h.bin.at[k][0], h.bin.at[k][0] + h.bin.at[k][1]);
     const n = h.n, V = new Uint8Array(n * 24), I = new Uint8Array(h.bin.icount * h.bin.isz);
     D.decodeVertexBuffer(V, n, 24, at('v')); D.decodeIndexBuffer(I, h.bin.icount, h.bin.isz, at('i'));
-    const pos = new Uint8Array(n * 6), uv = new Uint8Array(n * 4), jo = new Uint8Array(n * 4), we = new Uint8Array(n * 4), nor = new Uint8Array(n * 3);
+    const pos = new Uint8Array(n * 6), uv = new Uint8Array(n * 4), jo = new Uint8Array(n * 4), we = new Uint8Array(n * 4), nor = new Uint8Array(n * 3), cloth = h.lod ? new Uint8Array(n * 3) : null, L = h.lod && h.lod.map((c, i) => { const q = new Uint8Array(c * h.bin.isz); D.decodeIndexBuffer(q, c, h.bin.isz, at('ls'[i])); return q; });
     for (let i = 0, o = 0; i < n; i++, o += 24) {
       for (let k = 0; k < 6; k++) pos[i * 6 + k] = V[o + k];
       for (let k = 0; k < 4; k++) { uv[i * 4 + k] = V[o + 6 + k]; jo[i * 4 + k] = V[o + 10 + k]; we[i * 4 + k] = V[o + 14 + k]; }
-      for (let k = 0; k < 3; k++) nor[i * 3 + k] = V[o + 18 + k];
+      for (let k = 0; k < 3; k++) { nor[i * 3 + k] = V[o + 18 + k]; if (cloth) cloth[i * 3 + k] = V[o + 21 + k]; }
     }
-    return Object.assign(h, { pos, uv, jo, we, nor, idx: I });
+    return Object.assign(h, { pos, uv, jo, we, nor, idx: I }, cloth ? { cloth, lodL: L[0], lodS: L[1] } : {});
   });
   const texture = m => once('t:' + m, () => new THREE.TextureLoader().loadAsync(BASE + m + '.webp'));
   const clips = () => once('clips', async () => {

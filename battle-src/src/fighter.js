@@ -91,7 +91,12 @@ function makeFist(m, pos, nor, boneName) {
   return { c: f.clone().multiplyScalar(u1 + r * 0.25).addScaledVector(d, n0 - r * 0.95), f, d, t, L };
 }
 
-const GRAD = (() => { const d = new Uint8Array([120, 120, 120, 255, 200, 200, 200, 255, 255, 255, 255, 255]); const t = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+// 명암 곡선: 그늘·가운데·밝은 면 세 단, 경계는 좁게 풀어 준다(예전의 딱 끊긴 세 칸은 움직일 때 얼룩이 기어다녔다)
+const GRAD = (() => { const n = 64, d = new Uint8Array(n * 4), ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }; for (let i = 0; i < n; i++) { const x = i / (n - 1), v = 255 * (.16 + .5 * ss(.46, .56, x) + .34 * ss(.7, .82, x)); d.set([v, v, v, 255], i * 4); } const t = new THREE.DataTexture(d, n, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
+// 모든 인물이 함께 쓰는 빛: 전장마다 battle.js 가 정한다. px = 화면 한 픽셀의 크기(윤곽선 굵기를 화면에서 일정하게)
+export const LOOK = { rim: { value: new THREE.Vector3(.8, .8, .85) }, rimDir: { value: new THREE.Vector3(-.5, .5, -.6) }, px: { value: new THREE.Vector2(1 / 960, 1 / 540) }, line: { value: 1.5 } };
+// 같은 자리에 있는 정점(UV 이음매)의 법선을 평균 낸다: 뒤집은 껍질이 이음매마다 벌어져 윤곽선이 끊기던 것을 막는다
+function weldNormals(P16, nor, n) { const M = new Map(), id = new Uint32Array(n), acc = []; for (let i = 0; i < n; i++) { const k = P16[i * 3] * 4294967296 + P16[i * 3 + 1] * 65536 + P16[i * 3 + 2]; let j = M.get(k); if (j === undefined) { j = acc.length / 3; M.set(k, j); acc.push(0, 0, 0); } id[i] = j; for (let q = 0; q < 3; q++) acc[j * 3 + q] += nor[i * 3 + q]; } const o = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const j = id[i] * 3, l = Math.hypot(acc[j], acc[j + 1], acc[j + 2]) || 1; for (let q = 0; q < 3; q++) o[i * 3 + q] = acc[j + q] / l; } return o; }
 
 const LIFT_N = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.16), LIFT_H = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.12);
 
@@ -120,19 +125,34 @@ export class Fighter {
     const ink = opt.ink;
     this.mat = new THREE.MeshToonMaterial(ink ? { color: 0x17130f, gradientMap: GRAD } : { map: tex, gradientMap: GRAD, side: THREE.DoubleSide });   // 옷 안쪽도 천으로 보이게(예전에는 윤곽선 껍질이 비쳐 검은 얼룩이 됐다)
     if (!ink && tex) { tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; }
-    // 옷자락: 몸이 움직이면 허리 아래 바깥쪽 천이 늦게 따라온다(정점마다 무게, 다리·신발은 0). uDrag = 인물 좌표에서 늦은 만큼
-    const drag = this.drag = { value: new THREE.Vector3() }, hem = opt.hem === undefined ? 0.12 : opt.hem;
-    const cw = new Float32Array(m.n); for (let i = 0; i < m.n; i++) { const x = pos[i*3], y = pos[i*3+1], z = pos[i*3+2], ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-      cw[i] = ss(0.52, hem + 0.02, y) * ss(hem - 0.05, hem + 0.01, y) * ss(0.05, 0.13, Math.hypot(x, z)); }
-    g.setAttribute('aCloth', new THREE.BufferAttribute(cw, 1));
-    const cloth = sh => { sh.uniforms.uDrag = drag; sh.vertexShader = 'attribute float aCloth;\nuniform vec3 uDrag;\n' + sh.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\n transformed += uDrag * aCloth;'); };
-    this.mat.onBeforeCompile = cloth;
+    // 천: aCloth = (옷자락, 머리카락·망토가 매달린 길이, 소매가 매달린 길이). 무게는 cloth.py 가 미리 재 두었다.
+    // 옷자락은 uDrag(늦게 따라오는 만큼)로 밀고, 매달린 천은 '묶인 자세의 아래쪽' 대신 지금의 중력+관성 쪽(uHa·uSL·uSR)으로 다시 늘어뜨린다
+    const drag = this.drag = { value: new THREE.Vector3() }, hem = opt.hem === undefined ? 0.12 : opt.hem, U = this.hangU = { a: { value: new THREE.Vector3() }, l: { value: new THREE.Vector3() }, r: { value: new THREE.Vector3() } };
+    const cw = new Float32Array(m.n * 3); if (m.cloth) { const c = u8(m.cloth); for (let i = 0; i < m.n; i++) { cw[i*3] = c[i*3] / 255; cw[i*3+1] = c[i*3+1] / 510; cw[i*3+2] = c[i*3+2] / 510; } }
+    else for (let i = 0; i < m.n; i++) { const x = pos[i*3], y = pos[i*3+1], z = pos[i*3+2], ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }; cw[i*3] = ss(0.52, hem + 0.02, y) * ss(hem - 0.05, hem + 0.01, y) * ss(0.05, 0.13, Math.hypot(x, z)); }
+    g.setAttribute('aCloth', new THREE.BufferAttribute(cw, 3)); g.setAttribute('aSN', new THREE.BufferAttribute(weldNormals(P, nor, m.n), 3));
+    this.clothBones = m.clothBones || [null, null]; this.flash = { value: new THREE.Vector4(1, 1, 1, 0) };   // flash: 맞은 순간 그 사람만 잠깐 밝아진다
+    const cloth = sh => { sh.uniforms.uDrag = drag; sh.uniforms.uHa = U.a; sh.uniforms.uSL = U.l; sh.uniforms.uSR = U.r; sh.vertexShader = 'attribute vec3 aCloth;\nuniform vec3 uDrag, uHa, uSL, uSR;\n' + sh.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\n transformed += uDrag * aCloth.x + uHa * aCloth.y + (position.x > 0.0 ? uSL : uSR) * aCloth.z;'); };
+    const flash = this.flash; this.mat.onBeforeCompile = sh => { cloth(sh); Object.assign(sh.uniforms, { uRim: LOOK.rim, uRimD: LOOK.rimDir, uFl: flash });
+      // 테두리빛: 빛이 오는 쪽 가장자리만 가늘게 밝힌다(배경과 떨어져 보인다)
+      sh.fragmentShader = 'uniform vec3 uRim, uRimD; uniform vec4 uFl;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'float fr = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); float rs = clamp(dot(normal, uRimD) * .8 + .35, 0.0, 1.0); outgoingLight += uRim * (.25 + diffuseColor.rgb) * smoothstep(.42, .62, fr * rs + fr * fr * .12); outgoingLight = mix(outgoingLight, uFl.rgb * (.35 + diffuseColor.rgb * .45 + fr * 1.1), uFl.w);\n#include <opaque_fragment>'); };
     this.mesh = new THREE.SkinnedMesh(g, this.mat); this.mesh.bind(this.skeleton, new THREE.Matrix4()); this.mesh.frustumCulled = false;
     this.root.add(this.mesh);
-    // 먹선 윤곽: 뒤집은 껍질을 법선 쪽으로 조금 부풀린다
-    const om = new THREE.MeshBasicMaterial({ color: ink ? 0x7a1c14 : 0x120e0b, side: THREE.BackSide });
-    om.onBeforeCompile = s => { cloth(s); s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(objectNormal) * ' + (ink ? '0.0042' : '0.0034') + ';'); };
-    this.outline = new THREE.SkinnedMesh(g, om); this.outline.bind(this.skeleton, new THREE.Matrix4()); this.outline.frustumCulled = false; this.root.add(this.outline);
+    // 윤곽선·그림자는 삼각형을 줄인 판으로(정점은 함께 쓴다)
+    const sub = q => { if (!q) return g; const h = new THREE.BufferGeometry(); Object.keys(g.attributes).forEach(k => h.setAttribute(k, g.attributes[k])); h.setIndex(new THREE.BufferAttribute(m.idx32 ? arr(Uint32Array, q) : arr(Uint16Array, q), 1)); return h; };
+    // 윤곽선: 뒤집은 껍질. 굵기는 화면 픽셀로 일정하고(가까이서 두꺼워지고 멀면 사라지던 것), 색은 그 자리 옷 색을 어둡게 한 것이라 먹으로 딴 듯 자연스럽다
+    const om = new THREE.MeshBasicMaterial(ink ? { color: 0x7a1c14, side: THREE.BackSide } : { map: tex, color: 0x2a1f1c, side: THREE.BackSide });
+    om.onBeforeCompile = s => { cloth(s); s.uniforms.uPx = LOOK.px; s.uniforms.uLn = LOOK.line; s.vertexShader = 'attribute vec3 aSN; uniform vec2 uPx; uniform float uLn;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+        vec4 sn = vec4(aSN, 0.0);
+        #ifdef USE_SKINNING
+          sn = skinMatrix * vec4(aSN, 0.0);
+        #endif
+        vec3 vn = normalize((modelViewMatrix * vec4(sn.xyz, 0.0)).xyz); vec2 on = normalize((projectionMatrix * vec4(vn, 0.0)).xy / uPx + 1e-5); float wd = uLn * clamp(1.9 / max(.5, -mvPosition.z) + .28, .55, 1.5);
+        gl_Position.xy += on * uPx * 2.0 * wd * gl_Position.w; gl_Position.z += .00035 * gl_Position.w;`); };
+    this.outline = new THREE.SkinnedMesh(sub(m.lod && m.lodL), om); this.outline.bind(this.skeleton, new THREE.Matrix4()); this.outline.frustumCulled = false; this.root.add(this.outline);
+    // 그림자만 드리우는 판
+    const sm = new THREE.SkinnedMesh(sub(m.lod && m.lodS), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); sm.bind(this.skeleton, new THREE.Matrix4()); sm.frustumCulled = false; sm.castShadow = true;
+    const dm = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); dm.onBeforeCompile = cloth; sm.customDepthMaterial = dm; this.caster = sm; this.root.add(sm); this.subs = [this.outline.geometry, sm.geometry].filter(q => q !== g);
     // 잔상: 빠르게 파고들 때 그 순간의 자세를 옅은 색으로 남긴다. 뼈 행렬만 복사해 두고 다시 계산하지 않는다
     this.ghosts = []; this.ghostCol = opt.ghost || 0x9fd8ff; this.ghostGeo = g; this.ghostInv = this.skeleton.boneInverses;
     this.mixer = new THREE.AnimationMixer(this.lean);
@@ -159,13 +179,29 @@ export class Fighter {
     if (!G) {
       if (this.ghosts.length >= 7) return;
       const mt = new THREE.MeshBasicMaterial({ color: this.ghostCol, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+      mt.onBeforeCompile = q => { q.vertexShader = 'varying vec3 vGN, vGV;\n' + q.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vGN = normalize(normalMatrix * objectNormal); vGV = -mvPosition.xyz;'); q.fragmentShader = 'varying vec3 vGN, vGV;\n' + q.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.a *= .25 + 2.4 * pow(1.0 - abs(dot(normalize(vGN), normalize(vGV))), 1.6);'); };   // 가장자리만 빛나는 잔상
       const sk = new THREE.Skeleton(this.skeleton.bones, this.ghostInv); sk.update = () => {}; sk.computeBoneTexture();
-      const me = new THREE.SkinnedMesh(this.ghostGeo, mt); me.bind(sk, new THREE.Matrix4()); me.bindMode = 'detached'; me.frustumCulled = false; me.matrixAutoUpdate = false; me.renderOrder = -1;
+      const me = new THREE.SkinnedMesh(this.outline.geometry, mt); me.bind(sk, new THREE.Matrix4()); me.bindMode = 'detached'; me.frustumCulled = false; me.matrixAutoUpdate = false; me.renderOrder = -1;
       G = { me, sk, t: 1, ttl: 0 }; this.ghosts.push(G); scene.add(me);
     }
     // 뼈 행렬(세계 좌표 × 역묶음)을 그대로 적어 둔다: 그 자리에 남는다
     const a = G.sk.boneMatrices, M = new THREE.Matrix4(); this.skeleton.bones.forEach((b, i) => { M.multiplyMatrices(b.matrixWorld, this.ghostInv[i]); M.toArray(a, i * 16); });
     G.sk.boneTexture.needsUpdate = true; G.t = 0; G.ttl = ttl; G.op = op; G.me.visible = true;
+  }
+  // 몸을 감싼 기운: 뒤집은 껍질을 부풀려 몸 둘레에만 불꽃 가장자리가 선다(예전의 납작한 불꽃 판만으로는 몸과 떨어진 두 줄기 기둥처럼 보였다)
+  shroud(color, hot, amp = .6) {
+    const U = this.shU = { uAmp: { value: amp }, uK: { value: 0 }, uT: { value: 0 }, uHot: { value: new THREE.Color(hot) } }, m = new THREE.MeshBasicMaterial({ color, side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    m.onBeforeCompile = s => { Object.assign(s.uniforms, U); const N = 'float hh(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); } float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(hh(i), hh(i + vec3(1,0,0)), f.x), mix(hh(i + vec3(0,1,0)), hh(i + vec3(1,1,0)), f.x), f.y), mix(mix(hh(i + vec3(0,0,1)), hh(i + vec3(1,0,1)), f.x), mix(hh(i + vec3(0,1,1)), hh(i + vec3(1,1,1)), f.x), f.y), f.z); }\n';
+      s.vertexShader = 'attribute vec3 aSN; uniform float uK, uT; varying vec3 vSP; varying float vRise;\n' + N + s.vertexShader.replace('#include <project_vertex>', `vec4 sn = vec4(aSN, 0.0);
+        #ifdef USE_SKINNING
+          sn = skinMatrix * vec4(aSN, 0.0);
+        #endif
+        float q = vn(transformed * vec3(9.0, 5.0, 9.0) + vec3(20.0, 20.0 - uT * 5.0, 20.0)), q2 = vn(transformed * vec3(21.0, 11.0, 21.0) + vec3(40.0, 40.0 - uT * 9.0, 40.0)); vRise = q;
+        transformed += normalize(sn.xyz + 1e-5) * (.006 + .040 * q * q + .014 * q2) * min(uK, 1.4) + vec3(0.0, (.02 + .16 * q * q * q2) * uK, 0.0); vSP = transformed;
+        #include <project_vertex>
+        gl_Position.z += .012 * gl_Position.w / max(1.0, -mvPosition.z);`);
+      s.fragmentShader = 'uniform float uK, uT, uAmp; uniform vec3 uHot; varying vec3 vSP; varying float vRise;\n' + N + s.fragmentShader.replace('#include <opaque_fragment>', 'float n = vn(vSP * vec3(16.0, 7.0, 16.0) + vec3(9.0, 60.0 - uT * 7.0, 9.0)); float al = smoothstep(.25, .75, n + .25) * (1.0 - vRise * .55) * min(uK, 1.3); outgoingLight = mix(uHot, diffuse, smoothstep(.15, .6, vRise)) * al * uAmp; diffuseColor.a = 1.0;\n#include <opaque_fragment>'); };
+    const q = this.shell = new THREE.SkinnedMesh(this.outline.geometry, m); q.bind(this.skeleton, new THREE.Matrix4()); q.frustumCulled = false; q.renderOrder = 2; q.visible = false; this.root.add(q); return U;
   }
   setClips(clips) {
     const names = new Set();
@@ -266,11 +302,28 @@ export class Fighter {
       if (!this._hl || this._hl.distanceTo(w) > 0.7) { this._hl = w.clone(); this._hv = new THREE.Vector3(); }
       const K = 95, C = 11, n = Math.max(1, Math.ceil(dt / 0.012)), q = dt / n; for (let i = 0; i < n; i++) { this._hv.addScaledVector(w.clone().sub(this._hl), K * q).multiplyScalar(Math.max(0, 1 - C * q)); this._hl.addScaledVector(this._hv, q); }
       const d = this._hl.clone().sub(w).clampLength(0, 0.11); d.y *= 0.5; this.drag.value.copy(d.applyQuaternion(this.root.getWorldQuaternion(new THREE.Quaternion()).invert()).divideScalar(this.root.scale.x || 1));
+      this.hang(dt);
       for (const G of this.ghosts) if (G.t < G.ttl) { G.t += dt; const k = Math.min(1, G.t / G.ttl); G.me.material.opacity = G.op * (1 - k) * (1 - k); G.me.visible = k < 1; }
     }
     if (this.tassel && !this.sampling) this.tassel.update(dt, this.sword.visible && this.root.visible);
     this.tip.set(0, 0, -this.swordLen / 2).applyMatrix4(this.blade.matrixWorld);   // 칼날 모양의 실제 끝
     this.base.set(0, 0, -this.swordLen * 0.02).applyMatrix4(this.blade.matrixWorld);   // 칼날 가운데(닿는 자리는 가운데~끝). 예전에는 이 줄이 위 주석 안에 들어가 (0,0,0) 그대로였다
+  }
+  // 매달린 천(머리카락·망토·넓은 소매): 매단 뼈의 움직임을 진자처럼 늦게 따라간다.
+  // 셰이더에 넘기는 값 = 지금 늘어질 방향 − 뼈가 돌려놓은 묶인 자세의 아래쪽(인물 좌표). 정점마다 매달린 길이를 곱해 더한다
+  hang(dt) {
+    const [hb, sb] = this.clothBones, V = THREE.Vector3; if (!hb && !sb) return;
+    const J = this._hj || (this._hj = [[hb, 'a', .1, .9], [sb && 'Left' + sb, 'l', .13, .82], [sb && 'Right' + sb, 'r', .13, .82]].filter(q => q[0] && this.bone[q[0]]).map(([n, u, L, k]) => ({ b: this.bone[n], u, L, k, d: new V(0, -1, 0), v: new V(), p: null, pv: new V(), q0: this.skeleton.boneInverses[this.skeleton.bones.indexOf(this.bone[n])] })));
+    const rq = this.root.getWorldQuaternion(this._rq || (this._rq = new THREE.Quaternion())).invert(), w = this._w1 || (this._w1 = new V()), a = this._w2 || (this._w2 = new V()), t = this._w3 || (this._w3 = new V()), M = this._m1 || (this._m1 = new THREE.Matrix4());
+    for (const j of J) {
+      w.setFromMatrixPosition(j.b.matrixWorld); if (!j.p || j.p.distanceTo(w) > .6) { j.p = w.clone(); j.pv.set(0, 0, 0); }
+      a.copy(w).sub(j.p).divideScalar(Math.max(dt, 1 / 240)).clampLength(0, 9); j.p.copy(w); j.pv.lerp(a, .6);
+      // 목표 방향 = 중력 − 속도(빠를수록 뒤로 눕는다) + 바람
+      t.set(0, -1, 0).addScaledVector(j.pv, -.42); t.x += (this.windX || 0) * .5; t.normalize(); const K = 130, C = 11, n = Math.max(1, Math.ceil(dt / .01)), q = dt / n;
+      for (let i = 0; i < n; i++) { j.v.addScaledVector(a.copy(t).sub(j.d), K * q).multiplyScalar(Math.max(0, 1 - C * q)); j.d.addScaledVector(j.v, q); if (j.d.lengthSq() > 1e-6) j.d.normalize(); }
+      a.set(0, -1, 0).transformDirection(M.multiplyMatrices(j.b.matrixWorld, j.q0));   // 뼈가 돌려놓은 '아래'
+      t.copy(j.d).multiplyScalar(1).sub(a).multiplyScalar(j.k); this.hangU[j.u].value.copy(t.applyQuaternion(rq));
+    }
   }
   // 발 고정: 디딘 발은 바닥의 그 자리에 붙들어 두고(다리를 두 마디 역운동학으로 맞춘다), 몸이 너무 멀어지면 짧게 들어 새 자리로 옮긴다.
   // 동작이 바뀌는 순간(전환)과 걸음 폭을 맞출 때 발이 바닥을 미끄러지던 것이 한 걸음으로 바뀐다
@@ -299,5 +352,5 @@ export class Fighter {
       if (!this._lc) this._lc = this.chan.filter(x => /^(Left|Right)(UpLeg|Leg|Foot)$/.test(x.o.name)); for (const x of this._lc) x.out.copy(x.o.quaternion);   // 고친 자세를 '믹서가 새로 쓴 값'으로 오해하지 않게
     });
   }
-  dispose() { this.ghosts.forEach(G => { G.me.removeFromParent(); G.me.material.dispose(); G.sk.dispose(); }); this.mesh.geometry.dispose(); this.mat.dispose(); if (this.mat.map) this.mat.map.dispose(); }
+  dispose() { (this.subs || []).forEach(q => q.dispose()); if (this.shell) this.shell.material.dispose(); this.ghosts.forEach(G => { G.me.removeFromParent(); G.me.material.dispose(); G.sk.dispose(); }); this.mesh.geometry.dispose(); this.mat.dispose(); if (this.mat.map) this.mat.map.dispose(); }
 }
