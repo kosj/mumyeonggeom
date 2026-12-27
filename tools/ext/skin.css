@@ -67,7 +67,9 @@ select,input{background:var(--paper-2);color:var(--ink)}
 .ending .ebig::before{content:"";position:absolute;left:0;right:0;top:-1.5em;bottom:calc(-1 * (9vh + 40px));z-index:-1;background:linear-gradient(transparent,rgba(8,7,6,.62) 34%,rgba(8,7,6,.86) 72%,rgba(8,7,6,.94))}
 /* 글이 올라가는 동안은 그림을 더 재운다 */
 .ending:not(.pre) .bgi,.ending:not(.pre) #live{opacity:.2}
-.roll .v{text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.roll .v{font-size:18px;color:#fbf4e4;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.roll .hint{font-size:17px;color:#ecd59a;text-shadow:0 1px 3px rgba(0,0,0,.95)}
+.roll .k{font-size:14px;color:#e6c987;text-shadow:0 1px 3px rgba(0,0,0,.95)}
 /* 가로 화면: 족자는 왼쪽, 올라가는 글은 오른쪽 */
 @media (min-aspect-ratio:5/4) and (min-height:501px){
   .polaroid{left:29%;top:47%;width:min(42vw,620px,calc((100vh - 230px) * 1.6));transform:translate(-50%,-50%)}

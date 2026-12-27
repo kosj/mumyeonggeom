@@ -101,17 +101,19 @@ export function makeSword(c = {}) {
   const bg = bladeGeometry(kind, L, w, kind === 'dao' ? 0.0085 : 0.0065);
   const dark = mix(steel, 0x2a3038, c.ink ? 0.2 : 0.55), light = mix(steel, 0xffffff, c.ink ? 0.25 : 0.6);
   const bm = new THREE.MeshPhongMaterial({ color: 0xffffff, flatShading: true, shininess: 95, specular: c.ink ? 0x8070a0 : 0xe8f0ff, emissive: mix(steel, 0x000000, 0.82) });
+  const uBr = { value: -9 };   // 부러진 자리의 z: 새로 드러난 쇠는 하얗게 선다(부러진 칼이 잿빛 종이처럼 보였다)
   bm.onBeforeCompile = s => {
+    s.uniforms.uBr = uBr;
     s.uniforms.uDark = { value: dark }; s.uniforms.uLight = { value: light };
     s.vertexShader = 'attribute float edge; varying float vEdge; varying vec3 vBl;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vEdge = edge; vBl = position;');
     // 가까이서 보면 무늬 없는 회색 판이었다: 등줄 옆의 혈조(홈), 날을 따라 물결치는 담금질 무늬, 접쇠 결을 넣고, 반사가 하얗게 타 광선검처럼 보이지 않게 위를 자른다
-    s.fragmentShader = `uniform vec3 uDark; uniform vec3 uLight; varying float vEdge; varying vec3 vBl;
+    s.fragmentShader = `uniform vec3 uDark; uniform vec3 uLight; uniform float uBr; varying float vEdge; varying vec3 vBl;
       float bh(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); } float bn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(bh(i), bh(i + vec2(1, 0)), f.x), mix(bh(i + vec2(0, 1)), bh(i + vec2(1, 1)), f.x), f.y); }
       ` + s.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', `float aw = fwidth(vEdge) + fwidth(vBl.z) * 30.0, fine = 1.0 - smoothstep(.1, .34, aw);   // 멀어서 무늬가 화소보다 잘아지면 지운다(톱니처럼 일렁였다)
       float hz = vBl.z * 1000.0, wv = fine * (sin(hz * .085) * .05 + sin(hz * .19 + 1.3) * .03 + (bn(vec2(hz * .12, 3.0)) - .5) * .12);
       vec3 bc = mix(uDark, uLight, .16 + .3 * vEdge); bc *= mix(1.0, .9 + .2 * bn(vec2(hz * .05 + vEdge * 2.0, vEdge * 26.0 + bn(vec2(hz * .03, 7.0)) * 6.0)), fine);
       bc = mix(bc, uLight, smoothstep(.62, .72, vEdge + wv) * .62); bc += uLight * .22 * fine * smoothstep(.05, .0, abs(vEdge + wv - .66)); bc = mix(bc, vec3(1.0), smoothstep(.95, 1.0, vEdge) * .55);
-      bc *= 1.0 - .5 * smoothstep(.05, .02, abs(vEdge - .16)) * smoothstep(${(-L * .28).toFixed(4)}, ${(-L * .2).toFixed(4)}, vBl.z); bc += uLight * .4 * fine * smoothstep(.05, .0, vEdge); vec4 diffuseColor = vec4( bc, opacity );`)
+      bc *= 1.0 - .5 * smoothstep(.05, .02, abs(vEdge - .16)) * smoothstep(${(-L * .28).toFixed(4)}, ${(-L * .2).toFixed(4)}, vBl.z); bc += uLight * .4 * fine * smoothstep(.05, .0, vEdge); if (uBr > -8.0) { bc *= .74; bc += uLight * .55 * smoothstep(.07, .0, vEdge) + uLight * .5 * smoothstep(.8, .97, vEdge); bc = mix(bc, vec3(1.0), smoothstep(.02, .004, vBl.z - uBr + (bn(vec2(vEdge * 9.0, 1.0)) - .5) * .012) * .85); } vec4 diffuseColor = vec4( bc, opacity );`)
       .replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight / max(1.0, max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)) / 1.02);\n#include <opaque_fragment>');
   };
   const blade = new THREE.Mesh(bg, bm); blade.position.z = -(0.052 + L / 2);   // 칼날 뿌리 = 코등이 바로 앞(-0.052), 칼끝 = 예전 상자 칼의 칼끝 자리
@@ -152,7 +154,7 @@ export function makeSword(c = {}) {
   const snap = frac => {
     const b = brokenBlade(kind, L, w, th, frac);
     blade.geometry.dispose(); blade.geometry = b.keep; bo.geometry = b.keep;
-    const z0 = blade.position.z; blade.position.z = bo.position.z = -(0.052 + b.Lk / 2);
+    const z0 = blade.position.z; blade.position.z = bo.position.z = -(0.052 + b.Lk / 2); uBr.value = -b.Lk / 2;
     return { frag: b.frag, fragZ: b.fragZ, oldZ: z0, Lk: b.Lk, mat: bm };
   };
   return { group: sw, blade, len, L, anchor, snap, tassel: c.tassel === undefined ? (kind === 'jian' ? 0xa8261c : null) : c.tassel };

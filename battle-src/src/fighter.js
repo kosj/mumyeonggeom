@@ -132,6 +132,7 @@ export class Fighter {
     const m = model, g = new THREE.BufferGeometry();
     const P = arr(Uint16Array, m.pos), pos = new Float32Array(m.n * 3);
     for (let i = 0; i < m.n; i++) for (let k = 0; k < 3; k++) pos[i*3+k] = m.min[k] + P[i*3+k] / 65535 * (m.max[k] - m.min[k]);
+    if (m.drop) for (let q = 0; q < m.drop.length; q += 2) for (let i = m.drop[q]; i <= m.drop[q + 1]; i++) { pos[i*3] = 0; pos[i*3+1] = (m.min[1] + m.max[1]) * .7; pos[i*3+2] = 0; }   // 몸에서 떨어져 나온 작은 조각(정점 번호 구간)은 몸속 한 점으로 접는다: 어깨 뒤에 찢긴 검은 조각으로 떠 있었다
     const N8 = arr(Int8Array, m.nor), nor = new Float32Array(m.n * 3); for (let i = 0; i < nor.length; i++) nor[i] = N8[i] / 127;
     const hasSword = opt.sword && (opt.sword.len || 0.46) > 0.05;
     const grip = hasSword && opt.fist !== false ? makeFist(m, pos, nor, 'RightHand') : null; if (grip) makeFist(m, pos, nor, 'LeftHand', .42);   // 빈손도 손가락을 가볍게 만다(판자처럼 펴져 있었다)
@@ -210,7 +211,7 @@ export class Fighter {
     this.tassel = hasSword && S.tassel ? new Tassel(this.root, S.anchor, S.tassel) : null;   // 칼자루 끝 수술
     this.S = S;
     this.tip = new THREE.Vector3(); this.base = new THREE.Vector3();
-    this.lf = []; this.trn = 0; this.swing = false; this.gz = 0; this.nk = 0; this.foe = null; this.neck0 = this.bone.Neck ? this.bone.Neck.position.clone() : null; this.hipY = .5; this.aim = 0; this.y = 0; this.kn = 0; this.knT = 0; this.knD = .5; this.nod = 0; this.meet = null; this.brT = Math.random() * 6; this.brW = 0;
+    this.lf = []; this.trn = 0; this.swing = false; this.gz = 0; this.nk = 0; this.foe = null; this.neck0 = this.bone.Neck ? this.bone.Neck.position.clone() : null; this.hipY = .5; this.aim = 0; this.y = 0; this.kn = 0; this.knT = 0; this.knD = .5; this.nod = 0; this.sq = this.sqV = 0; this.meet = null; this.brT = Math.random() * 6; this.brW = 0;
     // 스프링 상태
     this.x = 0; this.z = 0; this.face = 1; this.kx = 0; this.kv = 0; this.kz = 0; this.kzv = 0; this.tilt = 0; this.tiltV = 0;
   }
@@ -340,6 +341,7 @@ export class Fighter {
     this.mixer.update(dt);
     // 모션 데이터가 고개를 숙인 채라 얼굴이 가려진다: 목과 머리를 조금 들어 준다. 전환 오프셋과 함께 pose()가 매번 새로 만든다
     if (this.chan) this.pose(dt);
+    { const w = 8.5, n = Math.max(1, Math.ceil(dt / .012)), q = dt / n; for (let i = 0; i < n; i++) { this.sqV += (-w * w * this.sq - 2 * w * this.sqV) * q; this.sq += this.sqV * q; } }   // 받아 낸 무게: 무릎이 눌렸다 펴진다
     // 밀림·기울어짐 스프링(임계 감쇠)
     const w = 5.5; this.kv += (-w * w * this.kx - 2 * w * this.kv) * dt; this.kx += this.kv * dt;
     const w2 = 8; this.tiltV += (-w2 * w2 * this.tilt - 2 * w2 * this.tiltV) * dt; this.tilt += this.tiltV * dt;
@@ -356,6 +358,7 @@ export class Fighter {
       this.hang(dt);
       for (const G of this.ghosts) if (G.t < G.ttl) { G.t += dt; const k = Math.min(1, G.t / G.ttl); G.me.material.opacity = G.op * (1 - k) * (1 - k); G.me.visible = k < 1; }
     }
+    if (!this.sampling && (this.pin || this.pin0)) this.pinned();
     if (this.tassel && !this.sampling) this.tassel.update(dt, this.sword.visible && this.root.visible);
     this.tip.set(0, 0, -this.swordLen / 2).applyMatrix4(this.blade.matrixWorld);   // 칼날 모양의 실제 끝
     this.base.set(0, 0, -this.swordLen * 0.02).applyMatrix4(this.blade.matrixWorld);   // 칼날 가운데(닿는 자리는 가운데~끝). 예전에는 이 줄이 위 주석 안에 들어가 (0,0,0) 그대로였다
@@ -384,11 +387,11 @@ export class Fighter {
   }
   // 받을 채비(rdT = 1: 상대가 칼을 드는 동안): 무릎을 굽혀 골반을 낮추고, 칼은 상대의 칼끝을 느슨하게 좇는다. 닿기 직전까지 선 자세로 굳어 있지 않게
   ready(dt) {
-    const off = this.swing || this.down || this.kn > .001 || this.dash || ['fall', 'roll', 'hop', 'heavy', 'reel', 'hit', 'stagger'].includes(this.curName); const gp = this.foe && this.foe.root.visible && !this.foe.down ? Math.abs(this.foe.x + this.foe.kx - this.x - this.kx) : 9, nr = !this.meet && /^idle/.test(this.curName) && gp < 1.7; this.rd = (this.rd || 0) + (((this.rdT || nr) && !off ? 1 : 0) - (this.rd || 0)) * (1 - Math.exp(-dt * (off ? 14 : 7))); if (this.rd < .01) return;
+    const off = this.swing || this.down || this.kn > .001 || this.dash || ['fall', 'roll', 'hop', 'heavy', 'reel', 'hit', 'stagger'].includes(this.curName); const gp = this.foe && this.foe.root.visible && !this.foe.down ? Math.abs(this.foe.x + this.foe.kx - this.x - this.kx) : 9, nr = !this.meet && /^idle/.test(this.curName) && gp < 1.7; this.rd = (this.rd || 0) + (((this.rdT || nr) && !off ? 1 : 0) - (this.rd || 0)) * (1 - Math.exp(-dt * (off ? 14 : 7))); if (this.rd < .01 && this.sq < .004) return;
     const B = this.bone, V = THREE.Vector3, sc = this.root.scale.x || 1, P = n => new V().setFromMatrixPosition(B[n].matrixWorld), idle = /^idle|^stand$|^focus$/.test(this.curName);
-    const f0 = ['Left', 'Right'].map(n => P(n + 'Foot')), k0 = ['Left', 'Right'].map(n => P(n + 'Leg')); this.lean.position.y -= (idle ? .05 : .025) * this.rd; this.lean.position.z = -(idle ? .05 : .02) * this.rd; this.lean.updateMatrixWorld(true);
+    const f0 = ['Left', 'Right'].map(n => P(n + 'Foot')), k0 = ['Left', 'Right'].map(n => P(n + 'Leg')); this.lean.position.y -= (idle ? .05 : .025) * this.rd + this.sq; this.lean.position.z = -(idle ? .05 : .02) * this.rd - this.sq * .8; this.lean.updateMatrixWorld(true);
     ['Left', 'Right'].forEach((n, i) => { if (f0[i].y > this.y + .14 * sc) return; const a = P(n + 'UpLeg'); this.leg(B[n + 'UpLeg'], B[n + 'Leg'], B[n + 'Foot'], f0[i], k0[i].sub(a).add(new V(this.face * .2 * sc, 0, 0))); }); this.keep(/^(Left|Right)(UpLeg|Leg|Foot)$/);
-    const F = this.foe; if (!idle || !F || this.meet || !this.sword.visible || !F.sword.visible) return;
+    const F = this.foe; if (!idle || !F || this.meet || this.rd < .01 || !this.sword.visible || !F.sword.visible) return;
     const o = P('RightArm'), m = new V(0, 0, -this.swordLen * .3).applyMatrix4(this.blade.matrixWorld), t = F.tip.clone(); t.x = o.x + this.face * Math.max(.25, (t.x - o.x) * this.face); t.y = Math.max(o.y - .3, Math.min(o.y + .28, t.y)); this.turn(B.RightArm, m.sub(o), t.sub(o), .5 * this.rd, .75); this.keep(/^RightArm$/);
     // 상대가 칼 길이 안에 있으면 칼끝을 세운다: 겨눈 칼이 상대 배에 꽂힌 채 서 있던 것
     if (gp < 1.7) { const w = P('RightHand'), tp = new V(0, 0, -this.swordLen / 2).applyMatrix4(this.blade.matrixWorld).sub(w), u = Math.min(1, (1.7 - gp) / .45); this.turn(B.RightHand, tp, new V(this.face * (.75 - .35 * u), .35 + .75 * u, .12), this.rd * (.45 + .55 * u), 1.25); this.keep(/^RightHand$/); }
@@ -450,6 +453,16 @@ export class Fighter {
   turn(bone, from, to, k = 1, lim = 9) {   // 세계 좌표에서 from 방향이 to 를 보게 뼈를 돌린다(k = 섞는 정도, lim = 최대 각)
     const Q = THREE.Quaternion, r = new Q().setFromUnitVectors(from.normalize(), to.normalize()), an = 2 * Math.acos(Math.min(1, Math.abs(r.w))); k *= Math.min(1, lim / (an || 1)); if (k < 1) r.slerp(new Q(), 1 - k);
     const P = bone.parent.getWorldQuaternion(new Q()); bone.quaternion.premultiply(P).premultiply(r).premultiply(P.invert()); bone.updateMatrixWorld(true);
+  }
+  // 칼만 남기고 몸을 감춘다(칼 접사)
+  bare(on) { this.root.traverse(m => { if (!m.isSkinnedMesh) return; if (on && m._v === undefined) { m._v = m.visible; m.visible = false; } else if (!on && m._v !== undefined) { m.visible = m._v; delete m._v; } }); }
+  // 칼만 크게 비추는 컷에서 칼을 손과 상관없이 놓는다. pin = { at(): [지나갈 점, 칼끝 방향, 앞면이 볼 쪽], z: 칼날에서 그 점의 자리 }. 풀면 손으로 돌아간다
+  pinned() {
+    const W = this.sword, M4 = THREE.Matrix4, V = THREE.Vector3; if (!this.pin0) this.pin0 = [W.position.clone(), W.quaternion.clone(), W.scale.clone()];
+    W.position.copy(this.pin0[0]); W.quaternion.copy(this.pin0[1]); W.scale.copy(this.pin0[2]); W.updateMatrixWorld(true); if (!this.pin) { this.pin0 = null; return; }
+    const [p, d, n] = this.pin.at(), z = d.clone().normalize().negate(), x = n.clone().addScaledVector(z, -n.dot(z)).normalize(), y = new V().crossVectors(z, x), s = new V().setFromMatrixScale(this.blade.matrixWorld);
+    const R = new M4().makeBasis(x, y, z).scale(s).setPosition(p.clone().addScaledVector(z, -this.pin.z * s.z)), rel = W.matrixWorld.clone().invert().multiply(this.blade.matrixWorld);
+    W.parent.matrixWorld.clone().invert().multiply(R).multiply(rel.invert()).decompose(W.position, W.quaternion, W.scale); W.updateMatrixWorld(true);
   }
   keep(re) { for (const x of this.chan) if (x.isQ && re.test(x.o.name)) x.out.copy(x.o.quaternion); }   // 고친 자세를 '믹서가 새로 쓴 값'으로 오해하지 않게
   // 한쪽 무릎을 꿇는다: 골반을 허벅지 길이만큼 낮추고, 앞발은 딛고 뒷무릎은 바닥에 댄다. 무릎 꿇는 동작 데이터가 없어 IK 로 만든다
