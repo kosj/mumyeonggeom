@@ -81,6 +81,15 @@ function jianGuard(gw, depth) {
   return toCreasedNormals(g, .7);   // 굽은 면이 계단처럼 각지지 않게
 }
 
+// 코등이에 새긴 무늬: 가장자리 두 줄과 가운데로 말려드는 구름, 오목한 데는 어둡게 녹이 앉는다
+function guardTexture(base) {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), q = C(base), st = (m, k) => '#' + mix(base, m, k).getHexString();
+  g.fillStyle = '#' + q.getHexString(); g.fillRect(0, 0, 512, 512); for (let i = 0; i < 260; i++) { g.globalAlpha = .1; g.fillStyle = i % 2 ? st(0x000000, .5) : st(0xffffff, .3); g.beginPath(); g.ellipse(Math.random() * 512, Math.random() * 512, 3 + Math.random() * 12, 1 + Math.random() * 3, Math.random() * 3, 0, 7); g.fill(); } g.globalAlpha = 1; g.lineCap = g.lineJoin = 'round';
+  const curve = (dy, s) => { g.beginPath(); for (let i = 0; i <= 60; i++) { const x = i / 60 * 2 - 1, y = .30 - .62 * x * x * .55 * s + dy; g.lineTo(256 + x * 236, 256 + y * 100); } g.stroke(); };
+  for (const [col, w, o] of [[st(0x000000, .62), 7, 0], [st(0xfff0c0, .55), 2.5, -4]]) { g.strokeStyle = col; g.lineWidth = w; g.save(); g.translate(0, o); curve(0, 1); curve(-.62, .55);
+    for (const s of [-1, 1]) for (const k of [0, 1, 2]) { const x = 256 + s * (62 + k * 58), y = 250 - k * k * 5.5, r = 15 - k * 2.4; g.beginPath(); for (let i = 0; i <= 34; i++) { const a = i / 34 * 8.2, rr = r * (1 - i / 44); g.lineTo(x + s * Math.cos(a) * rr, y + Math.sin(a) * rr * .8); } g.stroke(); } g.restore(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+}
 // 끈을 비스듬히 감은 손잡이 무늬
 function wrapTexture(base, cord) {
   const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d');
@@ -96,7 +105,7 @@ export function makeSword(c = {}) {
   if (c.kind === 'branch') return plumBranch(c);
   const kind = c.kind || 'jian', len = c.len || 0.46, w = c.w || (kind === 'dao' ? 0.036 : 0.026), L = len + 0.045;
   const sw = new THREE.Group();
-  const steel = c.blade || 0xdfe6ee, guardC = c.guard || 0x8a6a2e, gripC = c.grip || 0x3a1512;
+  const steel = c.blade || 0xdfe6ee, guardC = c.guard || 0x8a6a2e, plain = !!c.plain, BR = plain ? 0x8d8a84 : 0xe8c070, SP = plain ? 0x8f96a0 : 0xffe8b0, gripC = c.grip || 0x3a1512;
   // 칼날: 등줄은 어둡고 날은 밝게(꼭짓점 색을 셰이더에서 섞는다). 면마다 빛을 받아 휘두를 때 번쩍인다
   const bg = bladeGeometry(kind, L, w, kind === 'dao' ? 0.0085 : 0.0065);
   const dark = mix(steel, 0x2a3038, c.ink ? 0.2 : 0.55), light = mix(steel, 0xffffff, c.ink ? 0.25 : 0.6);
@@ -127,8 +136,12 @@ export function makeSword(c = {}) {
     const rim = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.0025, 6, 28), new THREE.MeshPhongMaterial({ color: mix(guardC, 0xd8b060, 0.6), shininess: 80 })); rim.scale.set(0.78, 1, 1);
     guard.add(rim); sw.add(outline(gg, 0.0012).translateZ(-0.05));
   } else {
-    const gg = jianGuard(Math.max(0.034, w * 1.6), 0.016);
-    guard = new THREE.Mesh(gg, new THREE.MeshPhongMaterial({ color: guardC, shininess: 70, specular: 0xffe0a0 }));
+    const gw = Math.max(0.034, w * 1.6), gg = jianGuard(gw, 0.016);
+    const etch = guardTexture(guardC); etch.repeat.set(.5 / gw, .5 / gw); etch.offset.set(.5, .5);
+    guard = new THREE.Mesh(gg, new THREE.MeshPhongMaterial({ map: etch, shininess: 46, specular: plain ? 0x5c6068 : mix(guardC, 0xffe0a0, .5) }));
+    const bz = new THREE.MeshPhongMaterial({ color: mix(guardC, BR, .45), shininess: plain ? 40 : 80, specular: SP }), jade = new THREE.MeshPhongMaterial({ color: c.gem || 0x3f7f86, shininess: 120, specular: 0xffffff, emissive: mix(c.gem || 0x3f7f86, 0x000000, .6) });
+    for (const s of [-1, 1]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(.0068, .0013, 8, 22), bz); ring.rotation.y = Math.PI / 2; ring.position.set(s * .0098, 0, 0); const gem = new THREE.Mesh(new THREE.SphereGeometry(.0054, 14, 10), jade); gem.scale.set(.45, 1, 1); gem.position.set(s * .0098, 0, 0); guard.add(ring, gem);   // 가운데 옥
+      const tip = new THREE.Mesh(new THREE.TorusGeometry(.0042, .0021, 8, 16), bz); tip.rotation.y = Math.PI / 2; tip.position.set(0, s * gw * .97, -.0125); tip.scale.set(1, 1, 2.6); guard.add(tip); }   // 말려 올라간 날개 끝
     sw.add(outline(gg, 0.0012).translateZ(-0.05));
   }
   guard.position.z = -0.05; sw.add(guard);
@@ -136,7 +149,7 @@ export function makeSword(c = {}) {
   const gl = 0.105, hg = new THREE.CylinderGeometry(0.0098, 0.0108, gl, 14, 1); hg.rotateX(Math.PI / 2); hg.scale(0.82, 1, 1);
   const hilt = new THREE.Mesh(hg, new THREE.MeshPhongMaterial({ map: wrapTexture(gripC, mix(gripC, 0x000000, 0.45)), shininess: 12 }));
   sw.add(hilt);
-  const fm = new THREE.MeshPhongMaterial({ color: mix(guardC, 0xd8b060, 0.4), shininess: 80, specular: 0xffe8b0 });
+  const fm = new THREE.MeshPhongMaterial({ color: mix(guardC, plain ? BR : 0xd8b060, 0.4), shininess: plain ? 40 : 80, specular: SP });
   for (const z of [-0.043, 0.048]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.0118, 0.0118, 0.008, 14), fm); r.rotation.x = Math.PI / 2; r.scale.set(0.82, 1, 1); r.position.z = z; sw.add(r); }
   // 칼자루 끝: 둥근 머리(도는 고리)
   let pommel;
@@ -204,15 +217,18 @@ function plumBranch(c) {
 // 수술: 칼자루 끝에 매달려 칼을 따라 흔들리는 짧은 끈 + 술. 세계 좌표에서 늘어짐을 계산하고 인물(root) 좌표로 옮겨 그린다.
 export class Tassel {
   constructor(root, anchor, color, scale = 1) {
-    this.root = root; this.anchor = anchor; this.n = 4; this.seg = 0.026 * scale; this.p = []; this.q = []; this.init = false;
+    this.root = root; this.anchor = anchor; this.n = 8; this.seg = 0.0135 * scale; this.p = []; this.q = []; this.init = false;
     this.g = new THREE.Group(); root.add(this.g);
     const cord = new THREE.MeshPhongMaterial({ color: mix(color, 0x000000, 0.25), shininess: 20 });
-    this.links = []; const cg = new THREE.CylinderGeometry(0.0022, 0.0022, 1, 5);
+    this.links = []; const cg = new THREE.CylinderGeometry(0.0019, 0.0019, 1, 6);
     for (let i = 0; i < this.n; i++) { const m = new THREE.Mesh(cg, cord); this.g.add(m); this.links.push(m); }
     const knot = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 8, 6), new THREE.MeshPhongMaterial({ color: 0xd8b060, shininess: 70 }));
-    const tg = new THREE.ConeGeometry(0.011, 0.05, 10, 1, true); tg.translate(0, -0.025, 0);
-    const fr = new THREE.Mesh(tg, new THREE.MeshPhongMaterial({ color, side: THREE.DoubleSide, shininess: 10 }));
-    this.end = new THREE.Group(); this.end.add(knot, fr); this.g.add(this.end);
+    this.end = new THREE.Group(); this.end.add(knot); const cap = new THREE.Mesh(new THREE.CylinderGeometry(.0052, .0066, .008, 12), new THREE.MeshPhongMaterial({ color: 0xc8a050, shininess: 70 })); cap.position.y = -.0085; this.end.add(cap);
+    // 술: 가는 실 스물두 가닥. 한 덩어리 원뿔은 장난감 붓처럼 보였다
+    const V = [], N = [], K = [], ix = [], R = n => { const x = Math.sin(n * 91.7) * 4375.5; return x - Math.floor(x); }, base = C(color); for (let i = 0; i < 22; i++) { const an = i * 2.4, r0 = .0045 * Math.sqrt((i + .5) / 22), sp = .45 + R(i) * .75, L = .046 + R(i + 40) * .016, cx = Math.cos(an), cz = Math.sin(an), col = base.clone().multiplyScalar(.62 + R(i + 9) * .6), o = V.length / 3;
+      for (let k = 0; k <= 5; k++) { const u = k / 5, r = r0 * (1 + 1.5 * sp * u * (1.5 - u * .6)), w = .0011 * (1 - u * .55); for (let q = 0; q < 3; q++) { const b = an + q * 2.094; V.push(cx * r + Math.cos(b) * w, -.011 - L * u, cz * r + Math.sin(b) * w); N.push(Math.cos(b), .15, Math.sin(b)); K.push(col.r, col.g, col.b); } if (k) for (let q = 0; q < 3; q++) { const a = o + (k - 1) * 3 + q, c2 = o + (k - 1) * 3 + (q + 1) % 3; ix.push(a, c2, a + 3, c2, c2 + 3, a + 3); } } }
+    const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); tg.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); tg.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); tg.setIndex(ix);
+    this.end.add(new THREE.Mesh(tg, new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, shininess: 14 }))); this.g.add(this.end);
     this.tmp = new THREE.Vector3(); this.up = new THREE.Vector3(0, 1, 0); this.inv = new THREE.Matrix4();
   }
   update(dt, visible) {
@@ -236,5 +252,40 @@ export class Tassel {
     }
     const e = L[this.n], dir = e.clone().sub(L[this.n - 1]).normalize();
     this.end.position.copy(e); this.end.quaternion.setFromUnitVectors(this.up.clone().negate(), dir);
+  }
+}
+
+// 묶은 머리에서 흘러내린 긴 가닥들과 붉은 머리끈. 생성된 모델의 뒷머리는 짧고 덩어리져 일러스트의 말총머리와 달랐다.
+// o = { at: 묶은 자리(묶인 자세의 좌표), n, len, w, color, cord }. 가닥은 세계 좌표의 베를레 사슬이고 인물(root) 좌표로 옮겨 그린다
+export class Locks {
+  constructor(head, inv, o) {
+    this.head = head; this.inv0 = inv; this.o = o; this.g = new THREE.Group(); this.S = 9; this.acc = 0; this.t = 0; this.items = []; const R = n => { const x = Math.sin(n * 57.3 + 1.7) * 9137.3; return x - Math.floor(x); };
+    const hair = new THREE.MeshPhongMaterial({ color: o.color, specular: 0x55607e, shininess: 14, emissive: 0x0b0c12, side: THREE.DoubleSide }), silk = new THREE.MeshPhongMaterial({ color: o.cord, specular: 0x7a3028, shininess: 18, side: THREE.DoubleSide });
+    const add = (off, len, w, mat, flat, dir) => { const S = this.S, V = new Float32Array((S + 1) * 4 * 3), ix = []; for (let i = 0; i < S; i++) for (let q = 0; q < 4; q++) { const a = i * 4 + q, b = i * 4 + (q + 1) % 4; ix.push(a, b, a + 4, b, b + 4, a + 4); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(V, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(V.length), 3)); g.setIndex(ix); const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.castShadow = true; this.g.add(m); this.items.push({ off: new THREE.Vector3(...off), seg: len / S, w, flat, dir, m, silk: mat === silk, p: null, q: null, ph: R(this.items.length) * 6.28 }); };
+    for (let i = 0; i < o.n; i++) { const u = (i / (o.n - 1) - .5) * 2; const a = i * 2.4, q = Math.sqrt((i + .5) / o.n) * .013; add([o.at[0] + Math.cos(a) * q, o.at[1] - .006 + Math.sin(a) * q * .8, o.at[2] - .008], o.len * (.62 + R(i) * .5), o.w * (.7 + R(i + 5) * .6), hair, .5, [Math.cos(a) * .16, .02 + Math.sin(a) * .12, -1]); }
+    for (const s of [-1, 1]) add([o.at[0] + s * .009, o.at[1] - .001, o.at[2] - .022], o.len * (s > 0 ? .78 : .6), .0055, silk, .12, [s * .5, .3, -1]);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.0245, .0042, 8, 26), silk); ring.position.set(o.at[0], o.at[1] + .003, o.at[2] + .012); ring.rotation.x = Math.PI / 2 - .55; ring.scale.set(1.08, 1, 1.4); const H = new THREE.Group(); H.matrixAutoUpdate = false; H.matrix.copy(inv); H.add(ring); head.add(H);
+  }
+  update(dt, wind) {
+    const V = THREE.Vector3, M = (this.M || (this.M = new THREE.Matrix4())).multiplyMatrices(this.head.matrixWorld, this.inv0), W = (v, d) => d ? v.transformDirection(M) : v.applyMatrix4(M), h = 1 / 120; if (dt > 0) this.acc = Math.min(.05, this.acc + dt); const n = Math.floor(this.acc / h); this.acc -= n * h;
+    const bd = W(new V(0, 0, -1), true).setY(0).normalize(), hc = W(new V(this.o.at[0], .905, -.012)), nk = W(new V(this.o.at[0], .78, -.02)), sc = M.getMaxScaleOnAxis(), S = this.S, root = this.g.parent, inv = (this.I || (this.I = new THREE.Matrix4())).copy(root.matrixWorld).invert();
+    // 다발: 가닥들이 저마다 흩어지지 않고 가운데로 모인다(끝으로 갈수록 느슨하게)
+    if (n && this.items[0].p) { const H = this.items.filter(q => !q.silk && q.p); for (let i = 2; i <= S; i++) { const m = new V(); for (const q of H) m.add(q.p[i]); m.divideScalar(H.length); for (const q of H) q.p[i].lerp(m, Math.min(.5, n * .05) * (1 - .55 * i / S)); } }
+    for (const it of this.items) {
+      const r = W(it.off.clone()), d0 = W(new V(...it.dir).normalize(), true), sg = it.seg * sc; if (!it.p || it.p[0].distanceTo(r) > .5) { it.p = []; it.q = []; for (let i = 0; i <= S; i++) { const v = r.clone().addScaledVector(bd, sg * Math.min(i, 2.6)).add(new V(0, -sg * Math.max(0, i - 2.2), 0)); it.p.push(v); it.q.push(v.clone()); } }
+      const P = it.p, Q = it.q, solve = () => {   // 마디 길이(양쪽이 반씩 물러난다: 아래만 끌면 힘이 새로 생겨 가닥이 구겨졌다)와 머리·목·등 비키기
+        P[0].copy(r); P[1].copy(r).addScaledVector(d0, sg);
+        for (let i = 2; i <= S; i++) { const A = P[i - 1], B = P[i], dx = B.x - A.x, dy = B.y - A.y, dz = B.z - A.z, l = Math.hypot(dx, dy, dz) || 1e-6, e = (l - sg) / l, wa = i === 2 ? 0 : .5, wb = 1 - wa; A.x += dx * e * wa; A.y += dy * e * wa; A.z += dz * e * wa; B.x -= dx * e * wb; B.y -= dy * e * wb; B.z -= dz * e * wb; }
+        for (let i = 2; i <= S; i++) { const p = P[i], top = r.y + (.012 - .010 * i) * sc; if (p.y > top) p.y += (top - p.y) * .35; for (const [c, R, ky] of [[hc, .083, 1], [nk, .088, .35]]) { const x = p.x - c.x, y = (p.y - c.y) * ky, z = p.z - c.z, al = x * bd.x + z * bd.z, o2 = x * x + z * z - al * al + y * y, rr = R * sc; if (o2 < rr * rr) { const need = Math.sqrt(rr * rr - o2); if (al < need) { p.x += bd.x * (need - al); p.z += bd.z * (need - al); } } } } };
+      // 머리가 움직인 만큼의 대부분은 함께 옮긴다: 돌진·회전 때마다 가닥이 뿔처럼 뻗던 것
+      { const mv = r.clone().sub(it.r0 || r).multiplyScalar(.72); for (let i = 2; i <= S; i++) { P[i].add(mv); Q[i].add(mv); } it.r0 = r.clone(); }
+      for (let s = 0; s < n; s++) { this.t += h / this.items.length; for (let i = 2; i <= S; i++) { const p = P[i], vx = (p.x - Q[i].x) * .955, vy = (p.y - Q[i].y) * .955, vz = (p.z - Q[i].z) * .955; Q[i].copy(p); const g = i / S, fl = Math.sin(this.t * 5.2 + it.ph + i * .7) * .9 * g; p.x += vx + (wind * 2.2 + fl) * h * h; p.y += Math.min(vy, .012) - 9.4 * h * h; p.z += vz + fl * .5 * h * h; } for (let k = 0; k < 5; k++) solve(); }
+      solve();
+      const L = P.map(v => v.clone().applyMatrix4(inv)), pos = it.m.geometry.attributes.position, nor = it.m.geometry.attributes.normal, side = new V(1, 0, 0).transformDirection(M).transformDirection(inv), rs = 1 / (root.scale.x || 1), up = new V(), tn = new V(), sd = new V();
+      for (let i = 0; i <= S; i++) { tn.copy(L[Math.min(S, i + 1)]).sub(L[Math.max(0, i - 1)]).normalize(); sd.copy(side).addScaledVector(tn, -side.dot(tn)).normalize(); up.crossVectors(sd, tn).normalize(); const u = i / S, w = it.w * sc * rs * (it.flat < .2 ? (1 - .25 * u) : Math.min(1, .55 + u * 2.2) * Math.pow(1 - u, .62) + .02), f = w * it.flat;
+        for (let q = 0; q < 4; q++) { const a = q < 2 ? (q ? 1 : 0) : (q === 2 ? -1 : 0), b = q === 0 ? 1 : q === 2 ? 0 : q === 1 ? 0 : -1, k = i * 4 + q; pos.setXYZ(k, L[i].x + sd.x * a * w + up.x * b * f, L[i].y + sd.y * a * w + up.y * b * f, L[i].z + sd.z * a * w + up.z * b * f); const nx = sd.x * a * .7 + up.x * b, ny = sd.y * a * .7 + up.y * b, nz = sd.z * a * .7 + up.z * b; nor.setXYZ(k, nx, ny, nz); } }
+      pos.needsUpdate = nor.needsUpdate = true;
+    }
   }
 }

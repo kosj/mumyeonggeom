@@ -192,6 +192,16 @@ export class Flows {
     const d = p1.clone().sub(p0), L = d.length(), g = new THREE.PlaneGeometry(L, o.w || .75, 1, 1), M = new THREE.Mesh(g, m); M.position.copy(p0).lerp(p1, .5); M.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), d.normalize()); const X = new THREE.Mesh(g, m); X.rotation.x = Math.PI / 2; X.frustumCulled = false; X.renderOrder = 6; M.add(X);
     this.push(M, o.ttl || .55, k => { m.uniforms.uK.value = k; });
   }
+  // 물에 빠지는 순간: 벌어지며 솟는 물막 둘과 한 박자 뒤에 치솟는 물기둥
+  splash(p, o = {}) {
+    const h = o.h || 1.8, r = o.r || .45, G = new THREE.Group(), L = []; G.position.copy(p);
+    for (const [r0, r1, hh, t0, q] of [[.55, 1.55, .5, 0, 0], [.35, .95, .74, .04, 3], [.2, .16, 1.25, .16, 7]]) {
+      const m = this.mk(`uniform float uS; void main(){ float x = vU.x * 6.283, y = vU.y; float n = nn(vec2(vU.x * 14.0 + uS, y * 2.6 - uK * 3.4)) * .6 + nn(vec2(vU.x * 34.0 + uS, y * 6.0 - uK * 6.0)) * .4; float top = .62 + .38 * nn(vec2(vU.x * 9.0 + uS, uS)); float a = smoothstep(top, top - .3, y + (n - .5) * .35) * smoothstep(.24 + uK * .5, .6 + uK * .38, n + .22 * (1.0 - y)); a *= 1.0 - smoothstep(.55, 1.0, uK); vec3 c = mix(vec3(.20, .30, .48), vec3(.92, .97, 1.0), smoothstep(.45, .8, n + y * .15)); gl_FragColor = vec4(c * a * .9, a * .75); }`, { uS: { value: q * 1.7 } });
+      const g = new THREE.CylinderGeometry(1, 1, 1, 30, 6, true); g.translate(0, .5, 0); const M = new THREE.Mesh(g, m); M.frustumCulled = false; M.renderOrder = 6; G.add(M); L.push([M, m, r0, r1, hh, t0]);
+    }
+    G.geometry = { dispose: () => L.forEach(q => { q[0].geometry.dispose(); q[1].dispose(); }) }; G.material = { dispose() {} };
+    this.push(G, o.ttl || 1.1, k => { for (const [M, m, r0, r1, hh, t0] of L) { const q = Math.max(0, Math.min(1, (k - t0) / (1 - t0))), up = Math.sin(Math.min(1, q * 1.12) * Math.PI * .86), R0 = r * (r0 + (r1 - r0) * (1 - Math.pow(1 - q, 2.4))); M.visible = q > 0; M.scale.set(R0, Math.max(.01, h * hh * up), R0); m.uniforms.uK.value = q; } });
+  }
   // 땅에서 솟는 강기 기둥: 패천강기. 어긋나게 겹친 판 셋(바깥 검붉은 기운, 솟구치는 결, 흰 심)이 치솟았다가 결대로 뜯겨 사라진다. 뒤가 비쳐 보이게 옅게 덮는다
   pillar(p, col, o = {}) {
     const h = o.h || 1.8, w = o.w || .8, G = new THREE.Group(); G.position.copy(p);
@@ -220,6 +230,6 @@ export class Flows {
   update(dt, cam) { this.t.value += dt; this.cam = cam; for (let i = this.items.length - 1; i >= 0; i--) { const it = this.items[i]; it.t += dt; if (it.t >= it.ttl) { this.kill(it); this.items.splice(i, 1); } else it.fn(it.t / it.ttl, dt, it); } }
   drop() { for (let i = this.items.length - 1; i >= 0; i--) if (this.items[i].ttl < 1e8) { this.kill(this.items[i]); this.items.splice(i, 1); } }   // 화면을 끊을 때: 남은 빛줄기 속에 카메라가 들어앉아 화면이 하얘지지 않게
   kill(it) { it.mesh.removeFromParent(); it.mesh.geometry.dispose(); it.mesh.material.dispose(); }
-  warm(cam) { const n = this.items.length, O = new THREE.Vector3(0, -9, 0), Q = new THREE.Vector3(1, -9, 0); this.wind(0, 1, -9, 0, { n: 1 }); this.lance(O, Q, 0); this.pillar(O, 0); this.dome(O, 0); return () => { this.items.splice(n).forEach(it => this.kill(it)); }; }
+  warm(cam) { const n = this.items.length, O = new THREE.Vector3(0, -9, 0), Q = new THREE.Vector3(1, -9, 0); this.wind(0, 1, -9, 0, { n: 1 }); this.lance(O, Q, 0); this.pillar(O, 0); this.dome(O, 0); this.splash(O); return () => { this.items.splice(n).forEach(it => this.kill(it)); }; }
   clear() { this.items.forEach(it => this.kill(it)); this.items.length = 0; }
 }

@@ -53,6 +53,7 @@ button,select,input{font:inherit;color:var(--ink)}
 button{cursor:pointer}
 a{color:var(--ink)}
 :focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+#box:focus-visible{outline:none}   /* 대사창은 화면 전체가 누르는 자리라 테두리가 필요 없다. 키보드로 넘겨도 금색 틀이 따라다니지 않게 */
 [hidden]{display:none !important}
 .pillbtn{font-size:14px;padding:7px 14px;border:1.5px solid var(--ink-soft);border-radius:999px;background:var(--paper);text-decoration:none;display:inline-block;line-height:1.4}
 .pillbtn[aria-pressed="true"],.pillbtn[aria-current="page"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -227,8 +228,8 @@ h1 span{display:inline-block;clip-path:inset(0 100% 0 0);animation:write 1.5s .3
 @keyframes tear{0%{opacity:0;transform:translateY(0)}20%{opacity:.95}100%{opacity:0;transform:translateY(34px)}}
 
 /* 선택지 */
-.choices{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:min(640px,calc(100% - 32px));display:flex;flex-direction:column;gap:12px;z-index:5}
-@media (max-aspect-ratio:4/5){.choices{top:36%}}
+.choices{position:absolute;left:50%;bottom:var(--cb,230px);transform:translateX(-50%);width:min(560px,calc(100% - 32px));   /* 대사창 바로 위: 인물의 얼굴을 덮지 않는다(--cb 는 placeChoices 가 잰다) */
+  display:flex;flex-direction:column;gap:12px;z-index:5}
 .choices button{text-align:left;padding:14px 18px;border:2.5px solid var(--ink);border-radius:6px;background:rgba(241,243,246,.97);font-size:17px;line-height:1.5;box-shadow:0 8px 22px rgba(0,0,0,.35);animation:cin .45s cubic-bezier(.2,.9,.3,1.2) backwards;transition:background .2s,transform .2s,opacity .3s}
 .choices button:hover{background:var(--lamp);transform:translateX(6px)}
 .choices button.picked{background:var(--lamp);transform:scale(1.03)}
@@ -408,7 +409,7 @@ h2{font-family:var(--display);font-weight:400;font-size:38px;line-height:1;margi
 .loc{padding-left:calc(16px + var(--safe-l))}
 .gear{right:calc(12px + var(--safe-r))}
 .box{left:calc(50% + (var(--safe-l) - var(--safe-r)) / 2);width:min(980px,calc(100% - 24px - var(--safe-l) - var(--safe-r)))}
-.choices{left:calc(50% + (var(--safe-l) - var(--safe-r)) / 2);width:min(640px,calc(100% - 32px - var(--safe-l) - var(--safe-r)))}
+.choices{left:calc(50% + (var(--safe-l) - var(--safe-r)) / 2);width:min(560px,calc(100% - 32px - var(--safe-l) - var(--safe-r)))}
 #title .inner{padding-left:calc(20px + var(--safe-l));padding-right:calc(20px + var(--safe-r))}
 .screen{padding-left:calc(16px + var(--safe-l));padding-right:calc(16px + var(--safe-r))}
 .modal{padding-left:var(--safe-l);padding-right:var(--safe-r)}
@@ -1347,8 +1348,15 @@ function showChoices(node){
     };
     wrap.appendChild(b);
   });
-  wrap.hidden = false;
+  wrap.hidden = false; placeChoices();
 }
+/* 선택지를 대사창 바로 위에 붙인다. 얼굴 창과 겹치는 좁은 화면에서는 그 위로 올린다 */
+function placeChoices(){
+  const w = $("choices"); if(w.hidden) return; const p = w.offsetParent.getBoundingClientRect(), b = $("box").getBoundingClientRect(), f = $("face"), r = w.getBoundingClientRect(); let y = b.top;
+  if(f && f.offsetParent){ const q = f.getBoundingClientRect(); if(q.width && r.left < q.right + 8) y = Math.min(y, q.top); }
+  w.style.setProperty("--cb", Math.round(p.bottom - y + 16) + "px");
+}
+addEventListener("resize", () => placeChoices());
 function clearChoices(){ const c = $("choices"); c.innerHTML = ""; c.hidden = true; }
 function heartPop(d){
   if(!d || reduce) return;

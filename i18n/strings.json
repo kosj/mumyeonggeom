@@ -2804,7 +2804,7 @@
   "who": "취옹",
   "at": "s50.txt:81",
   "ko": "무명검결에는 책이 없다. '내공을 버린 자만이 닿는 검.' 그게 전부다.",
-  "en": "The Nameless Sword Manual has no book. 'A sword only those who abandon inner energy can reach.' That is all it is."
+  "en": "There is no book called the Nameless Sword Manual. 'A sword only those who abandon inner energy can reach.' That is all it is."
  },
  {
   "kind": "line",
@@ -2929,8 +2929,8 @@
   "kind": "opt",
   "who": "",
   "at": "s50.txt:104",
-  "ko": "문을 두드린다. \"늦었지만… 믿습니다. 등 뒤를 부탁합니다\"",
-  "en": "Knock. \"I'm late, but... I believe you. Watch my back\""
+  "ko": "문을 두드린다. 늦었지만, 믿는다고 말한다",
+  "en": "Knock. Tell her, late as it is, that you believe her"
  },
  {
   "kind": "line",
@@ -3202,8 +3202,8 @@
   "kind": "opt",
   "who": "",
   "at": "s60.txt:43",
-  "ko": "검을 거둔다. \"죗값은 살아서 치러\"",
-  "en": "Lower the sword. \"Pay for it by living\""
+  "ko": "검을 거둔다. 죗값은 살아서 치르게 한다",
+  "en": "Lower the sword. Let him live, and answer for it"
  },
  {
   "kind": "line",
@@ -3223,944 +3223,1098 @@
   "kind": "line",
   "who": "",
   "at": "s60.txt:46",
-  "ko": "사형이 눈 위에 무너져 울었다. 열여섯 살 아이처럼.",
-  "en": "My brother collapsed into the snow and wept. Like a sixteen-year-old boy."
+  "ko": "검이 목에서 떨어졌다. 그를 받치고 있던 것도, 함께 떨어졌다.",
+  "en": "The blade left his throat. Whatever had been holding him up went with it."
  },
  {
   "kind": "opt",
   "who": "",
   "at": "s60.txt:47",
-  "ko": "벤다. \"청운문 일백이십의 이름으로\"",
-  "en": "Strike. \"In the names of the hundred and twenty of Cheongun\""
+  "ko": "벤다. 청운문 일백이십의 이름으로",
+  "en": "Strike. In the names of the hundred and twenty of Cheongun"
+ },
+ {
+  "kind": "line",
+  "who": "백리현",
+  "at": "s60.txt:48",
+  "ko": "…그래. 그래야지.",
+  "en": "...Yes. That's as it should be."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:48",
+  "at": "s60.txt:49",
+  "ko": "그가 처음으로 눈을 감았다.",
+  "en": "For the first time, he closed his eyes."
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s60.txt:52",
+  "ko": "사형이 눈 위에 무너져 울었다. 열여섯 살 아이처럼.",
+  "en": "My brother collapsed into the snow and wept. Like a sixteen-year-old boy."
+ },
+ {
+  "kind": "line",
+  "who": "백리현",
+  "at": "s60.txt:53",
+  "ko": "그 밤에… 비급보다 먼저, 네 손목을 잡았다. 왜 그랬는지는, 지금도 모르겠다.",
+  "en": "That night... I reached for your wrist before I reached for the manual. I still don't know why."
+ },
+ {
+  "kind": "line",
+  "who": "무진",
+  "at": "s60.txt:54",
+  "ko": "난 알아. 그러니까 살아. 살아서, 백이십 명한테 직접 말해.",
+  "en": "I do. So live. Live, and tell the hundred and twenty yourself."
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s60.txt:58",
   "ko": "숨을 내쉬었다. 검이 지나갔다. 소리가 없었다.",
   "en": "I breathed out. The sword passed through. There was no sound."
  },
  {
   "kind": "line",
   "who": "백리현",
-  "at": "s60.txt:49",
+  "at": "s60.txt:59",
   "ko": "…그래. 이게, 사부님의 검이구나.",
   "en": "...I see. So this is Master's sword."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:50",
+  "at": "s60.txt:60",
   "ko": "그는 끝내 그 검을 보았다. 제 목으로.",
   "en": "In the end, he did see that sword. With his own throat."
  },
  {
   "kind": "line",
+  "who": "",
+  "at": "s60.txt:61",
+  "ko": "눈 위에 손이 펴져 있었다. 내 손목을 잡던 그 손이었다. 팔 년 만에, 쥔 것이 아무것도 없었다.",
+  "en": "His hand lay open on the snow. The same hand that had once held my wrist. For the first time in eight years, there was nothing in it."
+ },
+ {
+  "kind": "line",
   "who": "남궁혁",
-  "at": "s60.txt:52",
+  "at": "s60.txt:64",
   "ko": "쓸모없는 것!",
   "en": "Useless thing!"
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:53",
+  "at": "s60.txt:65",
   "ko": "단상이 갈라졌다. 맹주가 내려섰다. 걸음마다 눈이 녹아 김이 올랐다. 내공 이 갑자.",
   "en": "The dais split. The Alliance Leader stepped down. Snow turned to steam under every step. A hundred and twenty years of inner energy."
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:54",
+  "at": "s60.txt:66",
   "ko": "왜였습니까. 검 한 자루 때문에, 일백이십을.",
   "en": "Why? A hundred and twenty people, over one sword."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:55",
+  "at": "s60.txt:67",
   "ko": "맹주는 웃었다. 그리고 나에게만 들리도록 목소리를 낮추었다.",
   "en": "The Leader smiled. Then he lowered his voice until only I could hear it."
  },
  {
   "kind": "line",
   "who": "남궁혁",
-  "at": "s60.txt:56",
+  "at": "s60.txt:68",
   "ko": "스무 해 전, 네 아비와 꼭 한 번 겨뤘다. 연태경은 검을 반쯤 뽑다 말고 절을 하더구나. 제가 졌습니다, 하고.",
   "en": "Twenty years ago I dueled your father, once. He drew his sword halfway, slid it back, and bowed. \"I am beaten,\" he said."
  },
  {
   "kind": "line",
   "who": "남궁혁",
-  "at": "s60.txt:57",
+  "at": "s60.txt:69",
   "ko": "천하가 내게 손뼉을 쳤다. 헌데 둘은 알았지. 누가 이겼는지. …이제는, 나 하나만 안다.",
   "en": "The whole world applauded me. But two of us knew who had won. ...Now only one of us does."
  },
  {
   "kind": "line",
   "who": "남궁혁",
-  "at": "s60.txt:58",
+  "at": "s60.txt:70",
   "ko": "내공이 깊은 자가 다스리고, 얕은 자는 따른다. 강호가 이만큼이라도 조용한 까닭은 그것 하나다.",
   "en": "Those with deep inner energy rule. Those without it follow. That, and nothing else, is what little peace the martial world has."
  },
  {
   "kind": "line",
   "who": "남궁혁",
-  "at": "s60.txt:59",
+  "at": "s60.txt:71",
   "ko": "숨 쉴 줄만 아는 농부가 나를 벨 수 있다고 알려져 봐라. 천하가 저마다 칼을 들 게다. 일백이십이면, 싸게 막은 셈이지.",
   "en": "Let it be known that a farmer who can only breathe might cut me down, and every man under heaven will pick up a blade. A hundred and twenty? I bought that peace cheap."
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:61",
+  "at": "s60.txt:73",
   "ko": "세어는 보셨군요. 이름은 지금도, 하나도 모르시고.",
   "en": "So you did count them. And you still can't give me a single name."
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:63",
+  "at": "s60.txt:75",
   "ko": "세어는 보셨군요. 이름은 하나도 모르시면서.",
   "en": "So you did count them. You just never learned a single name."
  },
  {
   "kind": "line",
   "who": "남궁혁",
-  "at": "s60.txt:65",
+  "at": "s60.txt:77",
   "ko": "연태경도 그 검으로 나를 이기지 못했다. 서른다섯의 칼과 벗의 배신 앞에선 숨 쉴 틈이 없었거든.",
   "en": "Yeon Taegyeong couldn't beat me with that sword either. Against thirty-five blades and a friend's betrayal, he had no room to breathe."
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:66",
+  "at": "s60.txt:78",
   "ko": "오늘은 혼자 오셨군요. 그리고 저는, 배신이라면 이미 한 번 건너왔습니다.",
   "en": "Today you've come alone. And betrayal is something I've already crossed once."
  },
  {
   "kind": "act",
   "who": "",
-  "at": "s60.txt:67",
+  "at": "s60.txt:79",
   "ko": "설리무명 — 눈 속에 이름은 없다",
   "en": "Nameless in the Snow — in the snow, there are no names"
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:69",
+  "at": "s60.txt:81",
   "ko": "맹주의 무릎이 눈에 닿았다. 이 갑자의 내공이, 숨 한 번에 베였다.",
   "en": "The Alliance Leader's knees touched the snow. A hundred and twenty years of inner energy, cut through in a single breath."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:70",
+  "at": "s60.txt:82",
   "ko": "삼천의 눈이 보았다. 내공 없는 검이 맹주를 꺾는 것을. 이번에는, 둘만 아는 일이 아니었다.",
   "en": "Three thousand pairs of eyes saw it. A sword without inner energy had brought down the Alliance Leader. This time, it was not a secret between two men."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:71",
+  "at": "s60.txt:83",
   "ko": "그 순간, 무릎 꿇은 맹주의 소매에서 무언가 빛났다. 암기였다. 검을 거두던 내 등은 비어 있었다.",
   "en": "In that moment, something glinted in the kneeling Leader's sleeve. A hidden weapon. My back, as I lowered my sword, was open."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:74",
+  "at": "s60.txt:86",
   "ko": "흰 옷자락이 내 뒤를 막아섰다.",
   "en": "A white sleeve stepped in behind me."
  },
  {
   "kind": "line",
   "who": "설하",
-  "at": "s60.txt:75",
+  "at": "s60.txt:87",
   "ko": "…등 뒤는, 내가 본다고 했잖아요.",
   "en": "...I told you I'd watch your back."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:76",
+  "at": "s60.txt:88",
   "ko": "혼자 왔다고 생각했다. 눈 위의 발자국이 하나뿐이라고. 그녀는 내 발자국만 밟으며 따라온 것이다.",
   "en": "I'd thought I came alone. Only one set of footprints in the snow. She had followed, stepping only in mine."
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:77",
+  "at": "s60.txt:89",
   "ko": "설하! 왜… 내가 당신을 믿지 않았는데, 왜!",
   "en": "Seolha! Why... I didn't trust you, so why!"
  },
  {
   "kind": "line",
   "who": "설하",
-  "at": "s60.txt:78",
+  "at": "s60.txt:90",
   "ko": "의원은… 환자를, 끝까지…",
   "en": "A physician... sees her patient... through to the..."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:79",
+  "at": "s60.txt:91",
   "ko": "그녀의 손이 내 뺨에서 미끄러졌다. 따뜻했다. 처음 만난 날, 그녀가 내 손을 두고 했던 말처럼.",
   "en": "Her hand slid from my cheek. It was warm. Like what she'd said about my hands the day we met."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:80",
+  "at": "s60.txt:93",
   "ko": "그 뒤의 일은 잘 기억나지 않는다. 눈이 붉었고, 맹주는 다시 일어나지 못했다.",
   "en": "I don't remember much of what came after. The snow was red, and the Alliance Leader never rose again."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:81",
+  "at": "s60.txt:94",
+  "ko": "벨지 살릴지, 고를 틈은 없었다. 그것을 고르는 건, 등 뒤가 있는 사람의 몫이었다.",
+  "en": "There was no moment to choose between killing and sparing. That choice belongs to those who have someone at their back."
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s60.txt:96",
   "ko": "일백이십의 이름을 읽어야 할 입도, 그 눈 속에 함께 묻혔다.",
   "en": "The mouth that should have read out the hundred and twenty names was buried in that snow with him."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:82",
+  "at": "s60.txt:97",
   "ko": "사람들은 내 검을 '무명검'이라 불렀다. 나는 그 이름이 싫었다.",
   "en": "People called my sword 'the Nameless Sword.' I hated that name."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:84",
+  "at": "s60.txt:99",
   "ko": "그날 눈밭에 엎드려 외치는 사람이 있었다. 내가 열었다고. 그 문을, 내가 열었다고. 팔 년 늦은 증언이었다.",
   "en": "A man had thrown himself down in the snow that day, crying out. I opened it. That gate, I was the one who opened it. His testimony came eight years late."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:86",
+  "at": "s60.txt:101",
+  "ko": "그 곁에 사형이 누워 있었다. 등 뒤를 맡길 수 있던 두 사람을, 나는 하루에 다 잃었다. 하나는 베어서. 하나는 믿지 않아서.",
+  "en": "Near him lay Hyeon. There had been two people I could have trusted with my back, and I lost them both in one day. One because I struck. One because I doubted."
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s60.txt:103",
   "ko": "믿는 데 증거는 필요 없었다. 그것을, 나는 가장 늦게 배웠다.",
   "en": "Trust never needed proof. I was the last to learn that."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:89",
+  "at": "s60.txt:107",
   "ko": "은침 하나가 먼저 날았다. 암기가 눈 위에 떨어졌다.",
   "en": "A silver needle flew first. The hidden weapon dropped into the snow."
  },
  {
   "kind": "line",
   "who": "설하",
-  "at": "s60.txt:90",
+  "at": "s60.txt:108",
   "ko": "등 뒤는 내가 본다고 했죠.",
   "en": "I told you I'd watch your back."
  },
  {
   "kind": "line",
   "who": "설하",
-  "at": "s60.txt:91",
+  "at": "s60.txt:109",
   "ko": "여러분. 청운문의 밤, 흑월교 총단의 출입 장부입니다. 그 밤, 문을 나선 이는 아무도 없어요.",
   "en": "Everyone. This is the gate log of the Black Moon headquarters for the night the Cheongun Sect fell. No one went out that night."
  },
  {
   "kind": "line",
   "who": "남궁혁",
-  "at": "s60.txt:92",
+  "at": "s60.txt:110",
   "ko": "흑월교의 장부를 흑월교의 계집이 들고 왔구나. 제 손으로 쓴 것을 누가 믿으랴.",
   "en": "A Black Moon ledger, carried in by a Black Moon girl. Who would believe what you wrote with your own hand?"
  },
  {
   "kind": "line",
   "who": "설하",
-  "at": "s60.txt:93",
+  "at": "s60.txt:111",
   "ko": "그럼 이건 누구 손일까요. 매화촌 우물에 독을 푼 자가 떨어뜨린 가짜 흑월패. 무림맹 병기창의 낙인이 찍혀 있어요.",
   "en": "Then whose hand is this? A forged Black Moon token, dropped by whoever poisoned the well at Plum Village. It bears the brand of the Alliance armory."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:94",
+  "at": "s60.txt:112",
   "ko": "병기창을 맡은 장로가 패를 받아 들었다. 뒤집어 보던 손이 멎었다. 제 창고에서만 찍는 낙인이었다.",
   "en": "The elder who kept the armory took the token and turned it over. His hand stopped. That brand was struck nowhere but in his own storehouse."
  },
  {
   "kind": "line",
   "who": "취옹",
-  "at": "s60.txt:95",
+  "at": "s60.txt:113",
   "ko": "증인도 있다. 위청풍. 그 밤의 서른여섯 번째 복면이다. 내 목을 걸고 말한다. 시킨 자는 남궁혁이다.",
   "en": "And there is a witness. Wi Cheongpung. The thirty-sixth mask that night. I swear it on my own neck. The man who gave the order was Namgung Hyeok."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:96",
+  "at": "s60.txt:114",
   "ko": "삼천의 웅성거림이 눈보라처럼 일었다.",
   "en": "The murmuring of three thousand rose like a blizzard."
  },
  {
   "kind": "line",
   "who": "남궁혁",
-  "at": "s60.txt:98",
+  "at": "s60.txt:116",
   "ko": "사병은 들라! 장부도 증인도, 이 자리에서 다 태워 버려라!",
   "en": "Guards, to me! The ledgers, the witnesses, burn it all, right here!"
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:99",
+  "at": "s60.txt:117",
   "ko": "담 너머에서 발소리가 울렸다. 서른다섯. 그 밤 청운문에 들이닥친 사병과 같은 수였다.",
   "en": "Footsteps thundered beyond the wall. Thirty-five of them. As many as the soldiers who stormed the Cheongun Sect that night."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:100",
+  "at": "s60.txt:118",
   "ko": "삼천 가운데 칼을 뽑는 이는 없었다. 맹주의 눈 밖에 난 문파가 팔 년 동안 어떻게 사라졌는지, 다들 보았으니까.",
   "en": "Of three thousand, not one drew a blade. They had all seen what became, these eight years, of the sects that lost the Alliance Leader's favor."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:101",
+  "at": "s60.txt:119",
   "ko": "그리고 이번에도, 대문의 빗장은 안에서 풀려 있었다. 맹주가 앉힌 문지기의 손이었다.",
   "en": "And this time too, the gate had been unbarred from within. The hand belonged to a gatekeeper the Alliance Leader had placed there himself."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:104",
+  "at": "s60.txt:122",
   "ko": "문이 열렸다. 서른다섯이 쏟아져 들어왔다. 막아설 사람은 없었다. 스승의 손은 검자루 위에서 떨기만 할 뿐, 끝내 검을 뽑지 못했다.",
   "en": "The gate swung open. Thirty-five men poured through. No one stood in their way. My teacher's hand shook on his hilt, and still he could not draw."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:105",
+  "at": "s60.txt:123",
   "ko": "그 문을 닫아 주었을지도 모를 한 사람은, 내 검에 베여 눈 속에 누워 있었다.",
   "en": "The one man who might have closed that gate for me was lying in the snow, cut down by my own sword."
  },
  {
   "kind": "line",
   "who": "설하",
-  "at": "s60.txt:106",
+  "at": "s60.txt:124",
   "ko": "무진, 숨 세요. 하나.",
   "en": "Mujin, count. One."
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:107",
+  "at": "s60.txt:125",
   "ko": "둘.",
   "en": "Two."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:108",
+  "at": "s60.txt:126",
   "ko": "셋은 같이 내쉬었다. 은침이 앞줄의 손목에 박혔고, 반 토막 검이 그 사이를 지나갔다.",
   "en": "We breathed out three together. Silver needles sank into the wrists of the front rank, and half a sword passed between them."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:109",
+  "at": "s60.txt:127",
   "ko": "칼 서른다섯 자루가 눈 위에 떨어졌다. 다만 등 뒤가, 자꾸만 넓었다.",
   "en": "Thirty-five blades fell in the snow. And still, the space behind my back felt far too wide."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:113",
+  "at": "s60.txt:131",
   "ko": "흰 그림자 하나가 눈밭을 가로질렀다. 검도 없이.",
   "en": "A white shape crossed the snow at a run. He didn't even have a sword."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:114",
+  "at": "s60.txt:132",
   "ko": "밀고 들어오던 칼끝이 문틈에 끼었다. 그는 등으로 문을 막고, 두 팔로 빗장을 떠받쳤다.",
   "en": "The first blades jammed in the closing gap. He put his back to the gate and held up the bolt with both arms."
  },
  {
   "kind": "line",
   "who": "백리현",
-  "at": "s60.txt:115",
+  "at": "s60.txt:133",
   "ko": "이번엔… 닫는다. 이번엔, 내가 닫는다!",
   "en": "This time... it stays shut. This time, I'm the one who shuts it!"
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:116",
+  "at": "s60.txt:134",
   "ko": "사형!",
   "en": "Brother!"
  },
  {
   "kind": "line",
   "who": "백리현",
-  "at": "s60.txt:117",
+  "at": "s60.txt:135",
   "ko": "돌아보지 마! 네 앞만 봐라, 무진아!",
   "en": "Don't look back! Just look ahead, Mujin!"
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:118",
+  "at": "s60.txt:136",
   "ko": "팔 년 전과 같은 말이었다. 이번에는, 거짓이 한 치도 섞이지 않은.",
   "en": "They were the same words as eight years ago. This time, there was no lie in them at all."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:119",
+  "at": "s60.txt:137",
   "ko": "쇳소리가 나고 빗장이 걸렸다. 서른다섯 자루의 칼이 문 너머에서 멎었다.",
   "en": "Iron rang, and the bolt dropped home. Thirty-five blades stopped dead on the other side."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:123",
+  "at": "s60.txt:141",
   "ko": "노인 하나가 문 앞을 막아섰다. 삿갓이 눈 위에 떨어졌다.",
   "en": "One old man stepped in front of the gate. His straw hat fell to the snow."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:124",
+  "at": "s60.txt:142",
   "ko": "무림맹 사대검호, 위청풍. 그 밤 뒤로 한 번도 뽑지 못한 검이 검집을 떠났다.",
   "en": "Wi Cheongpung, one of the Alliance's Four Great Swords. The blade he had not been able to draw since that night left its sheath."
  },
  {
   "kind": "line",
   "who": "취옹",
-  "at": "s60.txt:125",
+  "at": "s60.txt:143",
   "ko": "태경이. 이번엔, 자네 문 앞에 서 있네.",
   "en": "Taegyeong. This time, I'm standing on your side of the gate."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:126",
+  "at": "s60.txt:144",
   "ko": "서른다섯이 한 사람을 넘지 못했다. 노인은 한 발도 물러서지 않았고, 아무도 베지 않았다. 부러진 것은 전부 칼이었다.",
   "en": "Thirty-five men could not get past one. The old man never gave a step, and never cut a soul. The only things broken were swords."
  },
  {
   "kind": "line",
   "who": "남궁혁",
-  "at": "s60.txt:130",
+  "at": "s60.txt:148",
   "ko": "네 이놈… 죽여라. 죽여서 네 아비 곁에 이름이라도 올려 봐라!",
   "en": "You little... Kill me. Kill me, and maybe your name goes up beside your father's!"
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:131",
+  "at": "s60.txt:149",
   "ko": "검 끝이 그의 이마 앞에 있었다. 팔 년이, 이 한 뼘에 있었다.",
   "en": "The tip of my sword was before his brow. Eight years, in that hand's breadth of air."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:133",
+  "at": "s60.txt:151",
   "ko": "그 밤의 복면들을 찾아 베겠다고 했었다. 스승은 말했다. 원수를 베는 검은, 원수가 죽으면 갈 데가 없다고.",
   "en": "I'd said I would find those men and cut them down. My teacher had said a sword like that has nowhere to go once the enemy is dead."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:136",
+  "at": "s60.txt:154",
   "ko": "왜 그런 일이 있었는지 알고 싶다고 했었다. 이제는 안다. 스승의 말대로, 아는 것이 베는 것보다 아팠다.",
   "en": "I'd said I wanted to know why. Now I knew. My teacher was right. Knowing hurt more than cutting."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:139",
+  "at": "s60.txt:157",
   "ko": "다시는 숨지 않겠다고 했었다. 지금 숨을 곳을 찾는 눈은, 내 것이 아니었다.",
   "en": "I'd said I would never hide again. The eyes looking for somewhere to hide now were not mine."
  },
  {
   "kind": "q",
   "who": "",
-  "at": "s60.txt:141",
+  "at": "s60.txt:159",
   "ko": "팔 년의 끝에서—",
   "en": "At the end of eight years—"
  },
  {
   "kind": "opt",
   "who": "",
-  "at": "s60.txt:142",
+  "at": "s60.txt:160",
   "ko": "살려 둔다. 천하 앞에서 죗값을 치르게 한다",
   "en": "Spare him. Make him answer for it before the world"
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:143",
+  "at": "s60.txt:161",
   "ko": "당신은 죽어서 편해질 자격이 없다. 삼천 명 앞에서, 일백이십 번 이름을 불러라.",
   "en": "You don't deserve the ease of death. Before these three thousand, call out the hundred and twenty names."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:144",
+  "at": "s60.txt:162",
   "ko": "검을 거두었다. 손이 떨리지 않았다.",
   "en": "I lowered my sword. My hand did not shake."
  },
  {
+  "kind": "line",
+  "who": "남궁혁",
+  "at": "s60.txt:163",
+  "ko": "이름? 그깟 이름을, 본 맹주가 어찌 안단 말이냐!",
+  "en": "Names? How should the Leader of the Alliance know such paltry names!"
+ },
+ {
+  "kind": "line",
+  "who": "무진",
+  "at": "s60.txt:164",
+  "ko": "압니다. 그래서, 읽어 주려고 왔습니다.",
+  "en": "I know you don't. That is why I came to read them to you."
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s60.txt:165",
+  "ko": "내가 숨을 고르기도 전에 삼천 가운데 누군가가 먼저 입을 열었다. 청운문, 연태경. 또 한 사람이 따라 불렀다. 그리고 또 한 사람이.",
+  "en": "Before I could draw breath, someone among the three thousand spoke first. Yeon Taegyeong, of Cheongun. Another voice took it up. Then another."
+ },
+ {
   "kind": "opt",
   "who": "",
-  "at": "s60.txt:145",
+  "at": "s60.txt:166",
   "ko": "벤다. 아버지의 이름으로",
   "en": "Strike. In my father's name"
  },
  {
   "kind": "line",
-  "who": "",
-  "at": "s60.txt:146",
-  "ko": "숨을 내쉬었다. 그리고 벴다.",
-  "en": "I breathed out. And struck."
+  "who": "무진",
+  "at": "s60.txt:167",
+  "ko": "청운문 일백이십의 이름으로. 그리고, 아버지의 이름으로.",
+  "en": "In the names of the hundred and twenty of Cheongun. And in my father's name."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:147",
-  "ko": "눈이 붉게 물들었다. 삼천의 눈이, 이번에는 나를 두려워하며 보았다.",
-  "en": "The snow turned red. Three thousand people looked at me, and this time they were afraid."
+  "at": "s60.txt:168",
+  "ko": "그리고 벴다.",
+  "en": "And I struck."
  },
  {
   "kind": "opt",
   "who": "",
-  "at": "s60.txt:148",
+  "at": "s60.txt:169",
   "ko": "검을 내려놓는다. 복수도, 강호도",
   "en": "Lay down the sword. Revenge, and the martial world"
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:149",
+  "at": "s60.txt:170",
   "ko": "손을 폈다. 반 토막 검이 눈 속에 꽂혔다.",
   "en": "I opened my hand. The broken sword stuck fast in the snow."
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:150",
+  "at": "s60.txt:171",
   "ko": "죗값은 여러분이 물으십시오. 제 검은 여기까지입니다.",
   "en": "His punishment is yours to decide. My sword ends here."
  },
  {
   "kind": "line",
+  "who": "남궁혁",
+  "at": "s60.txt:172",
+  "ko": "어딜 가느냐! 베어라! 베고 가란 말이다!",
+  "en": "Where are you going! Strike me! Strike me down before you go!"
+ },
+ {
+  "kind": "line",
   "who": "",
-  "at": "s60.txt:154",
+  "at": "s60.txt:173",
+  "ko": "등 뒤에서 그가 소리쳤다. 원수에게 베이는 것보다, 돌아서는 등을 보는 쪽이 더 견디기 어려웠던 모양이다.",
+  "en": "He was shouting behind me. To be cut down by an enemy, it seems, was easier to bear than to be left looking at his back."
+ },
+ {
+  "kind": "line",
+  "who": "취옹",
+  "at": "s60.txt:174",
+  "ko": "…비웠구나.",
+  "en": "...So you've let it go."
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s60.txt:180",
+  "ko": "눈이 붉게 물들었다. 소리는 그 뒤에 왔다.",
+  "en": "The snow turned red. The sound came after."
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s60.txt:181",
+  "ko": "팔 년 동안 천 번은 그려 본 순간이었다. 그 천 번 가운데, 이렇게 조용한 적은 없었다.",
+  "en": "I had pictured this moment a thousand times in eight years. In all those thousand, it had never been this quiet."
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s60.txt:182",
+  "ko": "잘했다고, 아버지의 목소리가 들릴 줄 알았다. 아무 소리도 들리지 않았다.",
+  "en": "I thought I would hear my father's voice, telling me I had done well. I heard nothing at all."
+ },
+ {
+  "kind": "line",
+  "who": "설하",
+  "at": "s60.txt:184",
+  "ko": "무진. …숨, 쉬고 있어요?",
+  "en": "Mujin. ...Are you breathing?"
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s60.txt:185",
+  "ko": "그제야 알았다. 베던 순간부터 지금까지, 나는 숨을 참고 있었다.",
+  "en": "Only then did I notice. From the moment I struck until now, I had been holding my breath."
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s60.txt:186",
+  "ko": "삼천이 한 걸음씩 물러섰다. 맹주를 볼 때의 눈이, 그대로 나를 보고 있었다.",
+  "en": "The three thousand each took a step back. The eyes that used to look at the Leader that way were looking at me."
+ },
+ {
+  "kind": "line",
+  "who": "취옹",
+  "at": "s60.txt:187",
+  "ko": "태경이가 왜 그 검에 이름을 안 붙였는지… 이제 알겠느냐.",
+  "en": "Do you see now... why Taegyeong never gave that sword a name?"
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s60.txt:188",
+  "ko": "꾸중이 아니었다. 그래서 더 아팠다.",
+  "en": "It was not a scolding. That made it hurt more."
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s60.txt:192",
   "ko": "그날 강호는 처음으로 보았다. 내공이 아니라 숨으로 선 검을. 그리고 그 검이 살리는 쪽을 고르는 것을.",
   "en": "That day, for the first time, the martial world saw a sword that stood on breath, not inner energy. And saw that sword choose to let him live."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:155",
+  "at": "s60.txt:193",
   "ko": "살려 둔 것이 옳았는지, 나는 지금도 모른다. 다만 그날 밤은 팔 년 만에 꿈 없이 잤다.",
   "en": "Whether sparing him was right, I still don't know. But that night, for the first time in eight years, I slept without dreams."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:156",
+  "at": "s60.txt:194",
   "ko": "재판은 사흘이 걸렸다. 형틀도 판관도 없었다. 이름을 읽는 데 걸린 시간이었다.",
   "en": "The trial took three days. There was no rack and no judge. That was simply how long it took to read the names."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:157",
+  "at": "s60.txt:195",
   "ko": "첫날 그는 남의 제문을 읽듯 읽었다. 이튿날은 목이 쉬었다. 사흘째, 마지막 줄 앞에서 그가 멈추었다.",
   "en": "On the first day he read them like someone else's prayer. By the second he was hoarse. On the third, at the last line, he stopped."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:158",
+  "at": "s60.txt:196",
   "ko": "\"…여긴 비었다. 이름이 없다.\" 관을 벗은 머리가 사흘 사이 하얗게 세어 있었다.",
   "en": "\"...This one is empty. There is no name.\" The crown was gone from his head, and in three days his hair had turned white."
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:159",
+  "at": "s60.txt:197",
   "ko": "찬방 어멈의 딸입니다. 태어난 지 엿새라, 아직 이름이 없었습니다.",
   "en": "The kitchen maid's daughter. She was six days old. She hadn't been named yet."
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:160",
+  "at": "s60.txt:198",
   "ko": "읽으십시오. 이름이 없어도, 사람입니다.",
   "en": "Read it. She had no name. She was still a person."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:161",
+  "at": "s60.txt:199",
   "ko": "삼천이 조용했다. 그는 빈 줄을 오래 들여다보았다. 처음으로, 셈이 아니라 사람을 보는 눈이었다.",
   "en": "Three thousand people were silent. He looked at the blank line for a long time. For the first time, his eyes were not counting. They were looking at someone."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:162",
+  "at": "s60.txt:200",
   "ko": "그의 입술이 움직였다. 소리는 나지 않았다. 그것으로 일백이십이 끝났다.",
   "en": "His lips moved. No sound came. And with that, the hundred and twenty were done."
  },
  {
   "kind": "line",
   "who": "취옹",
-  "at": "s60.txt:163",
+  "at": "s60.txt:201",
   "ko": "다음은 내 차례다. 위청풍. 서른여섯 번째 복면.",
   "en": "My turn next. Wi Cheongpung. The thirty-sixth mask."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:164",
+  "at": "s60.txt:202",
   "ko": "스승은 제 발로 노역장에 들어갔다. 말리는 내 손에 낡은 호리병을 쥐여 주면서. 매화가 피면, 그때 같이 비우자고.",
   "en": "My teacher walked into the labor camp on his own feet. When I tried to stop him, he pressed the old gourd into my hand. When the plum trees bloom, he said, we'll empty it together."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:166",
+  "at": "s60.txt:204",
   "ko": "이듬해 봄, 청운문 옛터에 비석이 섰다. 일백열아홉의 이름과, 이름 없는 한 칸.",
   "en": "The next spring, a stone was raised where the Cheongun Sect had stood. A hundred and nineteen names, and one space with none."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:168",
+  "at": "s60.txt:206",
   "ko": "전부 한 사람의 글씨였다. 노역장에서 밤마다 돌을 쪼았다고 했다. 서툴게, 한 획도 거르지 않고.",
   "en": "All in one man's hand. They said he had chipped at the stone every night in the labor camp, clumsily, without skipping a stroke."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:169",
+  "at": "s60.txt:207",
   "ko": "그 옆에 한 칸이 더 비어 있었다. 제 이름은 새길 자격이 없더라고, 사형은 인편에 짧게 적어 보냈다.",
   "en": "Beside it, one more space was blank. My brother had sent a short note: he had not earned the right to carve his own name."
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:170",
+  "at": "s60.txt:208",
   "ko": "그대로 두십시오. 돌아와서, 채우든 비워 두든.",
   "en": "Leave it. When he comes back, he can fill it in, or keep it empty."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:171",
+  "at": "s60.txt:209",
   "ko": "그 봄 낙수에 등 하나가 떠내려갔다고 했다. 연태경. 팔 년을 쥐고 있던 이름이었다.",
   "en": "That spring, they say, a single lantern drifted down the Luo. Yeon Taegyeong. It was a name he had been gripping for eight years."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:173",
+  "at": "s60.txt:211",
   "ko": "내 손으로 새겼다. 그리고 그 옆에 한 줄을 더 팠다. 백리현.",
   "en": "I carved them with my own hands. And beside the blank space I cut one more line. Baekri Hyeon."
  },
  {
   "kind": "line",
   "who": "설하",
-  "at": "s60.txt:174",
+  "at": "s60.txt:212",
   "ko": "…괜찮아요?",
   "en": "...Are you all right?"
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:175",
+  "at": "s60.txt:213",
   "ko": "열여섯까지는, 그도 이 집 사람이었으니까요.",
   "en": "Until he was sixteen, he belonged to this house, too."
  },
  {
   "kind": "line",
   "who": "설하",
-  "at": "s60.txt:177",
+  "at": "s60.txt:215",
   "ko": "백이십 분, 다 읽었어요?",
   "en": "Did you read them all? A hundred and twenty?"
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:178",
+  "at": "s60.txt:216",
   "ko": "숨 한 번에 한 분씩요.",
   "en": "One breath for each."
  },
  {
   "kind": "line",
   "who": "설하",
-  "at": "s60.txt:179",
+  "at": "s60.txt:217",
   "ko": "그럼 올해는, 등이 모자라지 않겠네요.",
   "en": "Then this year, there'll be enough lanterns."
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:181",
+  "at": "s60.txt:219",
   "ko": "내년이 됐습니다. 약속한 대로, 같이 띄우러 가시죠.",
   "en": "A year has passed. I promised, didn't I? Let's go and float them together."
  },
  {
   "kind": "line",
   "who": "설하",
-  "at": "s60.txt:182",
+  "at": "s60.txt:220",
   "ko": "…지키고 싶어졌다고, 내가 말했었죠.",
   "en": "...I did say I'd end up wanting to keep it, didn't I."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:184",
+  "at": "s60.txt:222",
   "ko": "돌아오는 길에 누군가 물었다. 그 검법의 이름이 무엇이냐고.",
   "en": "On the way back, someone asked me the name of that sword art."
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:185",
+  "at": "s60.txt:223",
   "ko": "이름은 없습니다. 붙일 것이 남아 있으면, 아직 다 비우지 못한 겁니다.",
   "en": "It has no name. If anything is left to name, you have not yet emptied yourself."
  },
  {
   "kind": "line",
   "who": "설하",
-  "at": "s60.txt:186",
+  "at": "s60.txt:224",
   "ko": "그럼 약방 이름도 못 짓겠네요?",
   "en": "Then you can't name the apothecary either?"
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:188",
+  "at": "s60.txt:226",
   "ko": "그, 그건 지어도 됩니다. 저도 간판 정도는 달 줄 압니다.",
   "en": "Th-that, you can name. I'll at least hang the sign for you."
  },
  {
   "kind": "line",
   "who": "설하",
-  "at": "s60.txt:189",
+  "at": "s60.txt:227",
   "ko": "…간판만 달고 갈 거예요?",
   "en": "...Just hang the sign, and go?"
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:190",
+  "at": "s60.txt:228",
   "ko": "매화가 질 때까지는 있겠습니다. …내년 매화요.",
   "en": "I'll stay until the plum blossoms fall. ...Next year's blossoms."
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:192",
+  "at": "s60.txt:230",
   "ko": "그, 그건 지어도 됩니다.",
   "en": "Th-that, I can name."
  },
  {
   "kind": "line",
   "who": "설하",
-  "at": "s60.txt:193",
+  "at": "s60.txt:231",
   "ko": "그럼 와서 하나 골라 줘요. 환자 말고, 손님으로.",
   "en": "Then come and pick one for me. Not as a patient this time. As a guest."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:195",
+  "at": "s60.txt:233",
   "ko": "눈이 남은 새벽길에 발자국이 둘. 매화 피는 골짜기 쪽으로 나란히 이어졌다.",
   "en": "Two sets of footprints on a dawn road still patched with snow, side by side, toward the valley where the plum trees bloom."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:199",
+  "at": "s60.txt:237",
   "ko": "대전은 조용했다. 단상의 옥좌가 비어 있었다. 누군가 외쳤다. 새 맹주, 무명검 연무진!",
   "en": "The hall was silent. The throne on the dais stood empty. Then someone shouted: Our new Leader! Yeon Mujin, the Nameless Sword!"
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:200",
+  "at": "s60.txt:238",
   "ko": "삼천이 무릎을 꿇었다. 두려움으로. 팔 년 동안 맹주 앞에서 그랬던 것처럼.",
   "en": "Three thousand knelt. Out of fear. Just as they had knelt before the Alliance Leader for eight years."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:201",
+  "at": "s60.txt:239",
   "ko": "꿇지 않은 사람이 하나 있었다. 스승은 나를 오래 보다가 삿갓을 눌러쓰고 돌아섰다. 낡은 호리병이 계단 아래 남았다.",
   "en": "One man did not kneel. My teacher looked at me for a long time, then pulled down his straw hat and turned away. His old gourd was left at the foot of the steps."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:203",
+  "at": "s60.txt:241",
   "ko": "사형은 빗장을 붙든 채 고개를 저었다. 어릴 적, 내가 목검을 잘못 쥐었을 때처럼.",
   "en": "My brother, still holding the bar of the gate, shook his head. The way he used to when I was small and held my wooden sword wrong."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:205",
+  "at": "s60.txt:243",
   "ko": "눈 속에 누운 사형 위로 눈이 쌓이고 있었다. 아무도 쓸어 주지 않았다.",
   "en": "Snow was gathering on my brother where he lay. No one brushed it away."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:208",
+  "at": "s60.txt:246",
   "ko": "원수를 베는 검은, 원수가 죽으면 갈 데가 없다. 산에서 들은 말이 이제야 들렸다.",
   "en": "A sword that cuts down an enemy has nowhere to go once the enemy is dead. Only now did I hear what I'd been told on the mountain."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:210",
+  "at": "s60.txt:248",
   "ko": "원수가 죽고 나니, 검이 갈 데가 없었다.",
   "en": "With my enemy dead, the sword had nowhere to go."
  },
  {
   "kind": "line",
   "who": "설하",
-  "at": "s60.txt:212",
+  "at": "s60.txt:250",
   "ko": "무진. 그 검… 이제 이름이 생겼어요. 사람들이 붙였어요. 두려워서.",
   "en": "Mujin. That sword... it has a name now. People gave it one. Because they're afraid."
  },
  {
   "kind": "line",
   "who": "설하",
-  "at": "s60.txt:213",
+  "at": "s60.txt:251",
   "ko": "나는 이름 없던 당신이 좋았는데.",
   "en": "I liked you better when you had no name."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:214",
+  "at": "s60.txt:252",
   "ko": "그녀는 약 꾸러미 하나를 옥좌 곁에 내려놓고 눈 속으로 걸어갔다. 나는 부르지 못했다.",
   "en": "She set a bundle of medicine beside the throne and walked off into the snow. I could not call after her."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:215",
+  "at": "s60.txt:253",
   "ko": "손에 쥔 것이 너무 많아서.",
   "en": "My hands were holding too much."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:219",
+  "at": "s60.txt:257",
   "ko": "눈 속에 꽂힌 검을, 나는 돌아보지 않았다.",
   "en": "I did not look back at the sword standing in the snow."
  },
  {
   "kind": "line",
   "who": "설하",
-  "at": "s60.txt:221",
+  "at": "s60.txt:259",
   "ko": "정말 두고 가요? 삼백 년을 숨겨 온 검인데.",
   "en": "You're really leaving it? A sword hidden for three hundred years?"
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:222",
+  "at": "s60.txt:260",
   "ko": "숨길 것도 없습니다. 숨 쉴 줄만 알면 누구나 닿는 검이니까. 필요한 사람이 뽑겠지요.",
   "en": "There's nothing to hide. Anyone who knows how to breathe can reach it. Whoever needs it will draw it."
  },
  {
   "kind": "line",
   "who": "설하",
-  "at": "s60.txt:223",
+  "at": "s60.txt:261",
   "ko": "…그럼 이제 뭘 들 거예요?",
   "en": "...Then what will you carry now?"
  },
  {
   "kind": "line",
   "who": "무진",
-  "at": "s60.txt:224",
+  "at": "s60.txt:262",
   "ko": "약 절구를 들겠습니다. 어디, 눈 많이 오는 골짜기에 자리가 있다면.",
   "en": "A medicine pestle. If there's a place for me in some valley where it snows a lot."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:225",
+  "at": "s60.txt:263",
   "ko": "그해 봄, 설매곡 어귀에 약방이 하나 섰다. 간판에는 이름이 없었고, 마당에는 매화가 한 그루.",
   "en": "That spring, an apothecary opened at the mouth of Snow Plum Valley. The signboard bore no name, and in the yard stood a single plum tree."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:227",
+  "at": "s60.txt:265",
   "ko": "설하는 장부를 맹의 장로들에게 넘기고 설매곡으로 돌아갔다. 지켜야 할 골짜기가 있다고 했다.",
   "en": "Seolha handed the ledgers to the Alliance elders and went back to Snow Plum Valley. She said she had a valley to protect."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:228",
+  "at": "s60.txt:266",
   "ko": "나는 운무산으로 돌아갔다. 장작을 패고, 물을 긷고, 숨을 셌다. 가끔 인편에 약 꾸러미가 왔다.",
   "en": "I went back to Mount Unmu. I chopped firewood, drew water, and counted my breaths. Now and then a bundle of medicine came by messenger."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:229",
+  "at": "s60.txt:267",
   "ko": "꾸러미 안에는 언제나 마른 매화 한 송이가 들어 있었다.",
   "en": "Inside the bundle, there was always a single dried plum blossom."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:231",
+  "at": "s60.txt:269",
   "ko": "맹주의 죗값은 남은 이들이 물었다. 삼천이 하나씩 나와 물었고, 그는 끝까지 한 번도 대답하지 못했다고 한다.",
   "en": "Those who remained asked the Alliance Leader to answer for it. Three thousand came forward one by one to ask, and to the end, they say, he could not answer even once."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:232",
+  "at": "s60.txt:270",
   "ko": "스승은 위청풍이라는 이름으로 그 곁에 나란히 섰다. 묻는 쪽이 아니라, 대답하는 쪽에.",
   "en": "My teacher stood beside him under the name Wi Cheongpung. Not among those asking, but among those who had to answer."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:234",
+  "at": "s60.txt:272",
   "ko": "사형은 청운문 옛터에서 돌을 고른다고 했다. 대문 자리만은 아직 비워 두었다고.",
-  "en": "Hyeon, they say, sorts stones on the old site of the Azure Cloud Sect. He has left only the place for the gate empty, for now."
+  "en": "Hyeon, they say, sorts stones on the old site of the Cheongun Sect. He has left only the place for the gate empty, for now."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:236",
+  "at": "s60.txt:274",
   "ko": "청운문 옛터에는 무덤이 하나 늘었다. 이름을 새길지, 나는 아직 정하지 못했다.",
-  "en": "One more grave stands on the old site of the Azure Cloud Sect. I have not yet decided whether to carve a name on it."
+  "en": "One more grave stands on the old site of the Cheongun Sect. I have not yet decided whether to carve a name on it."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:238",
+  "at": "s60.txt:276",
   "ko": "강호에는 지금도 소문이 돈다. 낙양 대전 앞마당에 반 토막 검 하나가 꽂혀 있다고. 아무도 뽑지 못했다고.",
   "en": "Even now, a rumor goes around the martial world. That a broken sword stands in the courtyard of the Luoyang hall. That no one has been able to draw it."
  },
  {
   "kind": "line",
   "who": "",
-  "at": "s60.txt:239",
+  "at": "s60.txt:277",
   "ko": "뽑으려는 자는 모두, 힘을 주었으니까.",
   "en": "Because everyone who tries puts their strength into it."
  }
