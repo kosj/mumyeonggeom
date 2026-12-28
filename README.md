@@ -121,6 +121,7 @@ python3 tools/build.py --strict
 python3 tools/pack_itch.py                                                # build/the-nameless-sword-itch.zip (게임에 필요한 파일만, 한도 확인)
 python3 tools/itch_check.py build/the-nameless-sword-itch.zip qa_itch      # itch.io처럼 다른 주소의 틀 안에서 열어 본다
 python3 tools/make_itch_art.py                                            # 표지·배너·화면 캡처를 다시 만든다
+python3 tools/make_itch_banner.py                                         # 움직이는 배너(GIF, 움직이는 PNG)를 다시 만든다
 ```
 
 올리는 순서와 페이지 설정은 `itch/UPLOAD.md`, 붙일 글은 `itch/PAGE.md`에 있다.
