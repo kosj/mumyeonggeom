@@ -5,7 +5,7 @@ const Live = (() => {
   const cv = document.createElement("canvas"); cv.id = "live"; cv.setAttribute("aria-hidden", "true");
   let gl = null, prog = null, U_ = {}, bad = false, raf = 0, on = false, cur = null, old = null, mixT0 = 0, mixD = 1100, scale = 1, slow = 0, lastT = 0, acc = 0, cnt = 0, host = null, mode = "";
   const force = () => !!window.__live;
-  let last = null; const maps = {}, texs = new Map();                      // 지도 Image, 그림 텍스처(최근 6장만)
+  let last = null, spk = ""; const maps = {}, texs = new Map();                      // 지도 Image, 그림 텍스처(최근 6장만)
   const mood = {s:1, b:1, c:1, w:0}, MOOD = {blue:[.58,.88,.97,0], warm:[1.08,1.04,1,.16], joy:[1.14,1.06,1,0], ang:[1.16,.98,1.1,0], dim:[.78,.82,1,0], think:[.9,.93,1,0], ser:[.82,1,1.1,0]};
   const ptr = {x:0, y:0, tx:0, ty:0};
   const FS = `precision highp float;
@@ -27,7 +27,7 @@ void main(){
   vec2 o = vec2(0);
   float gust = .55 + .45*n(vec2(uT*.23, uv.x*1.5));
   o.x += s*gust*(sin(uT*1.25 + uv.y*9.0 + uv.x*5.0)*.0052 + sin(uT*2.3 + uv.y*21.0)*.0018); o.y += s*gust*sin(uT*1.6 + uv.x*13.0)*.0016;
-  o.x += w*(n(vec2(uv.x*14.0, uv.y*70.0 - uT*1.1))-.5)*.011; o.y += w*(n(vec2(uv.x*24.0 + uT*.5, uv.y*90.0))-.5)*.005;
+  o.x += w*(n(vec2(uv.x*14.0, uv.y*30.0 - uT*.7))-.5)*.0045; o.y += w*(n(vec2(uv.x*24.0 + uT*.5, uv.y*34.0))-.5)*.0035;
   float hz = texture2D(uM, uv + vec2(0.0,.05)).g*uFire;     // 불 위로 오르는 아지랑이
   o += hz*vec2(n(vec2(uv.x*34.0, uv.y*26.0 + uT*2.6))-.5, n(vec2(uv.x*30.0+5.0, uv.y*22.0 + uT*2.2))-.5)*.0062;
   uv += o;
@@ -94,7 +94,8 @@ void main(){
     const zm = z[0] + (z[1]-z[0])*k + br + .02; let w = Math.min(1, asp/A)/zm, h = Math.min(1, A/asp)/zm;
     let cx = .5, cy = .5; const fx = f[0]/100, fy = f[1]/100;
     if(cg){ cx = .5 + (fx-.5)*(por ? 1 : .35 + .65*k*(z[1] > z[0] ? 1 : 0)); cy = .5 + (fy-.5)*(.3 + .7*k); if(por) cx += L.dir*.035*(k-.5);
-      if(por && c.pp){ const q = ez(Math.max(0, Math.min(1, (t-1.1)/4.2))); cx = c.pp[0] + (c.pp[1]-c.pp[0])*q; } }   // 세로 화면: 두 얼굴이 멀리 떨어진 그림은 한쪽에서 다른 쪽으로 훑는다
+      if(por && c.pp){ const q = ez(Math.max(0, Math.min(1, (t-.8)/3.2))); cx = c.pp[0] + (c.pp[1]-c.pp[0])*q; }   // 세로 화면: 두 얼굴이 멀리 떨어진 그림은 한쪽에서 다른 쪽으로 훑는다
+      if(por && c.who){ const to = c.who[spk]; if(to !== undefined) L.to = to; if(L.to !== undefined){ if(L.px === undefined) L.px = t < .3 ? L.to : cx; L.px += (L.to - L.px)*(1 - Math.exp(-Math.min(.1, (now - (L.pt || now))/1000)*2.4)); cx = L.px; } L.pt = now; } }   // 말하는 사람이 정해져 있으면 그 얼굴로 옮겨 간다
     else if(por) cx = .5 + L.dir*(c.pan || .24)*(k*2-1);
     else cx = .5 + L.dir*.012*(k*2-1);
     const m = .012; cx = Math.max(w/2+m, Math.min(1-w/2-m, cx)); cy = Math.max(h/2+m, Math.min(1-h/2-m, cy));
@@ -123,5 +124,5 @@ void main(){
   const coarse = window.matchMedia && matchMedia("(pointer:coarse)").matches;
   if(!coarse) addEventListener("pointermove", e => { ptr.tx = (e.clientX/innerWidth - .5)*2; ptr.ty = (e.clientY/innerHeight - .5)*2; }, {passive:true});
   const again = () => { if(last) load(last[1]).then(() => show(last[0], last[1], false, last[3])); };   // 설정에서 연출을 다시 켰을 때
-  return {focus: src => { const c = LIVE[keyOf(src)]; return c && c.z && c.f ? c.f[0] : 50; }, show, load, hide, again, ready: () => on, cv, usable};
+  return {say: n => { spk = n || ""; }, focus: src => { const c = LIVE[keyOf(src)]; return c && c.z && c.f ? c.f[0] : 50; }, show, load, hide, again, ready: () => on, cv, usable};
 })();

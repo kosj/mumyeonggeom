@@ -570,7 +570,7 @@ def main():
         sys.exit('설정 오류\n  default_lang %s 가 langs 에 없습니다' % DEF)
     # 살아 있는 배경: 깊이 지도(images/anim/d_*.webp)가 있는 그림만. 카메라·안개·빛 설정만 넘긴다(윤곽은 tools/make_depth.py 가 쓴다)
     lp = os.path.join(TOOLS, 'live.json')
-    LIVE = {k: {q: v[q] for q in ('f', 'z', 'pan', 'pp', 'fog', 'ray', 'fire', 'snow') if q in v} for k, v in (json.load(open(lp, encoding='utf-8')) if os.path.exists(lp) else {}).items()
+    LIVE = {k: {q: v[q] for q in ('f', 'z', 'pan', 'pp', 'who', 'fog', 'ray', 'fire', 'snow') if q in v} for k, v in (json.load(open(lp, encoding='utf-8')) if os.path.exists(lp) else {}).items()
             if k != '_' and os.path.exists(os.path.join(ROOT, 'images/anim/d_%s.webp' % k))}
     CFG = {'id': G['id'], 'langs': LANGS, 'default_lang': DEF, 'protagonist': P or '', 'book_speaker': book, 'cover': G['cover'], 'default_bgm': G['default_bgm'],
            'heart': G.get('heart', {}), 'album': [p if isinstance(p, str) else dict(p, **({'if': parse_cond(p['if'], '앨범 ' + p['k'])} if p.get('if') else {})) for p in G.get('album', [])], 'cast': G.get('cast', []),

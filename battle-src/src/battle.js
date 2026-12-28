@@ -88,7 +88,7 @@ const CSS = `
 @keyframes b3in{from{opacity:0;transform:translateY(24px) scale(1.2);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
 .b3 .skip{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:9;font:inherit;font-size:13px;color:#e8d9bb;background:rgba(10,9,8,.55);border:1px solid rgba(201,164,92,.55);border-radius:2px;padding:7px 12px;cursor:pointer}
 .b3 .load{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:#0a0908;font-family:"Nanum Brush Script",cursive;font-size:34px;color:#cbbfa6;transition:opacity .4s}
-@media (max-aspect-ratio:4/5){.b3 .name,.b3 .name.left{flex-direction:row;left:0;right:0;justify-content:center;font-size:clamp(44px,min(16vw,8vh),84px);top:10.5%}.b3 .name small,.b3 .name.left small{writing-mode:horizontal-tb;top:calc(100% + 2px);left:0;right:0;text-align:center}.b3 .cap{padding:.45em 1.4em .5em}.b3 .bar{height:7%}}
+@media (max-aspect-ratio:4/5){.b3 .name,.b3 .name.left{flex-direction:row;left:0;right:0;justify-content:center;font-size:clamp(44px,min(16vw,8vh),84px);top:10.5%}.b3 .name small,.b3 .name.left small{writing-mode:horizontal-tb;top:calc(100% + 4px);left:0;right:0;text-align:center;white-space:normal;padding:0 6vw;font-size:clamp(18px,5vw,30px);line-height:1.25;text-wrap:balance}.b3 .cap{padding:.45em 1.4em .5em}.b3 .bar{height:7%}}
 `;
 
 const KEEP = { tier: undefined, dpr: undefined };   // 이 기기에 맞춰진 그리기 단계: 다음 전투는 여기서 시작한다
@@ -107,7 +107,7 @@ async function loadChar(id) {
   const c = CHAR[id], m = c.model;
   const [mod, tex, cl, fa] = await Promise.all([model(m), texture(m), clips(), face(m)]);
   cache.clips = cl;
-  const f = new Fighter(mod, tex, { sword: c.sword || { len: 0.01 }, ghost: c.trail, face: fa, faceKey: m, locks: c.locks, edge: c.edge || 0, hair: m === 'mask' ? 0 : 1 });
+  const f = new Fighter(mod, tex, { sword: c.sword || { len: 0.01 }, ghost: c.trail, face: fa, faceKey: m, locks: c.locks, edge: c.edge || 0, dark: c.dark, hair: m === 'mask' ? 0 : 1 });
   f.setClips(cl); f.id = id; f.conf = c; f.root.scale.setScalar(c.scale);
   if (!c.sword) f.sword.visible = false;
   return f;
@@ -390,9 +390,9 @@ class Battle {
       if (def && r === 'block') { this.nPar = (this.nPar || 0) + 1; const hy = (P[Math.min(i, P.length - 1)] || [0, .9])[1], hi = hy > .8 || big && hy > .6, g = o.guard || (hi ? ['guard', 'sink'] : ['parry', 'lean'])[(def.nBl = (def.nBl || 0) + 1) % 2 ? 0 : 1], gs = g === 'sink' ? 1.25 : 1.15; await brace(i, g, gs, room, .2, () => {}); def.rmK = 1; if (armed && def.conf.sword) def.meet = { at: () => [att.base, att.tip], a: Math.max(.06, (hits[i] / sp - (this.t - t0))), b: .3, lim: .75 }; }
       else if (def && r === 'dodge') {
         const dn = Array.isArray(o.dodge) ? o.dodge[i % o.dodge.length] : o.dodge || ['duck', 'side', 'weave'][this.nDg = ((this.nDg || 0) + 1) % 3], ds = o.dspeed || 1.2;
-        def.rmK = dn === 'hop' ? 0.8 : 1; def.rmGap = dn === 'roll' ? 0 : 0.8; await brace(i, dn, ds, room, .17, () => { this.sfx('whoosh'); this.dust(def, 5);
+        def.rmK = dn === 'hop' ? o.hopK || 0.8 : 1; def.rmGap = dn === 'roll' ? 0 : 0.8; await brace(i, dn, ds, room, .17, () => { this.sfx('whoosh'); this.dust(def, 5);
         if (dn === 'roll' || dn === 'hop') def.trailT = 0.45;
-        if (dn === 'roll') this.tween(0.3, k => { def.z = .75 * k; }, ease.io).catch(() => {}); });
+        if (dn === 'roll') this.tween(0.22, k => { def.z = 1.05 * k; }, ease.io).catch(() => {}); });
         if (dn !== 'roll' && dn !== 'hop') { const bk = dn === 'duck' ? .12 : .2, z1 = dn === 'duck' ? .2 : .46, tw = .24; this.wait(Math.max(0, t0 + (hits[i] - .1) / sp - tw - this.t)).then(() => { let was = 0; const z0 = def.z; return this.tween(tw, k => { def.x += att.face * bk * (k - was); was = k; def.z = z0 + (z1 - z0) * k; }, ease.io); }).catch(() => {}); } }   // 칼이 닿기 0.1초 전에 이미 비켜서 있다
       if (def && r === 'dodge' && def.curName === 'duck') this.wait(Math.max(0, t0 + (hits[i] - .14) / sp - this.t)).then(() => { if (def.curName === 'duck') def.sqV = 3; }, () => {});   // 칼이 지나가는 순간 한 번 더 깊이 숙인다
       if (armed && !o.noArc) { await until(hits[i] - 0.26); this.arc(att, o.clip || 'slash', hits[i], r); }   // 검광: 휘두르기 시작부터 칼끝을 따라 자란다

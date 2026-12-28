@@ -759,8 +759,8 @@
   "kind": "line",
   "who": "",
   "at": "s20.txt:4",
-  "ko": "객잔 마당에 사람들이 누워 있었다. 입술이 검푸르렀다. 우물에 독이 풀렸다고 했다.",
-  "en": "People lay in the inn's courtyard. Their lips were blue-black. They said the well had been poisoned."
+  "ko": "객잔 마당에 멍석이 줄지어 깔렸다. 입술이 검푸른 사람들이 그 위로 업혀 들어오고 있었다. 우물에 독이 풀렸다고 했다.",
+  "en": "Straw mats lay in rows across the inn's courtyard. People with blue-black lips were being carried in on others' backs. They said the well had been poisoned."
  },
  {
   "kind": "line",
@@ -879,7 +879,7 @@
   "who": "",
   "at": "s20.txt:23",
   "ko": "의원님이야말로 이름뿐이시잖습니까",
-  "en": "You're the one with nothing but a given name, Physician"
+  "en": "You only gave me the one name yourself"
  },
  {
   "kind": "line",
@@ -1018,8 +1018,8 @@
   "kind": "line",
   "who": "",
   "at": "s20.txt:46",
-  "ko": "초승달 문양. 흑월교의 표식이라고들 하는 것.",
-  "en": "A crescent moon. What people call the mark of the Black Moon Cult."
+  "ko": "초승달 문양. 흑월교의 표식이라고들 하는 것. 매단 끈이 이상하리만치 뻣뻣했다.",
+  "en": "A crescent moon. What people call the mark of the Black Moon Cult. The cord it hung from was oddly stiff."
  },
  {
   "kind": "line",
@@ -3819,7 +3819,7 @@
   "who": "",
   "at": "s60.txt:117",
   "ko": "그날 눈밭에 엎드려 외치는 사람이 있었다. 내가 열었다고. 그 문을, 내가 열었다고. 팔 년 늦은 증언이었다.",
-  "en": "A man had thrown himself down in the snow that day, crying out. I opened it. That gate, I was the one who opened it. His testimony came eight years late."
+  "en": "A man had thrown himself down in the snow that day, crying out. \"I opened it. That gate. I was the one who opened it.\" The testimony came eight years late."
  },
  {
   "kind": "line",

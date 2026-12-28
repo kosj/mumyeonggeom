@@ -626,15 +626,16 @@ def room():
     # 창밖: 눈 산 대신 밤. 창틀(짙은 나무)과 꽃가지는 그대로 둔다
     e = lambda x: (x - 838 + 455) * k; P = [(e(944), -4), (e(1127), -4), (e(1127), 233 * k), (e(978), 233 * k), (e(944), 214 * k)]; m = mask(lambda d, ss: d.polygon([(x * ss, y * ss) for x, y in P], fill=255), 2.2); X0, X1 = e(944), e(1127)
     o = np.asarray(I(n).crop((60, 60, 900, 760)).resize((int(X1 - X0) + 8, int(236 * k)), Image.LANCZOS)).astype(np.float32) / 255; full = np.zeros_like(b); full[:o.shape[0], int(X0) - 4:int(X0) - 4 + o.shape[1]] = o; b = over(b, full * 1.25, m)
-    pn = mask(lambda d, ss: (d.rectangle([e(836) * ss, 0, e(938) * ss, 196 * k * ss], fill=255), d.rectangle([e(1150) * ss, 0, e(1282) * ss, 226 * k * ss], fill=255)), 6); lum = (b @ np.array([.3, .59, .11], np.float32))[..., None]; cool = np.clip(1.4 - (b[..., 0:1] - b[..., 2:3]) * 9, 0, 1); b = over(b, lum * np.array([.62, .70, .98], np.float32) * .8, pn * cool * .8)
-    b = F(I(b).filter(ImageFilter.GaussianBlur(3.2)))
-    # 화덕과 등에서 번지는 빛, 아래로 갈수록 어둠
-    for x, y, r, a in [(330, 300, 520, .30), (878, 190, 420, .34), (270, 45, 260, .22), (65, 180, 200, .16)]: g = np.exp(-(np.hypot(xx - x * k, yy - y * k) / r) ** 2)[..., None]; b = 1 - (1 - np.clip(b, 0, 1)) * (1 - g * a * np.array([1.0, .56, .22], np.float32) * .62)
-    b *= (1.02 - .55 * ramp(.42, 1.0, V))[..., None]
-    # 앞쪽 탁자와 찜통: 초점 밖
+    pn = mask(lambda d, ss: (d.rectangle([e(836) * ss, 0, e(938) * ss, 196 * k * ss], fill=255), d.rectangle([e(1150) * ss, 0, e(1282) * ss, 226 * k * ss], fill=255)), 6); lum = (b @ np.array([.3, .59, .11], np.float32))[..., None]; cool = np.clip(1.4 - (b[..., 0:1] - b[..., 2:3]) * 9, 0, 1) * (1 - np.clip(1 - np.maximum(np.abs(U - .985) / .028, np.abs(V - .33) / .165), 0, .25) * 4)[..., None]; b = over(b, lum * np.array([.62, .70, .98], np.float32) * .8, pn * cool * .8)
+    # 화덕이 있는 왼쪽은 버리고 창과 등이 있는 오른쪽만 크게 쓴다: 여러 조각을 세로로 이어 붙인 자국이 보였고, 잠자는 방에 솥이 걸려 있었다
+    b = F(I(b).crop((int(.512 * W), int(.10 * H), W, int(.588 * H))).resize((W, H), Image.LANCZOS)); b = F(I(b).filter(ImageFilter.GaussianBlur(2.6))); dk = ramp(.70, .92, V)[..., None]; b = b * (1 - .35 * dk)
+    # 등에서 번지는 빛, 아래로 갈수록 어둠
+    for x, y, r, a in [(872, 350, 700, .42), (872, 350, 260, .30), (300, 560, 760, .16)]: g = np.exp(-(np.hypot(xx - x * k, yy - y * k) / r) ** 2)[..., None]; b = 1 - (1 - np.clip(b, 0, 1)) * (1 - g * a * np.array([1.0, .56, .22], np.float32) * .62)
+    b *= (1.0 - .45 * ramp(.42, 1.0, V))[..., None]
+    # 앞쪽 탁자와 찜통
     T = 812 + 6 * np.sin(U * 2.2); tb = ramp(T - 5, T + 5, yy)[..., None]; q = np.random.default_rng(8).random((180, 1)).astype(np.float32); q = np.asarray(Image.fromarray((np.repeat(q, 8, 1) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)).astype(np.float32) / 255
     wd = np.array([.25, .145, .085], np.float32) * (.62 + .5 * q + .9 * np.exp(-((U - .38) / .3) ** 2) * np.exp(-(yy - T) / 90))[..., None] * (1 - .5 * ramp(T, H + 60, yy))[..., None] + np.array([.42, .24, .11], np.float32) * np.exp(-((yy - T - 5) / 6) ** 2)[..., None] * (.35 + .8 * np.exp(-((U - .4) / .3) ** 2))[..., None]; b = over(b, wd, tb)
-    b = dumplings(b, .505 * W, 800, 178); finish(b, 'chamber', .5, .012, 1.02, 1.06)
+    b = dumplings(b, .47 * W, 842, 262); finish(b, 'chamber', .5, .012, 1.02, 1.06)
 
 def dumplings(b, X, Y, S):
     """대나무 찜통에 담긴 만두(사형이 손수 들고 온 것): X, Y = 찜통 바닥 가운데, S = 반지름(px)"""
@@ -652,16 +653,18 @@ def dumplings(b, X, Y, S):
         c = np.array([1.02, .90, .71], np.float32) * s_[..., None] + np.array([.30, .24, .16], np.float32) * np.exp(-(((dx + .34) / .20) ** 2 + ((dy + .34) / .13) ** 2))[..., None] * .8; b = over(b, np.clip(c, 0, 1), a[..., None])
     b = over(b, np.array([.80, .58, .33], np.float32) * lit[..., None], (np.clip(el(X, top, S, S * f) - el(X, top + 1, S * .945, S * f * .925), 0, 1) * (yy > top))[..., None])   # 앞쪽 테
     st = np.exp(-((xx - X - 26 * np.sin(yy / 62 + 1)) / (S * (.30 + .5 * ramp(top, top - 330, yy)))) ** 2) * ramp(top + 10, top - 40, yy) * ramp(top - 360, top - 120, yy) * np.clip(noise(31, (7, .5), (16, .5)) * 1.9 - .5, 0, 1); b = over(b, np.array([1.0, .88, .72], np.float32), g(st, 5)[..., None] * .34)   # 오르는 김
-    k = np.clip(g((np.abs(xx - X) < S * 1.2) * (yy > top - S * .5) * (yy < Y + S * .5) * 1.0, 12), 0, 1)[..., None]; return b * (1 - k) + F(I(b).filter(ImageFilter.GaussianBlur(1.5))) * k
+    k = np.clip(g(np.clip(side + el(X, top, S, S * f) + el(X, top - S * .10, S * .80, S * .30), 0, 1), 2.2) * 1.15, 0, 1)[..., None]
+    # 다른 그림과 같은 손길로: 색을 붓 자국처럼 뭉치고, 가장자리에 먹선을 긋고, 결을 얹는다
+    q = np.clip(b, 0, 1).astype(np.float32); q = cv2.edgePreservingFilter((q * 255).astype(np.uint8), flags=1, sigma_s=14, sigma_r=.22).astype(np.float32) / 255; l = q @ np.array([.3, .59, .11], np.float32); ln = np.clip((g(l, 5.5) - g(l, 1.6)) * 9 - .10, 0, 1) * (.55 + .7 * noise(41, (60, .6), (160, .4))); q = q * (1 - .72 * np.clip(ln, 0, 1))[..., None] * np.array([1.0, .97, .93], np.float32); q = q * (.90 + .20 * noise(43, (90, .5), (260, .5)))[..., None]; return b * (1 - k) + q * k
 
 def bow():
     """비무대: 단상에 일어선 맹주 앞에서 수백이 한꺼번에 무릎을 꿇는다(결말 B 에서 무진이 보게 될 광경). 등은 bg_endD 의 앉은 뒷모습"""
     from PIL import ImageOps
     s = Image.open(A + 'bg_arena.jpg').convert('RGB'); w, h = s.size; b = F(s.crop((int(.47 * w), int(.12 * h), int(.95 * w), int(.60 * h))).resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(3, 80, 2)).filter(ImageFilter.GaussianBlur(1.4)))
     b = over(b, np.array([.60, .58, .56], np.float32) * (.86 + .2 * noise(5, (9, .5), (70, .5)))[..., None], ramp(.74, .80, V)[..., None])   # 비무대 바닥을 화면 아래까지 잇는다
-    c, a, _ = sprite('ng_smk', .35, (.352, .455), 0, (384, 120)); a = a * (1 - ramp(.72, .74, V))[..., None]; b = b * (1 - .30 * np.exp(-(((U - .352) / .06) ** 2 + ((V - .748) / .012) ** 2)))[..., None]; b = over(b, shade(c, a, (.90, .90, .95), 1, .2, .1), a)
+    c, a, _ = sprite('ng_smk', .35, (.352, .455), 0, (384, 120)); a = a * (1 - ramp(.72, .74, V))[..., None]; b = b * (1 - .30 * np.exp(-(((U - .352) / .06) ** 2 + ((V - .748) / .012) ** 2)))[..., None]; z = shade(c, a, (.90, .88, .90), 1, .2, .1); z = F(I(z * a).filter(ImageFilter.GaussianBlur(1.7))); a = F(I(a[..., 0]).filter(ImageFilter.GaussianBlur(1.7)))[..., None]; b = b * (1 - a) + (z * .80 + np.array([.46, .47, .52], np.float32) * a * .17)   # 멀리 선 사람: 뒤 건물과 같은 만큼 흐리고 옅게(오려 붙인 것처럼 또렷했다)
     man = grab('bg_endD', (322, 150, 610, 512), SEAT); hatc, hata = grab('bg_gate_hat', (440, 0, 820, 200), HAT, 3); hat_ = Image.fromarray((np.dstack([np.clip(hatc[:400, 40:1060] * 1.35, 0, 1), hata[:400, 40:1060]]) * 255).astype(np.uint8), 'RGBA'); R = np.random.default_rng(17); TI = [(.62, .60, .58), (.44, .40, .40), (.40, .45, .50), (.60, .54, .46), (.36, .40, .50), (.50, .44, .44), (.70, .70, .72)]
-    for tall, y, bl, dk in ((.110, .735, .6, .92), (.14, .755, .7, .86), (.19, .785, .9, .80), (.27, .845, 1.6, .68), (.46, 1.04, 4.4, .46)):   # (키, 엉덩이 높이, 흐림, 밝기)
+    for tall, y, bl, dk in ((.110, .735, .6, .92), (.14, .755, .7, .86), (.19, .785, .9, .80), (.27, .845, 1.6, .68), (.46, 1.04, 3.0, .46)):   # (키, 엉덩이 높이, 흐림, 밝기)
         gap = tall * .46; x = -gap * R.uniform(.1, .8)
         while x < 1 + gap:
             if not (abs(x - .352) < .055 and y < .74):

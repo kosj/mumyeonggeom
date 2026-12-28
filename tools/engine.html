@@ -1158,7 +1158,7 @@ function say(n){
   if(raw!==lastSaid){ voiceStop(); lastSaid = raw; }   // 다른 줄로 옮겨 가면(선택지·장 이동·저장 칸 불러오기 포함) 앞 줄의 음성을 끊는다
   if(sx) once(raw, sx);
   remember(NAME(who), raw);
-  Stage.say(who===BOOK ? "" : who, ex, low);
+  Stage.say(who===BOOK ? "" : who, ex, low); Live.say(who);
   if(who==="" && ex[0]==="-") Stage.leave(ex.slice(1));   // N[-인물]: 그 사람이 나간다
   if(who===BOOK){ $("box").classList.add("hid"); hideFace(); showBook(); typeInto($("bookText"), txt); return; }
   const box = $("box"); box.className = "box";
@@ -1354,7 +1354,7 @@ function showChoices(node){
 }
 /* 선택지를 대사창 바로 위에 붙인다. 얼굴 창과 겹치는 좁은 화면에서는 그 위로 올린다 */
 function placeChoices(){
-  const w = $("choices"); if(w.hidden) return;
+  const w = $("choices"); if(!w || w.hidden || !w.offsetParent) return;
   // 높이가 낮은 가로 화면: 사람이 한쪽에만 서 있으면 선택지를 반대쪽으로 비킨다(얼굴을 덮던 것)
   const low = innerWidth > innerHeight && innerHeight <= 600, on = low ? Stage.info().filter(s => s.on) : [], fx0 = low && !on.length && curVar ? Live.focus(curVar) : 50, sd = on.length===1 ? on[0].side : fx0 > 57 ? "right" : fx0 < 43 ? "left" : ""; w.classList.toggle("sideL", sd==="right"); w.classList.toggle("sideR", sd==="left"); w.classList.toggle("slim", on.length===2);
   const p = w.offsetParent.getBoundingClientRect(), b = $("box").getBoundingClientRect(), f = $("face"), r = w.getBoundingClientRect(); let y = b.top;

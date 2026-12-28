@@ -104,7 +104,7 @@ function makeFist(m, pos, nor, boneName, curl = 1) {
 }
 
 // 명암 곡선: 그늘·가운데·밝은 면 세 단, 경계는 좁게 풀어 준다(예전의 딱 끊긴 세 칸은 움직일 때 얼룩이 기어다녔다)
-const GRAD = (() => { const n = 64, d = new Uint8Array(n * 4), ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }; for (let i = 0; i < n; i++) { const x = i / (n - 1), v = 255 * (.16 + .5 * ss(.46, .56, x) + .34 * ss(.7, .82, x)); d.set([v, v, v, 255], i * 4); } const t = new THREE.DataTexture(d, n, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
+const grad = (b0, k1, k2, e0, e1) => { const n = 64, d = new Uint8Array(n * 4), ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }; for (let i = 0; i < n; i++) { const x = i / (n - 1), v = 255 * (b0 + k1 * ss(e0, e1, x) + k2 * ss(.7, .82, x)); d.set([v, v, v, 255], i * 4); } const t = new THREE.DataTexture(d, n, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }, GRAD = grad(.16, .5, .34, .46, .56), GRAD_D = grad(.34, .34, .16, .40, .68);   // GRAD_D: 검은 옷. 어둠과 밝음이 네 배로 갈리면 주름마다 희끗한 얼룩이 됐다
 // 모든 인물이 함께 쓰는 빛: 전장마다 battle.js 가 정한다. px = 화면 한 픽셀의 크기(윤곽선 굵기를 화면에서 일정하게)
 export const LOOK = { rim: { value: new THREE.Vector3(.8, .8, .85) }, rimDir: { value: new THREE.Vector3(-.5, .5, -.6) }, px: PX, line: { value: 1.5 }, night: { value: 0 } };
 // 머리카락: 묶은 자리(uTie)에서 퍼져 나가는 각도로 가닥을 나누고, 가닥이 뻗는 방향에 따라 빛띠를 두른다(Kajiya-Kay). 예전에는 위를 보는 면 전체가 밝아져 정수리가 잿빛 투구 같았다. 멀어서 가닥이 화소보다 잘아지면 지운다
@@ -115,7 +115,7 @@ const HAIR_FS = `float hk = 0.0, ngt = max(uNight, min(1.0, uEdge)); { float hl0
   vec3 hL = normalize(directionalLights[0].direction * .55 + vec3(0.0, .85, .25)), hH = normalize(hL + hv); float th = dot(normalize(T + normal * ((st - .5) * .55 - .10)), hH), sn = sqrt(max(0.0, 1.0 - th * th)), lit = smoothstep(-.05, .55, dot(normal, hL));
   float s1 = pow(sn, 90.0) * lit * (.12 + 1.55 * st * st), s2 = pow(sn, 16.0) * lit * (.25 + .75 * st); vec3 li = .35 + uRim * mix(.75, .22, uNight);
   outgoingLight = outgoingLight * mix(1.0, .42 + .95 * st, hk) + hk * li * (vec3(.012, .013, .018) + (vec3(.125, .140, .172) * s1 + vec3(.034, .038, .052) * s2) * (1.0 - .45 * ngt)); } }
- if (uEdge > 0.0) { float ef = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); outgoingLight += uEdge * vec3(.30, .44, .66) * smoothstep(.45, .95, ef + .25 * normal.y) * .42 * (1.0 - .6 * hk); }
+ if (uEdge > 0.0) { float ed = dot(normal, normalize(vViewPosition)), ef = 1.0 - clamp(ed, 0.0, 1.0); outgoingLight += uEdge * vec3(.30, .44, .66) * smoothstep(.50, .95, ef + .22 * normal.y) * smoothstep(-.30, .12, ed) * (gl_FrontFacing ? 1.0 : 0.0) * .42 * (1.0 - .6 * hk); }   /* 등진 면(안감·뒤집힌 자락)은 빼고: 거기가 통째로 희어져 위장 무늬처럼 보였다 */
 `;   // ngt: 밤에는 빛띠를 약하게
 // 몸통의 두께: 묶인 자세에서 골반~목 축을 여섯 토막으로 나눠 (등 쪽, 가슴 쪽, 반폭)을 잰다
 // 긴 머리: 어깨 위는 머리뼈, 아래는 등뼈를 따라 늘어진다(cloth.py 의 무게와 같은 식). 등 쪽 머리는 몸 안으로는 처지지 않는다 — 숙이면 등에 얹힌다
@@ -196,7 +196,7 @@ export class Fighter {
     this.rootDelta = new THREE.Group(); this.rootDelta.name = 'RootDelta'; this.lean.add(this.rootDelta);
     const top = bones.filter((b, i) => m.parent[i] < 0); top.forEach(b => this.rootDelta.add(b));
     const ink = opt.ink;
-    this.mat = new THREE.MeshToonMaterial(ink ? { color: 0x17130f, gradientMap: GRAD } : { map: tex, gradientMap: GRAD, side: THREE.FrontSide });
+    this.mat = new THREE.MeshToonMaterial(ink ? { color: 0x17130f, gradientMap: GRAD } : { map: tex, gradientMap: opt.dark ? GRAD_D : GRAD, side: THREE.FrontSide });
     if (!ink && tex) { tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; }
     // 천: aCloth = (옷자락, 머리카락·망토가 매달린 길이, 소매가 매달린 길이). 무게는 cloth.py 가 미리 재 두었다.
     // 옷자락은 uDrag(늦게 따라오는 만큼)로 밀고, 매달린 천은 '묶인 자세의 아래쪽' 대신 지금의 중력+관성 쪽(uHa·uSL·uSR)으로 다시 늘어뜨린다
@@ -243,7 +243,7 @@ export class Fighter {
     this.outline = new THREE.SkinnedMesh(sub(m.lod && m.lodL), om); this.outline.bind(this.skeleton, new THREE.Matrix4()); this.outline.frustumCulled = false; this.root.add(this.outline);
     // 옷 안쪽(뒷면)은 따로, 조금 뒤에 그린다: 한 번에 양면으로 그리면 안감이 겉감을 뚫고 나와 구멍처럼 보였다.
     // 겉감처럼 앞으로 당기지도 않는다: 두 겹 소매의 안쪽 겹이 겉으로 비쳐 회색 얼룩이 됐다. 윤곽선 껍질은 안감보다 더 뒤에 둔다
-    if (!ink) { const im = new THREE.MeshToonMaterial({ map: tex, gradientMap: GRAD, side: THREE.BackSide, color: 0xdcd6da }); im.onBeforeCompile = shade(1); im.customProgramCacheKey = () => 'lining'; const q = this.lining = new THREE.SkinnedMesh(this.outline.geometry, im); q.bind(this.skeleton, new THREE.Matrix4()); q.frustumCulled = false; this.root.add(q); }
+    if (!ink) { const im = new THREE.MeshToonMaterial({ map: tex, gradientMap: opt.dark ? GRAD_D : GRAD, side: THREE.BackSide, color: 0xdcd6da }); im.onBeforeCompile = shade(1); im.customProgramCacheKey = () => 'lining'; const q = this.lining = new THREE.SkinnedMesh(this.outline.geometry, im); q.bind(this.skeleton, new THREE.Matrix4()); q.frustumCulled = false; this.root.add(q); }
     // 그림자만 드리우는 판
     const sm = new THREE.SkinnedMesh(sub(m.lod && m.lodS), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); sm.bind(this.skeleton, new THREE.Matrix4()); sm.frustumCulled = false; sm.castShadow = true;
     const dm = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); dm.onBeforeCompile = s => cloth(s); sm.customDepthMaterial = dm; this.caster = sm; this.root.add(sm); this.subs = [this.outline.geometry, sm.geometry].filter(q => q !== g);
@@ -432,7 +432,7 @@ export class Fighter {
   }
   // 자세 세우기: 착지·헛친 자세가 바닥에 엎드린 덩어리처럼 보이거나 상체가 꺾여 얼굴이 사라지던 것. 휘두르는 동안에는 두고, 그 밖에는 골반을 덜 내려앉게 하고(발은 제자리, 무릎만 편다) 등을 세운다
   posture(dt) {
-    const B = this.bone, sc = this.root.scale.x || 1, V = THREE.Vector3, P = n => new V().setFromMatrixPosition(B[n].matrixWorld), off = this.swing && !(this.curName === 'broad' && this.cur.time > .82) || this.down || this.kn > .001 || this.nod > .2 || ['fall', 'roll', 'heavy', 'duck'].includes(this.curName);
+    const B = this.bone, sc = this.root.scale.x || 1, V = THREE.Vector3, P = n => new V().setFromMatrixPosition(B[n].matrixWorld), off = this.swing && !(this.curName === 'broad' && this.cur.time > .68) || this.down || this.kn > .001 || this.nod > .2 || ['fall', 'roll', 'heavy', 'duck'].includes(this.curName);
     this.pw = (this.pw || 0) + ((off ? 0 : 1) - (this.pw || 0)) * (1 - Math.exp(-dt * (off ? 16 : 11))); if (this.pw < .01) return;
     const h = P('Hips'), need = Math.max(0, this.hipY * .74 - (h.y - this.y) / sc) * this.pw;
     if (need > .004) {
@@ -497,12 +497,12 @@ export class Fighter {
   // 시선: 고개를 상대의 얼굴 쪽으로 돌리고, 몸이 앞으로 쏠리면 목을 빼 얼굴이 어깨에 파묻히지 않게 한다
   gaze(dt) {
     const N = this.bone.Neck, H = this.bone.Head, F = this.foe, V = THREE.Vector3; if (!N || !H) return;
-    const hurt = HURT.includes(this.curName), want = this.nod > .2 || this.kn > .3 || this.noGaze ? 0 : hurt ? .15 : 1; this.gz += (want - this.gz) * (1 - Math.exp(-dt * (hurt ? 20 : 7)));
+    const hurt = HURT.includes(this.curName), want = this.lookZ ? 1 : this.nod > .2 || this.kn > .3 || this.noGaze ? 0 : hurt ? .15 : 1; this.gz += (want - this.gz) * (1 - Math.exp(-dt * (hurt ? 20 : 7)));
     const he = H.matrixWorld.elements, sy = (this.bone.LeftArm.matrixWorld.elements[13] + this.bone.RightArm.matrixWorld.elements[13]) / 2, sc = this.root.scale.x || 1, sunk = Math.max(0, Math.min(1, (.075 - (he[13] - sy) / sc) / .045)); this.nk += (sunk - this.nk) * (1 - Math.exp(-dt * 10));
     N.position.copy(this.neck0).multiplyScalar(1 + .3 * this.nk); N.updateMatrixWorld(true);
     if (this.gz < .01) return;
     const p = new V().setFromMatrixPosition(H.matrixWorld), d = new V(); if (F && F.root.visible && !this.away) { d.setFromMatrixPosition(F.bone.Head.matrixWorld).sub(p); if (d.x * this.face < .05) d.set(this.face, 0, 0); } else d.set(this.face, 0, 0);
-    if (d.lengthSq() < 1e-4) return; d.normalize(); d.z += .16; d.y = Math.max(-.32, Math.min(.3, d.y)) + .02; d.normalize();
+    if (d.lengthSq() < 1e-4) return; d.normalize(); d.z += .16 + (this.lookZ || 0); /* lookZ: 고개를 화면 쪽으로 돌린다(얼굴 구도에서) */ d.y = Math.max(-.32, Math.min(.3, d.y)) + .02; d.normalize();
     // 긴 머리는 고개가 가슴에서 40도 넘게 돌면 목덜미에서 꼬여 등 위에 덩어리로 접힌다: 몸이 돌아선 순간에는 덜 돌아본다
     if (this.torso.on) { const c = new V().setFromMatrixColumn(this.bone.Spine2.matrixWorld, 2); c.y = d.y; c.normalize(); const q = c.angleTo(d), m = .7; if (q > m) { const s = Math.sin(q); d.multiplyScalar(Math.sin(m) / s).addScaledVector(c, Math.sin(q - m) / s).normalize(); } }
     const fw = () => new V().setFromMatrixColumn(H.matrixWorld, 2).normalize(), a = fw().angleTo(d); if (a > 2.3) return;   // 완전히 돌아선 동안(회전베기)에는 억지로 꺾지 않는다
