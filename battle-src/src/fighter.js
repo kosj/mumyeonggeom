@@ -96,7 +96,7 @@ function makeFist(m, pos, nor, boneName, curl = 1) {
   idx.forEach((i, j) => {
     const q = loc[j]; nv.set(nor[i*3], nor[i*3+1], nor[i*3+2]).applyMatrix3(rot).normalize();
     { const u = q.dot(f), k = ss((u - u1 * .82) / (u1 * .5)), s = q.dot(t) - cT; if (k > 0 && Math.abs(s) > wT) q.addScaledVector(t, -Math.sign(s) * (Math.abs(s) - wT) * .82 * k); }   // 벌어진 손가락을 모은다(그대로 접으면 새끼손가락이 손잡이 밖으로 뻗어 나왔다)
-    if (curl === 1) wrap(q, nv); else { bend(q, nv, u3, 1.0 * curl); bend(q, nv, u2, 1.35 * curl); bend(q, nv, u1, 1.3 * curl); }   // 세 마디로 감아쥔다(두 마디만 접으면 손끝이 부챗살처럼 뻗었다)
+    if (curl === 1) { const u = q.dot(f), k = ss((u - u1 * .95) / (u1 * .25)), w = (q.dot(t) - cT) / (wT * 2) + .5, g = w > .04 && w < .96 ? Math.pow(Math.abs(Math.cos(Math.PI * w * 4)), 14) * (w > .12 && w < .88 ? 1 : 0) : 0, sd = q.dot(d) - n0; if (k > 0 && g > .02 && sd > 0) { q.addScaledVector(d, -Math.min(sd * .8, .0042) * g * k); nv.addScaledVector(t, Math.sin(Math.PI * w * 8) * .5 * k).normalize(); } wrap(q, nv); } else {   /* 손가락 사이의 골: 네 손가락이 한 덩어리 장갑처럼 보였다 */ bend(q, nv, u3, 1.0 * curl); bend(q, nv, u2, 1.35 * curl); bend(q, nv, u1, 1.3 * curl); }   // 세 마디로 감아쥔다(두 마디만 접으면 손끝이 부챗살처럼 뻗었다)
     q.applyMatrix4(bm); pos[i*3] = q.x; pos[i*3+1] = q.y; pos[i*3+2] = q.z;
     nv.applyMatrix3(nrot).normalize(); nor[i*3] = nv.x; nor[i*3+1] = nv.y; nor[i*3+2] = nv.z;
   });
@@ -106,11 +106,11 @@ function makeFist(m, pos, nor, boneName, curl = 1) {
 // 명암 곡선: 그늘·가운데·밝은 면 세 단, 경계는 좁게 풀어 준다(예전의 딱 끊긴 세 칸은 움직일 때 얼룩이 기어다녔다)
 const GRAD = (() => { const n = 64, d = new Uint8Array(n * 4), ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }; for (let i = 0; i < n; i++) { const x = i / (n - 1), v = 255 * (.16 + .5 * ss(.46, .56, x) + .34 * ss(.7, .82, x)); d.set([v, v, v, 255], i * 4); } const t = new THREE.DataTexture(d, n, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
 // 모든 인물이 함께 쓰는 빛: 전장마다 battle.js 가 정한다. px = 화면 한 픽셀의 크기(윤곽선 굵기를 화면에서 일정하게)
-export const LOOK = { rim: { value: new THREE.Vector3(.8, .8, .85) }, rimDir: { value: new THREE.Vector3(-.5, .5, -.6) }, px: PX, line: { value: 1.5 } };
+export const LOOK = { rim: { value: new THREE.Vector3(.8, .8, .85) }, rimDir: { value: new THREE.Vector3(-.5, .5, -.6) }, px: PX, line: { value: 1.5 }, night: { value: 0 } };
 // 머리카락: 어두운 덩어리로만 보이던 것. 머리를 감아 도는 각도로 가닥을 나누고, 위쪽에 빛 고리(띠 하이라이트)를 두른다. 멀어서 가닥이 화소보다 잘아지면 지운다
-const HAIR_FS = `float hk = 0.0, ngt = min(1.0, uEdge); { float hl0 = dot(diffuseColor.rgb, vec3(.3, .59, .11)); hk = uHair * max(smoothstep(.45, .85, vHr.w), smoothstep(.01, .05, vHg)) * smoothstep(.085, .03, hl0);
+const HAIR_FS = `float hk = 0.0, ngt = max(uNight, min(1.0, uEdge)); { float hl0 = dot(diffuseColor.rgb, vec3(.3, .59, .11)); hk = uHair * max(smoothstep(.45, .85, vHr.w), smoothstep(.01, .05, vHg)) * smoothstep(.085, .03, hl0);
  if (hk > .003) { float u = atan(vHr.x, -vHr.z + .035) * 13.0 + vHr.x * 60.0 + vHr.y * 5.0, fw = fwidth(u), fine = 1.0 - smoothstep(.06, .28, fw), st = mix(.5, hn(u) * .55 + hn(u * 2.7 + 9.0) * .45, fine);
-  float nb = normal.y * .62 + dot(normal, normalize(vViewPosition)) * .22 + (st - .5) * .16, hi = smoothstep(mix(.36, .47, ngt), .60, nb) * smoothstep(mix(1.0, .82, ngt), .64, nb) * (1.0 - .5 * ngt); vec3 li = .35 + uRim * .75;
+  float nb = normal.y * .62 + dot(normal, normalize(vViewPosition)) * .22 + (st - .5) * .16, hi = smoothstep(mix(.36, .47, ngt), .60, nb) * smoothstep(mix(1.0, .82, ngt), .64, nb) * (1.0 - .5 * ngt); vec3 li = .35 + uRim * mix(.75, .22, uNight);
   outgoingLight = outgoingLight * mix(1.0, (.72 + .7 * st) * mix(1.0, .28 + .62 * st, ngt), hk) + hk * li * (vec3(.016, .018, .024) + vec3(.095, .108, .135) * hi * (.3 + 1.0 * st)); } }
  if (uEdge > 0.0) { float ef = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); outgoingLight += uEdge * vec3(.30, .44, .66) * smoothstep(.45, .95, ef + .25 * normal.y) * .42 * (1.0 - .6 * hk); }
 `;   // ngt: 밤에는 머리 빛띠를 좁고 약하게(푸른 달빛이 머리 전체에 얹혀 잿빛 투구처럼 보였다)
@@ -168,6 +168,7 @@ function faceMap(pos, nor, n, hp, key) {
 
 const LIFT_N = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.16), LIFT_H = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.12);
 
+const HURT = ['hit', 'reel', 'heavy', 'gut', 'jolt', 'fall', 'stagger', 'roll'];   // 맞거나 구르는 동작: 이때는 손발 맞춤과 눈길을 쉰다
 export class Fighter {
   constructor(model, tex, opt = {}) {
     const m = model, g = new THREE.BufferGeometry();
@@ -211,7 +212,7 @@ export class Fighter {
     // hz: 등이 보일 때 등의 머리는 어깨·등판보다 앞에 그린다. 아래쪽만 앞에 그려 위쪽 가닥이 어깨에 묻히고 어깨뼈 높이에서 선반처럼 튀어나와 보였다
     // 늘어진 머리카락이 등·가슴 속으로 들어가지 않게: 몸통을 골반~목 축을 따라 여섯 토막으로 잰 납작한 기둥으로 보고, 그 속에 든 정점을 겉으로 밀어낸다
     // (옷자락은 조금 앞에 그린다: 깊이 앉으면 바지가 겉옷을 뚫고 나왔다. 윤곽선 껍질은 간략화한 판이라 조금 뒤로 물린다: 천을 뚫고 나와 검은 구멍처럼 보였다)
-    const flash = this.flash; const shade = back => sh => { cloth(sh, back); Object.assign(sh.uniforms, { uRim: LOOK.rim, uRimD: LOOK.rimDir, uFl: flash, uEx: this.ex, uFace: { value: opt.face || null }, uHair: { value: opt.hair === undefined ? 1 : opt.hair }, uEdge: this.edge, uHp: { value: this.headP }, uHpy: { value: this.headP.y } }); const fc = !!opt.face && !back;
+    const flash = this.flash; const shade = back => sh => { cloth(sh, back); Object.assign(sh.uniforms, { uRim: LOOK.rim, uRimD: LOOK.rimDir, uFl: flash, uEx: this.ex, uFace: { value: opt.face || null }, uHair: { value: opt.hair === undefined ? 1 : opt.hair }, uEdge: this.edge, uNight: LOOK.night, uHp: { value: this.headP }, uHpy: { value: this.headP.y } }); const fc = !!opt.face && !back;
       if (fc) sh.vertexShader = 'attribute vec3 aFace; varying vec3 vFace;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vFace = aFace;');
       sh.vertexShader = 'attribute float aHd; varying vec4 vHr; varying float vHg; uniform vec3 uHp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vHr = vec4(position - uHp, aHd); vHg = aCloth.y;');
       // 점광원(강기·불빛)은 세 단 명암을 거치지 않게: 붉은 빛이 옷에 경계가 딱딱한 덩어리로 묻던 것
@@ -221,7 +222,7 @@ export class Fighter {
  vec2 fq = clamp(vFace.xy, .004, .996); fq.x /= 4.0; float fz = vFace.z * step(.001, vFace.x) * step(vFace.x, .999) * step(.001, vFace.y) * step(vFace.y, .999); vec2 fdx = dFdx(vFace.xy) * vec2(.25, 1.0), fdy = dFdy(vFace.xy) * vec2(.25, 1.0);
  if (fz > 0.0) { vec4 n0 = textureGrad(uFace, fq + vec2(.75, 0.0), fdx, fdy); diffuseColor.rgb = mix(diffuseColor.rgb, n0.rgb, fz * n0.a); }
  if (fz > 0.0) for (int k = 0; k < 3; k++) { float w = (k == 0 ? uEx.x : k == 1 ? uEx.y : uEx.z) * fz; if (w > .003) { vec4 e = textureGrad(uFace, fq + vec2(float(k) * .25, 0.0), fdx, fdy); diffuseColor.rgb = mix(diffuseColor.rgb, e.rgb, w * e.a); } }`).replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * uEx.w * vFace.z * mix(1.0, .25 + 1.0 * smoothstep(-.15, .7, dot(normal, uRimD)), min(1.0, uEdge));\n#include <opaque_fragment>');
-      sh.fragmentShader = 'uniform vec3 uRim, uRimD; uniform vec4 uFl; uniform float uHair, uEdge, uHpy; varying vec4 vHr; varying float vHg; float hn(float x){ float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(fract(sin(i * 127.1) * 43758.55), fract(sin((i + 1.0) * 127.1) * 43758.55), f); }\n' + sh.fragmentShader.replace('#include <opaque_fragment>', HAIR_FS + 'float fr = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); float rs = clamp(dot(normal, uRimD) * .8 + .35, 0.0, 1.0); float rl = dot(diffuseColor.rgb, vec3(.3, .59, .11)); outgoingLight += uRim * diffuseColor.rgb * (.25 + .85 * smoothstep(.02, .3, rl)) * smoothstep(.46, .82, fr * rs + fr * fr * .1) * (dot(vNormal, vViewPosition) < 0.0 ? .12 : 1.0); { float pk = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (pk > .98) outgoingLight *= (.98 + (1.0 - exp(-(pk - .98) * 1.6)) * .16) / pk; } { float ry = vHr.y + uHpy, bt = smoothstep(.215, .185, ry) * smoothstep(.10, .03, dot(diffuseColor.rgb, vec3(.3, .59, .11))) * step(uHair, 1.5); if (bt > .003) { float cr = sin(ry * 150.0 + sin(vHr.x * 46.0 + ry * 30.0) * 1.7 + sin(vHr.z * 38.0) * 1.3), sm = 1.0 - smoothstep(.2, .7, fwidth(ry) * 150.0), nl = clamp(normal.y * .55 + dot(normal, uRimD) * .55 + .25, 0.0, 1.0), sole = smoothstep(.024, .018, ry); vec3 hb = .3 + uRim * .7; outgoingLight += bt * hb * (vec3(.020, .019, .022) + vec3(.105, .10, .105) * smoothstep(.35, .95, nl) * (.8 + .35 * cr * sm * smoothstep(.03, .09, ry)) + vec3(.075, .058, .042) * sole); } } if (uFl.w > 1.5) outgoingLight = vec3(0.0); else outgoingLight += uFl.rgb * uFl.w * (diffuseColor.rgb * 1.5 + .06 + fr * fr * .9);\n#include <opaque_fragment>'); }; this.mat.onBeforeCompile = shade(0); this.mat.customProgramCacheKey = () => 'body' + (opt.face ? 1 : 0) + (ink ? 1 : 0);
+      sh.fragmentShader = 'uniform vec3 uRim, uRimD; uniform vec4 uFl; uniform float uHair, uEdge, uHpy, uNight; varying vec4 vHr; varying float vHg; float hn(float x){ float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(fract(sin(i * 127.1) * 43758.55), fract(sin((i + 1.0) * 127.1) * 43758.55), f); }\n' + sh.fragmentShader.replace('#include <opaque_fragment>', HAIR_FS + 'float fr = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); float rs = clamp(dot(normal, uRimD) * .8 + .35, 0.0, 1.0); float rl = dot(diffuseColor.rgb, vec3(.3, .59, .11)); outgoingLight += uRim * diffuseColor.rgb * (.25 + .85 * smoothstep(.02, .3, rl)) * smoothstep(.46, .82, fr * rs + fr * fr * .1) * (dot(vNormal, vViewPosition) < 0.0 ? .12 : 1.0); { float pk = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (pk > .98) outgoingLight *= (.98 + (1.0 - exp(-(pk - .98) * 1.6)) * .16) / pk; } { float ry = vHr.y + uHpy, bt = smoothstep(.215, .185, ry) * smoothstep(.10, .03, dot(diffuseColor.rgb, vec3(.3, .59, .11))) * step(uHair, 1.5); if (bt > .003) { float cr = sin(ry * 150.0 + sin(vHr.x * 46.0 + ry * 30.0) * 1.7 + sin(vHr.z * 38.0) * 1.3), sm = 1.0 - smoothstep(.2, .7, fwidth(ry) * 150.0), nl = clamp(normal.y * .55 + dot(normal, uRimD) * .55 + .25, 0.0, 1.0), sole = smoothstep(.024, .018, ry); vec3 hb = .3 + uRim * .7; outgoingLight += bt * hb * (vec3(.020, .019, .022) + vec3(.105, .10, .105) * smoothstep(.35, .95, nl) * (.8 + .35 * cr * sm * smoothstep(.03, .09, ry)) + vec3(.075, .058, .042) * sole); } } if (uFl.w > 1.5) outgoingLight = vec3(0.0); else outgoingLight += uFl.rgb * uFl.w * (diffuseColor.rgb * 1.5 + .06 + fr * fr * .9);\n#include <opaque_fragment>'); }; this.mat.onBeforeCompile = shade(0); this.mat.customProgramCacheKey = () => 'body' + (opt.face ? 1 : 0) + (ink ? 1 : 0);
     this.mesh = new THREE.SkinnedMesh(g, this.mat); this.mesh.bind(this.skeleton, new THREE.Matrix4()); this.mesh.frustumCulled = false;
     this.root.add(this.mesh);
     // 윤곽선·그림자는 삼각형을 줄인 판으로(정점은 함께 쓴다)
@@ -442,7 +443,7 @@ export class Fighter {
   }
   // 머리가 어깨 뒤로 접혀 사라지는 자세: 휘두르고 난 뒤·착지한 뒤에 윗등과 목이 눕는 각에 한도를 둔다. 상대가 없으면 고개도 앞을 본다
   headUp(dt) {
-    const off = this.swing || this.down || this.kn > .001 || this.dash || this.nod > .2 || ['fall', 'roll', 'heavy', 'hit', 'reel', 'stagger', 'duck'].includes(this.curName); this.hu = (this.hu || 0) + ((off ? 0 : 1) - (this.hu || 0)) * (1 - Math.exp(-dt * (off ? 18 : 15))); if (this.hu < .01) return;
+    const off = this.swing || this.down || this.kn > .001 || this.dash || this.nod > .2 || (HURT.includes(this.curName) || ['duck', 'sink', 'recoil', 'fling'].includes(this.curName)); this.hu = (this.hu || 0) + ((off ? 0 : 1) - (this.hu || 0)) * (1 - Math.exp(-dt * (off ? 18 : 15))); if (this.hu < .01) return;
     const B = this.bone, V = THREE.Vector3, P = n => new V().setFromMatrixPosition(B[n].matrixWorld), up = (n, a, b, lo) => { const d = P(b).sub(P(a)).normalize(); if (d.y >= lo) return false; const h = new V(d.x, 0, d.z), q = Math.sqrt(1 - lo * lo); if (h.lengthSq() < 1e-6) h.set(this.face, 0, 0); h.normalize().multiplyScalar(q).y = lo; this.turn(B[n], d, h, this.hu); return true; };
     const hp = P('RightHand'), k0 = P('RightForeArm').sub(P('RightArm'));
     if (up('Spine1', 'Spine1', 'Neck', .86)) { if (this.sword.visible) this.leg(B.RightArm, B.RightForeArm, B.RightHand, hp.lerp(P('RightHand'), .45), k0); this.keep(/^(Spine1|RightArm|RightForeArm|RightHand)$/); }
@@ -456,7 +457,7 @@ export class Fighter {
   }
   // 받을 채비(rdT = 1: 상대가 칼을 드는 동안): 무릎을 굽혀 골반을 낮추고, 칼은 상대의 칼끝을 느슨하게 좇는다. 닿기 직전까지 선 자세로 굳어 있지 않게
   ready(dt) {
-    const off = this.swing || this.down || this.kn > .001 || this.dash || ['fall', 'roll', 'hop', 'heavy', 'reel', 'hit', 'stagger'].includes(this.curName); const gp = this.foe && this.foe.root.visible && !this.foe.down ? Math.abs(this.foe.x + this.foe.kx - this.x - this.kx) : 9, nr = !this.meet && /^idle/.test(this.curName) && gp < 1.7; this.rd = (this.rd || 0) + (((this.rdT || nr) && !off ? 1 : 0) - (this.rd || 0)) * (1 - Math.exp(-dt * (off ? 14 : 7))); if (this.rd < .01 && this.sq < .004) return;
+    const off = this.swing || this.down || this.kn > .001 || this.dash || (HURT.includes(this.curName) || this.curName === 'hop'); const gp = this.foe && this.foe.root.visible && !this.foe.down ? Math.abs(this.foe.x + this.foe.kx - this.x - this.kx) : 9, nr = !this.meet && /^idle/.test(this.curName) && gp < 1.7; this.rd = (this.rd || 0) + (((this.rdT || nr) && !off ? 1 : 0) - (this.rd || 0)) * (1 - Math.exp(-dt * (off ? 14 : 7))); if (this.rd < .01 && this.sq < .004) return;
     const B = this.bone, V = THREE.Vector3, sc = this.root.scale.x || 1, P = n => new V().setFromMatrixPosition(B[n].matrixWorld), idle = /^idle|^stand$|^focus$/.test(this.curName);
     // 받는 동작의 앞부분은 천천히 끌려 거의 멈춰 보였다: 상대가 칼을 드는 동안에는 앞뒤로 무게를 옮기고, 가슴과 칼이 상대 칼끝을 한 박자 늦게 좇는다
     const wait = !idle && this.rdT && this.cur && this.cur.time < .3 && /^(parry|guard|side|weave|duck)$/.test(this.curName), G = this.foe; if (G) { const g = this._tp || (this._tp = G.tip.clone()); if (g.distanceTo(G.tip) > 2.5) g.copy(G.tip); g.lerp(G.tip, 1 - Math.exp(-dt * 9)); } this.wt = (this.wt || 0) + ((wait || idle && this.rdT ? 1 : 0) - (this.wt || 0)) * (1 - Math.exp(-dt * 10));
@@ -492,7 +493,7 @@ export class Fighter {
   // 시선: 고개를 상대의 얼굴 쪽으로 돌리고, 몸이 앞으로 쏠리면 목을 빼 얼굴이 어깨에 파묻히지 않게 한다
   gaze(dt) {
     const N = this.bone.Neck, H = this.bone.Head, F = this.foe, V = THREE.Vector3; if (!N || !H) return;
-    const hurt = ['hit', 'reel', 'heavy', 'fall', 'stagger', 'roll'].includes(this.curName), want = this.nod > .2 || this.kn > .3 || this.noGaze ? 0 : hurt ? .15 : 1; this.gz += (want - this.gz) * (1 - Math.exp(-dt * (hurt ? 20 : 7)));
+    const hurt = HURT.includes(this.curName), want = this.nod > .2 || this.kn > .3 || this.noGaze ? 0 : hurt ? .15 : 1; this.gz += (want - this.gz) * (1 - Math.exp(-dt * (hurt ? 20 : 7)));
     const he = H.matrixWorld.elements, sy = (this.bone.LeftArm.matrixWorld.elements[13] + this.bone.RightArm.matrixWorld.elements[13]) / 2, sc = this.root.scale.x || 1, sunk = Math.max(0, Math.min(1, (.075 - (he[13] - sy) / sc) / .045)); this.nk += (sunk - this.nk) * (1 - Math.exp(-dt * 10));
     N.position.copy(this.neck0).multiplyScalar(1 + .3 * this.nk); N.updateMatrixWorld(true);
     if (this.gz < .01) return;

@@ -62,8 +62,9 @@ function bladeGeometry(kind, L, w, t) {
 // 남는 쪽은 길이 frac·L 로 다시 가운데를 맞추고, 조각은 원래 칼 좌표에서의 가운데 z 를 함께 돌려준다(던질 자리)
 export function brokenBlade(kind, L, w, t, frac) {
   const { R, Cc, N } = bladeRings(kind, L, w, t), k = Math.max(2, Math.min(N - 3, Math.round(frac * N)));
-  const jag = [0.011, -0.004, 0.007, -0.009, 0.004];   // 꺾인 자리의 톱니: 꼭짓점마다 다르게 들쭉날쭉
-  const cut = R[k].map((p, j) => [p[0], p[1], p[2] - jag[j % jag.length]]), cut2 = R[k].map((p, j) => [p[0], p[1], p[2] - jag[j % jag.length] + 0.0015]);
+  // 꺾인 자리: 쇠는 비스듬히 부러진다. 꼭짓점마다 들쭉날쭉하게 했더니 가위로 오린 톱니처럼 보였다
+  const mx = Math.max(1e-4, ...R[k].map(p => Math.abs(p[0]))), jag = p => { const u = p[0] / mx; return w * .42 * u + w * .07 * Math.sin(u * 4.6 + 1); };
+  const cut = R[k].map(p => [p[0], p[1], p[2] - jag(p)]), cut2 = R[k].map(p => [p[0], p[1], p[2] - jag(p) + 0.0015]);
   const keepR = R.slice(0, k).concat([cut]), keepC = Cc.slice(0, k + 1);
   const keep = tube(keepR, keepC, null, mean(cut).map((v, i) => i === 2 ? v + 0.003 : v), 0.5);
   const Lk = L / 2 - R[k][0][2]; keep.translate(0, 0, (Lk / 2) - L / 2);   // 뿌리를 +Lk/2 에
@@ -139,7 +140,7 @@ export function makeSword(c = {}) {
     const rim = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.0025, 6, 28), new THREE.MeshPhongMaterial({ color: mix(guardC, 0xd8b060, 0.6), shininess: 80 })); rim.scale.set(0.78, 1, 1);
     guard.add(rim); sw.add(outline(gg, 0.0012).translateZ(-0.05));
   } else {
-    const gw = Math.max(0.034, w * 1.6), gg = jianGuard(gw, 0.016);
+    const gw = Math.max(0.034, w * 1.6), gg = jianGuard(gw, plain ? 0.0095 : 0.016);
     const etch = guardTexture(guardC); etch.repeat.set(.5 / gw, .5 / gw); etch.offset.set(.5, .5);
     guard = new THREE.Mesh(gg, new THREE.MeshPhongMaterial({ map: etch, shininess: 46, specular: plain ? 0x5c6068 : mix(guardC, 0xffe0a0, .5) }));
     const bz = new THREE.MeshPhongMaterial({ color: mix(guardC, BR, .45), shininess: plain ? 40 : 80, specular: SP }), jade = new THREE.MeshPhongMaterial({ color: c.gem || 0x3f7f86, shininess: 120, specular: 0xffffff, emissive: mix(c.gem || 0x3f7f86, 0x000000, .6) });
@@ -185,8 +186,8 @@ function plumBranch(c) {
   const pts = []; for (let i = 0; i <= 8; i++) { const s = i / 8; pts.push(new THREE.Vector3(Math.sin(s * 5.1) * 0.012 * s, Math.sin(s * 3.3 + 1) * 0.016 * s, 0.07 - s * (L + 0.12))); }
   const curve = new THREE.CatmullRomCurve3(pts);
   const branch = (cv, r0, r1, seg = 28) => {   // 굵기가 줄어드는 줄기
-    const g = new THREE.TubeGeometry(cv, seg, 1, 6, false), P = g.attributes.position, tmp = new THREE.Vector3();
-    for (let i = 0; i < P.count; i++) { const u = Math.floor(i / 7) / seg, c0 = cv.getPointAt(Math.min(1, u)); tmp.fromBufferAttribute(P, i).sub(c0).multiplyScalar(r0 + (r1 - r0) * u).add(c0); P.setXYZ(i, tmp.x, tmp.y, tmp.z); }
+    const g = new THREE.TubeGeometry(cv, seg, 1, 8, false), P = g.attributes.position, tmp = new THREE.Vector3();
+    for (let i = 0; i < P.count; i++) { const u = Math.floor(i / 9) / seg, c0 = cv.getPointAt(Math.min(1, u)); tmp.fromBufferAttribute(P, i).sub(c0).multiplyScalar((r0 + (r1 - r0) * u) * Math.sqrt(Math.min(1, (1 - u) / .07 + .01))).add(c0); P.setXYZ(i, tmp.x, tmp.y, tmp.z); }
     g.computeVertexNormals(); return g;
   };
   const main = branch(curve, 0.013, 0.0035); sw.add(new THREE.Mesh(main, bark), outline(main, 0.0012));

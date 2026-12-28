@@ -208,11 +208,11 @@ export class Flows {
     // 솟는 물: 카메라를 보는 판 하나에 부챗살로 흩어지는 흰 물살을 그린다. 물줄기를 띠로 하나씩 뻗게 했더니 얼음 조각이 꽂힌 것처럼 보였다
     const g = new THREE.PlaneGeometry(1, 1); const jet = own('varying vec2 vU; varying float vA; void main(){ vU = vec2(uv.x * 2.0 - 1.0, uv.y * 1.5 - .22); vA = 1.0; vec4 c = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); c.xy += vec2(position.x * ' + (h * 2.3).toFixed(2) + ', (position.y + .354) * ' + (h * 1.72).toFixed(2) + '); gl_Position = projectionMatrix * c; }',
       `void main(){ float q = 1.0 - pow(1.0 - min(1.0, uK * 1.25), 2.6), fall = uK * uK * .55; vec2 p = vU + vec2(0.0, fall * .7); float r = length(p * vec2(1.12, .70)), a = atan(p.x, p.y + .10);
-        float lobe = nn(vec2(a * 1.5 + 5.0, 1.7)) * .7 + nn(vec2(a * 3.4 + 2.0, 6.3)) * .3, R = q * (.52 + .52 * lobe) * (1.0 - .17 * a * a) + .02;
+        float lobe = nn(vec2(a * 1.5 + 5.0, 1.7)) * .7 + nn(vec2(a * 3.4 + 2.0, 6.3)) * .3, R = q * ((.34 + .46 * lobe) * (1.0 - .17 * a * a) + .52 * exp(-a * a * 9.0)) + .02;
         float s = nn(vec2(a * 4.2, r * 4.0 - uK * 4.0)) * .30 + nn(vec2(a * 9.0 + 3.0, r * 8.0 - uK * 7.0)) * .24 + nn(mat2(.8, .6, -.6, .8) * p * 15.0 - vec2(uK * 3.0, uK * 5.0)) * .26 + nn(mat2(.6, .8, -.8, .6) * p * 38.0 - vec2(0.0, uK * 9.0)) * .20;
         float body = smoothstep(R, R * .30, r), rim = smoothstep(R * 1.12, R * .82, r) * smoothstep(R * .30, R * .85, r);
         float d = body * .62 + rim * .34 + (s - .5) * 1.5, al = smoothstep(.26 + uK * .50, .98 + uK * .30, d) * smoothstep(R * 1.18, R * .72, r);
-        al *= smoothstep(-.20, .16, vU.y + .10 * nn(vec2(vU.x * 7.0, 2.0))) * smoothstep(1.28, .95, vU.y) * smoothstep(1.0, .82, abs(vU.x)) * (1.0 - smoothstep(.55, 1.0, uK)); vec3 c = mix(vec3(.36, .47, .64), vec3(.80, .87, .97), smoothstep(.30, .85, s * .7 + body * .35)); gl_FragColor = vec4(c * al * .74, al * .70); }`);
+        al *= smoothstep(-.20, .16, vU.y + .10 * nn(vec2(vU.x * 7.0, 2.0))) * smoothstep(1.28, .95, vU.y) * smoothstep(1.0, .82, abs(vU.x)) * (1.0 - smoothstep(.55, 1.0, uK)); vec3 c = mix(vec3(.36, .47, .64), vec3(.86, .92, 1.0), smoothstep(.30, .85, s * .7 + body * .35)); gl_FragColor = vec4(c * al * .95, al * .86); }`);   // 가운데 한 줄기가 가장 높이 치솟는다
     jet.depthTest = false;   // 수면을 비스듬히 뚫고 지나가는 판이라 깊이를 재면 물 높이에서 가로로 잘린다
     // 거품: 수면에 누운 판. 고리 대신 뜯긴 얼룩이 번진다
     const pg = new THREE.PlaneGeometry(1, 1); pg.rotateX(-Math.PI / 2); const foam = own('varying vec2 vU; varying float vA; void main(){ vU = uv * 2.0 - 1.0; vA = 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -250,15 +250,23 @@ export class Flows {
   drop() { for (let i = this.items.length - 1; i >= 0; i--) if (this.items[i].ttl < 1e8) { this.kill(this.items[i]); this.items.splice(i, 1); } }   // 화면을 끊을 때: 남은 빛줄기 속에 카메라가 들어앉아 화면이 하얘지지 않게
   kill(it) { it.mesh.removeFromParent(); it.mesh.geometry.dispose(); it.mesh.material.dispose(); }
   // 갈라진 금을 따라 달리는 낮은 불길: 앞이 먼저 번지고 뒤부터 사그라든다
-  rift(p, dir, col, o = {}) {
-    const L = o.len || 1.4, h = o.h || .3, G = new THREE.Group(); G.position.copy(p);
-    for (const [q, dz, kh] of [[0, -.07, 1.15], [1, .05, .8]]) {
-      const m = this.mk(`uniform float uS, uL; void main(){ float x = vU.x, y = vU.y, fr = 1.0 - pow(1.0 - min(1.0, uK * 2.4), 2.0), bk = smoothstep(.45, 1.0, uK) * 1.1, fo = smoothstep(.7, 1.0, uK), X = x * uL - y * .16;
-        float ht = (.25 + .75 * nn(vec2(X * 5.0 + uS, uT * 1.6))) * (.5 + .5 * nn(vec2(X * 14.0 + uS, uT * 3.4))) * smoothstep(fr + .02, fr - .14, x) * smoothstep(bk - .3, bk + .02, x + .02) * smoothstep(0.0, .08, x) * smoothstep(1.0, .8, x);
-        float n = nn(vec2(X * 9.0 + uS, y * 1.4 - uT * 5.5)) * .6 + nn(vec2(X * 21.0, y * 2.8 - uT * 10.0)) * .4, e = y / max(ht, .002), a = smoothstep(1.05, .3, e + (n - .5) * .9) * smoothstep(.02, .1, ht) * (1.0 - fo);
-        vec3 r = mix(uC * .8, vec3(1.05, .36, .11), smoothstep(.55, .0, e + (n - .5) * .5)); gl_FragColor = vec4(r * a * .95, a * .42); }`, { uS: { value: Math.random() * 90 }, uL: { value: L } }); m.uniforms.uC.value.set(col);
-      const g = new THREE.PlaneGeometry(L, h * kh); g.translate(L / 2, h * kh / 2, 0); if (dir < 0) g.rotateY(Math.PI); g.translate(0, 0, dz); const M = new THREE.Mesh(g, m); M.frustumCulled = false; M.renderOrder = 6; G.add(M);
+  rift(p, dir, col, o = {}) {   // 땅이 갈라진 틈에서 불길이 혀처럼 솟는다: 혀마다 키·너비·흔들림이 다르고, 틈은 바닥에서 달아오른다
+    const L = o.len || 1.4, h = (o.h || .3) * 1.35, G = new THREE.Group(); G.position.copy(p); const seed = Math.random() * 90;
+    const put = (g, m) => { m.uniforms.uC.value.set(col); const M = new THREE.Mesh(g, m); M.frustumCulled = false; M.renderOrder = 6; G.add(M); };
+    for (const [dz, kh, w] of [[-.13, 1, .135], [0, .82, .10], [.10, .55, .075]]) {
+      const m = this.mk(`uniform float uS, uL, uW, uH; float hs(float k){ return fract(sin(k * 91.73 + uS) * 43758.5); }
+        void main(){ float X = vU.x * uL, y = vU.y, fr = 1.0 - pow(1.0 - min(1.0, uK * 2.4), 2.0), bk = smoothstep(.45, 1.0, uK) * 1.1, fo = smoothstep(.72, 1.0, uK), k0 = floor(X / uW), a = 0.0, c = 0.0;
+          for (int i = -2; i <= 2; i++) { float k = k0 + float(i), r = hs(k), q = hs(k + 37.0), cx = (k + .5 + (r - .5) * .8) * uW, xx = cx / uL;
+            float ht = (.22 + .78 * q * q) * (.62 + .38 * nn(vec2(k * 3.7, uT * 4.0 + uS))) * smoothstep(fr + .02, fr - .14, xx) * smoothstep(bk - .3, bk + .02, xx + .02) * smoothstep(0.0, .1, xx) * smoothstep(1.0, .72, xx);
+            float e = y / max(ht, .002), s = (nn(vec2(k * 5.1 + uS, y * 3.2 - uT * 3.4)) - .5) * uW * 3.4 * e, wd = uW * (.95 + .5 * r) * pow(max(0.0, 1.0 - e), .8) * (.72 + .28 * smoothstep(0.0, .22, e)), d = abs(X - cx - s);
+            float t = smoothstep(wd, wd * .35, d) * step(e, 1.0) * smoothstep(.015, .07, ht); a = max(a, t); c = max(c, smoothstep(wd * .62, 0.0, d) * smoothstep(.75, .05, e) * t); }
+          a *= (.72 + .28 * nn(vec2(X * 26.0, y * 5.0 - uT * 9.0))) * (1.0 - fo) * smoothstep(0.0, .05, y + .03); vec3 r = mix(uC * .85, vec3(1.15, .42, .10), smoothstep(.0, .55, c)); r = mix(r, vec3(1.25, .92, .50), smoothstep(.55, 1.0, c)); gl_FragColor = vec4(r * a * .95, a * .5); }`, { uS: { value: seed + kh * 31 }, uL: { value: L }, uW: { value: w }, uH: { value: h } });
+      const g = new THREE.PlaneGeometry(L, h * kh); g.translate(L / 2, h * kh / 2, 0); if (dir < 0) g.rotateY(Math.PI); g.translate(0, 0, dz); put(g, m);
     }
+    { const m = this.mk(`uniform float uS, uL; void main(){ float x = vU.x, X = x * uL, v = (vU.y - .5) * 2.0, fr = 1.0 - pow(1.0 - min(1.0, uK * 2.4), 2.0), fo = smoothstep(.78, 1.0, uK), z = (nn(vec2(X * 6.0 + uS, 1.0)) - .5) * .5 + (nn(vec2(X * 19.0 + uS, 4.0)) - .5) * .22;
+        float en = smoothstep(fr + .02, fr - .08, x) * smoothstep(0.0, .06, x) * smoothstep(1.0, .82, x) * (1.0 - fo), d = abs(v - z), cr = smoothstep(.10, .02, d) * en, gl = exp(-d * d * 7.0) * en * (.7 + .3 * nn(vec2(X * 8.0, uT * 3.0)));
+        gl_FragColor = vec4(vec3(1.3, .72, .30) * cr + uC * gl * .55, cr * .8 + gl * .18); }`, { uS: { value: seed }, uL: { value: L } });
+      const g = new THREE.PlaneGeometry(L, .62); g.translate(L / 2, 0, 0); g.rotateX(-Math.PI / 2); if (dir < 0) g.rotateY(Math.PI); g.translate(0, .012, 0); put(g, m); }
     G.geometry = { dispose: () => G.children.forEach(c => { c.geometry.dispose(); c.material.dispose(); }) }; G.material = { dispose() {} };
     this.push(G, o.ttl || .9, k => { for (const c of G.children) c.material.uniforms.uK.value = k; });
   }

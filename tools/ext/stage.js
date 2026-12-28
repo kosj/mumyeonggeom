@@ -227,7 +227,7 @@ void main(){
     if(alive && !lost && !film) raf = requestAnimationFrame(tick);
   }
   // 장소마다 다른 빛. 밤 장면에서 흰옷만 대낮처럼 뜨지 않게 한다
-  const ENV = {_:[1,1,1], hut:[1,.95,.86], peak:[1,.93,.84], inn:[.95,.94,.92], bamboo:[.6,.68,.75], garden:[.72,.75,.83], guest:[.80,.78,.84], chamber:[1,.90,.79], pavilion:[.78,.81,.89], valley:[.95,.96,1], hall:[.91,.93,.98], arena:[1,.98,.95], luoyang:[1,.98,.94]}, env = [1,1,1];
+  const ENV = {_:[1,1,1], hut:[1,.95,.86], peak:[1,.93,.84], inn:[.95,.94,.92], bamboo:[.6,.68,.75], garden:[.72,.75,.83], guest:[.80,.78,.84], chamber:[1,.90,.79], pavilion:[.60,.65,.78], valley:[.95,.96,1], hall:[.91,.93,.98], arena:[1,.98,.95], luoyang:[1,.98,.94]}, env = [1,1,1];
   function rect(s, W, H, portrait){
     const h = H * (portrait ? .9 : .985), w = h * .75;   // 가로 화면에서도 관·상투가 잘리지 않게
     const cx = portrait ? W*.5 : W*(s.side==="left" ? .255 : .745);
