@@ -319,6 +319,16 @@
     "en": "Old Man in a Straw Hat"
    }
   },
+  "무사": {
+   "names": {
+    "en": "Guard"
+   }
+  },
+  "위패장이": {
+   "names": {
+    "en": "Tablet Carver"
+   }
+  },
   "점소이": {
    "names": {
     "en": "Inn Boy"
@@ -1130,6 +1140,10 @@
   },
   "C": {
    "img": "endC",
+   "alt": {
+    "if": "love<3",
+    "img": "hut_wood"
+   },
    "fx": "petal",
    "bgm": "ending",
    "t": {

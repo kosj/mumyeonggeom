@@ -42,7 +42,7 @@ void main(){
     float b = n(vec2(a*7.0 + uT*.05, uT*.09))*.6 + n(vec2(a*17.0 - uT*.07, 3.0))*.4;
     c += uRayC*uRay.z*smoothstep(.36, .92, b)*smoothstep(.02, .4, r)*exp(-r*1.25)*(1.0-d*.62)*.5; c += uRayC*uRay.z*exp(-r*6.0)*(.15 + .04*sin(uT*.7)); }
   if(uSnow > 0.0){ vec2 q = v*vec2(uAsp, 1.0); q.y = -q.y; q -= uCam*vec2(1.0,-1.0)*3.0; q.y = -q.y;
-    float a = snow(q, 15.0, .9, 1.3)*step(d, .34)*.55 + snow(q, 9.5, .95, 5.1)*step(d, .52)*.7 + snow(q, 6.0, 1.05, 9.4)*step(d, .8)*.8; c = mix(c, vec3(.94,.96,1.0), a*uSnow*.8); }
+    float a = snow(q, 15.0, .9, 1.3)*(1.0-smoothstep(.24, .44, d))*.55 + snow(q, 9.5, .95, 5.1)*(1.0-smoothstep(.42, .62, d))*.7 + snow(q, 6.0, 1.05, 9.4)*(1.0-smoothstep(.70, .90, d))*.8; c = mix(c, vec3(.94,.96,1.0), a*uSnow*.8); }
   float l2 = dot(c, vec3(.3,.59,.11)); c = mix(vec3(l2), c, uGrade.x)*uGrade.y; c = (c-.5)*uGrade.z+.5; c *= mix(vec3(1.0), vec3(1.07,1.0,.86), uGrade.w);
   gl_FragColor = vec4(clamp(c, 0.0, 1.0)*uA, uA); }`;
   function init(){

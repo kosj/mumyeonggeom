@@ -564,7 +564,7 @@ def main():
     BG = {k: dict({'name': sc['name'].get(SRC, k), 'img': 'images/anim/bg_%s.jpg' % k, 'fx': sc.get('fx', 'none')},
                   **({'v': sorted(variants[k])} if variants[k] else {})) for k, sc in scenes.items()}
     ENDS = {k: dict(t=e['t'][SRC], img=e['img'], fx=e.get('fx', 'none'), bgm=e.get('bgm', ''), got=e['got'][SRC], hint=e['hint'][SRC],
-                    **({'photo': True} if e.get('photo') else {}), **({'sad': True} if e.get('sad') else {})) for k, e in endings.items()}
+                    **({'photo': True} if e.get('photo') else {}), **({'alt': {'if': parse_cond(e['alt']['if'], '엔딩 %s alt' % k), 'img': e['alt']['img']}} if e.get('alt') else {}), **({'sad': True} if e.get('sad') else {})) for k, e in endings.items()}
     DEF = G.get('default_lang', SRC)
     if DEF not in LANGS:
         sys.exit('설정 오류\n  default_lang %s 가 langs 에 없습니다' % DEF)

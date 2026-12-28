@@ -33,7 +33,7 @@ export class Particles {
     this.mat = new THREE.ShaderMaterial(Object.assign({}, PRE, { uniforms: { map: { value: atlas() } },
       // iPar: 크기, 회전, 그림 번호, 늘임(속도 방향 불티). iMix: 더하기 비율, 밝기 배율, 뒤집힘(팔랑임)
       vertexShader: `attribute vec3 iPos, iVel, iMix; attribute vec4 iCol, iPar; varying vec2 vU; varying vec4 vC; varying float vA;
-        void main(){ vec4 mv = viewMatrix * vec4(iPos, 1.0); float z = -mv.z, s = min(iPar.x, z * .16); vec2 q = position.xy;
+        void main(){ vec4 mv = viewMatrix * vec4(iPos, 1.0); float z = -mv.z, s = min(iPar.x, z * (abs(iPar.z - 5.0) < .5 && iPar.x < .06 ? .017 : .16)); vec2 q = position.xy;
           if (iPar.w > 0.0) { vec3 v = (viewMatrix * vec4(iVel, 0.0)).xyz; float sp = length(v.xy); vec2 d = sp > 1e-3 ? v.xy / sp : vec2(1.0, 0.0); mv.xy += d * q.x * (s + min(sp * iPar.w, 1.1)) + vec2(-d.y, d.x) * q.y * s; }
           else { q.x *= iMix.z; float c = cos(iPar.y), n = sin(iPar.y); mv.xy += mat2(c, n, -n, c) * q * s; }
           float t = iPar.z; vec2 cell = vec2(mod(t, 4.0), 3.0 - floor(t / 4.0)); vU = (cell + position.xy * .96 + .5) / 4.0; vC = vec4(pow(iCol.rgb, vec3(2.2)) * iMix.y, iCol.a * smoothstep(.4, 1.0, z)); vA = iMix.x; gl_Position = projectionMatrix * mv; }`,
@@ -69,6 +69,7 @@ export class Particles {
     this.g.instanceCount = hi; this.dirty.forEach(q => { q.needsUpdate = true; });
   }
   clear() { this.life.fill(-1); this.g.instanceCount = 0; }
+  clearAdd() { for (let i = 0; i < this.life.length; i++) if (this.life[i] >= 0 && this.mix[i * 3] > 0) this.kill(i); }   // 빛나는 불티만 거둔다(먹 화면에 붉은 조각이 멎어 남았다)
   dispose() { this.g.dispose(); this.mat.uniforms.map.value.dispose(); this.mat.dispose(); this.points.removeFromParent(); }
 }
 
@@ -137,18 +138,25 @@ const star = seed => canvasTex(512, 512, (g, w) => { const R = rng(seed); g.tran
 const flare = () => canvasTex(128, 128, (g, w, h) => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, '#fff'); q.addColorStop(.2, 'rgba(255,255,255,.55)'); q.addColorStop(.5, 'rgba(255,255,255,.14)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h); });
 const cutTex = () => canvasTex(512, 64, (g, w, h) => { for (let i = 0; i < 3; i++) { const t = [12, 5, 2][i], q = g.createLinearGradient(0, 0, w, 0); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(.3, 'rgba(255,255,255,' + [.25, .7, 1][i] + ')'); q.addColorStop(.72, 'rgba(255,255,255,' + [.25, .8, 1][i] + ')'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(0, h / 2); g.quadraticCurveTo(w * .6, h / 2 - t * 2, w, h / 2); g.quadraticCurveTo(w * .6, h / 2 + t * 2, 0, h / 2); g.fill(); } });
 const ringTex = () => canvasTex(512, 512, (g, w, h) => { const R = rng(3); g.translate(w / 2, h / 2); for (let i = 0; i < 130; i++) { const r = 196 + R() * 46, a = R() * 6.283, l = .3 + R() * 1.5; g.strokeStyle = 'rgba(255,255,255,' + (.06 + R() * .26) + ')'; g.lineWidth = .8 + R() * 5; g.beginPath(); g.arc(0, 0, r, a, a + l); g.stroke(); } });
-const crackTex = seed => canvasTex(512, 512, (g, w, h) => { const R = rng(seed); g.translate(w / 2, h / 2); const br = (x, y, a, l, t, n) => { let px = x, py = y; g.lineCap = 'round'; for (let i = 0; i < n; i++) { a += (R() - .5) * .8; const s = l / n, qx = px + Math.cos(a) * s, qy = py + Math.sin(a) * s; g.lineWidth = Math.max(.6, t * (1 - i / n)); g.beginPath(); g.moveTo(px, py); g.lineTo(qx, qy); g.stroke(); if (t > 2 && R() < .42) br(qx, qy, a + (R() < .5 ? -1 : 1) * (.5 + R() * .6), l * .38, t * .55, 4); px = qx; py = qy; } }; const N = 9; for (const [c, o] of [['rgba(255,255,255,.2)', 3], ['rgba(10,7,6,.92)', 0]]) { const S = R; g.save(); g.translate(o * .6, o); g.strokeStyle = c; const r2 = rng(seed + 5); for (let i = 0; i < N; i++) br(Math.cos(i / N * 6.283) * 8, Math.sin(i / N * 6.283) * 8, i / N * 6.283 + (r2() - .5) * .4, 130 + r2() * 110, 9, 9); g.restore(); } g.fillStyle = 'rgba(10,7,6,.85)'; g.beginPath(); for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283, r = 16 + R() * 18; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); });
+const crackTex = seed => canvasTex(512, 512, (g, w, h) => { const R = rng(seed); g.translate(w / 2, h / 2); const br = (x, y, a, l, t, n) => { let px = x, py = y; g.lineCap = 'round'; for (let i = 0; i < n; i++) { a += (R() - .5) * .8; const s = l / n, qx = px + Math.cos(a) * s, qy = py + Math.sin(a) * s; g.lineWidth = Math.max(.6, t * (1 - i / n)); g.beginPath(); g.moveTo(px, py); g.lineTo(qx, qy); g.stroke(); if (t > 2.4 && R() < .24) br(qx, qy, a + (R() < .5 ? -1 : 1) * (.5 + R() * .6), l * .38, t * .55, 4); px = qx; py = qy; } }; const N = 9; for (const [c, o] of [['rgba(255,255,255,.2)', 3], ['rgba(10,7,6,.92)', 0]]) { const S = R; g.save(); g.translate(o * .6, o); g.strokeStyle = c; const r2 = rng(seed + 5); for (let i = 0; i < N; i++) br(Math.cos(i / N * 6.283) * 8, Math.sin(i / N * 6.283) * 8, i / N * 6.283 + (r2() - .5) * .4, 130 + r2() * 110, 9, 9); g.restore(); } g.fillStyle = 'rgba(10,7,6,.85)'; g.beginPath(); for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283, r = 16 + R() * 18; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); });
 
-const FLAT = { ring: 1, crack: 1 }, NORMAL = { splat: 1, crack: 1, gash: 1 };   // gash: 검은 베인 금(수묵 화면에서 먹선이 된다)
+// 눈밭이 패인 자리: 사방으로 밀려난 눈의 골(푸른 그늘)과 그 옆에 쌓인 흰 둔덕. 검은 금은 눈 위에 마른 가지가 널린 것처럼 보였다
+const dentTex = seed => canvasTex(512, 512, (g, w, h) => { const R = rng(seed); g.translate(w / 2, h / 2); const W = [], N = 11; for (let i = 0; i < N; i++) W.push([i / N * 6.283 + (R() - .5) * .5, 80 + R() * R() * 150, .1 + R() * .13, 14 + R() * 20]);
+  const wedge = ([a, l, t, r]) => { g.beginPath(); g.moveTo(Math.cos(a - t * 2.6) * r, Math.sin(a - t * 2.6) * r); g.quadraticCurveTo(Math.cos(a - t) * l * .6, Math.sin(a - t) * l * .6, Math.cos(a) * l, Math.sin(a) * l); g.quadraticCurveTo(Math.cos(a + t) * l * .6, Math.sin(a + t) * l * .6, Math.cos(a + t * 2.6) * r, Math.sin(a + t * 2.6) * r); g.fill(); };
+  { const q = g.createRadialGradient(0, 0, 8, 0, 0, 215); q.addColorStop(0, 'rgba(74,92,126,.42)'); q.addColorStop(.35, 'rgba(96,116,152,.2)'); q.addColorStop(1, 'rgba(110,130,165,0)'); g.fillStyle = q; g.fillRect(-256, -256, 512, 512); }
+  const soft = (n, dx, dy, col) => { const c = document.createElement('canvas'); c.width = c.height = n; const k = c.getContext('2d'), G = g; k.translate(n / 2, n / 2); k.scale(n / 512, n / 512); k.fillStyle = col; g = k; W.forEach(wedge); g = G; g.drawImage(c, -256 + dx, -256 + dy, 512, 512); };   // 작게 그려 키우면 가장자리가 부드럽다(canvas filter 는 사파리에 없다)
+  soft(56, 6, 8, 'rgba(255,255,255,.7)'); soft(72, 0, 0, 'rgba(70,88,124,.5)');
+  for (let i = 0; i < 90; i++) { const a = R() * 6.283, d = 40 + R() * 185, r = 1.5 + R() * R() * 7; g.fillStyle = 'rgba(72,92,128,.4)'; g.beginPath(); g.ellipse(Math.cos(a) * d + 1.5, Math.sin(a) * d + 2, r, r * .7, a, 0, 7); g.fill(); g.fillStyle = 'rgba(250,252,255,.9)'; g.beginPath(); g.ellipse(Math.cos(a) * d, Math.sin(a) * d, r, r * .7, a, 0, 7); g.fill(); } });
+const FLAT = { ring: 1, crack: 1, dent: 1 }, NORMAL = { splat: 1, crack: 1, gash: 1, dent: 1 };   // gash: 검은 베인 금(수묵 화면에서 먹선이 된다)
 export class Bursts {   // 납작한 그림들. 카메라를 보는 것: 별빛·심광·먹 얼룩·초승달·베인 금, 바닥에 눕는 것: 충격파·금
   constructor(scene) {
-    this.scene = scene; this.items = []; this.pool = {}; this.tex = { crescent: crescent(), ring: ringTex(), flare: flare(), cut: cutTex(), star: [star(5), star(23)], splat: [splat(7), splat(31), splat(113)], crack: [crackTex(3), crackTex(57)] }; this.tex.gash = this.tex.cut; this.plane = new THREE.PlaneGeometry(1, 1);
+    this.scene = scene; this.items = []; this.pool = {}; this.tex = { crescent: crescent(), ring: ringTex(), flare: flare(), cut: cutTex(), star: [star(5), star(23)], splat: [splat(7), splat(31), splat(113)], crack: [crackTex(3), crackTex(57)], dent: [dentTex(3), dentTex(91)] }; this.tex.gash = this.tex.cut; this.plane = new THREE.PlaneGeometry(1, 1);
     this.tex.blob = canvasTex(128, 128, (g, w, h) => { const q = g.createRadialGradient(64, 64, 4, 64, 64, 62); q.addColorStop(0, 'rgba(0,0,0,.6)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h); });
   }
   // o: {s0, s1, ttl, color, a, roll, glow, follow, sx(가로 배율), front, hold(사라지기 시작하는 때 0~1), delay}
   add(kind, p, o = {}) {
     const m = this.mat(kind, !!o.front), T = this.tex[kind]; m.map = Array.isArray(T) ? T[(Math.random() * T.length) | 0] : T; m.color.set(o.color === undefined ? 0xffffff : o.color).multiplyScalar(NORMAL[kind] ? 1 : o.glow || 1.8); m.opacity = 0;
-    const mesh = new THREE.Mesh(this.plane, m), flat = !!FLAT[kind]; mesh.position.copy(p); mesh.renderOrder = kind === 'splat' ? 3 : kind === 'crack' ? -8 : 6; if (flat) { mesh.rotation.x = -Math.PI / 2; mesh.rotation.z = Math.random() * 6.283; } mesh.scale.setScalar(.001); this.scene.add(mesh);
+    const mesh = new THREE.Mesh(this.plane, m), flat = !!FLAT[kind]; mesh.position.copy(p); mesh.renderOrder = kind === 'splat' ? 3 : kind === 'crack' || kind === 'dent' ? -8 : 6; if (flat) { mesh.rotation.x = -Math.PI / 2; mesh.rotation.z = Math.random() * 6.283; } mesh.scale.setScalar(.001); this.scene.add(mesh);
     const fl = o.follow; this.items.push({ mesh, kind, follow: fl, fx0: fl ? fl.x + fl.kx : 0, px: p.x, t: -(o.delay || 0), ttl: o.ttl || .3, s0: o.s0 === undefined ? .3 : o.s0, s1: o.s1 || 1.2, sx: o.sx || 1, thin: o.thin || 0, roll: o.roll === undefined ? Math.random() * 6.283 : o.roll, a: o.a === undefined ? 1 : o.a, hold: o.hold || 0, flat });
   }
   mat(kind, front) {   // 종류(+앞에 그리기)마다 재질 묶음에서 꺼내고, 다 쓰면 돌려놓는다
@@ -156,7 +164,7 @@ export class Bursts {   // 납작한 그림들. 카메라를 보는 것: 별빛�
     const m = P.pop() || new THREE.MeshBasicMaterial({ map: Array.isArray(T) ? T[0] : T, transparent: true, depthWrite: false, depthTest: !front, blending: NORMAL[kind] ? THREE.NormalBlending : THREE.AdditiveBlending, side: THREE.DoubleSide }); m.userData.key = key; return m;
   }
   give(m) { (this.pool[m.userData.key] || (this.pool[m.userData.key] = [])).push(m); }
-  warm() { const out = []; for (const k of ['crescent', 'ring', 'splat', 'star', 'flare', 'cut', 'crack', 'gash']) for (const f of [false, true]) { const m = this.mat(k, f); this.give(m); out.push(m); } return out; }
+  warm() { const out = []; for (const k of ['crescent', 'ring', 'splat', 'star', 'flare', 'cut', 'crack', 'dent', 'gash']) for (const f of [false, true]) { const m = this.mat(k, f); this.give(m); out.push(m); } return out; }
   update(dt, cam) {
     for (let i = this.items.length - 1; i >= 0; i--) {
       const it = this.items[i]; it.t += dt; if (it.t < 0) continue; const k = it.t / it.ttl;

@@ -219,21 +219,21 @@ def read():
     # 내리뜬 눈: 흰자를 눈꺼풀로 덮고 속눈썹 선을 긋는다
     lid = poly4(px([(424, 392), (450, 384), (478, 398), (474, 410), (446, 414), (426, 408)]), 2.2)[..., None]; hd = over(hd, np.array([.74, .585, .51], np.float32), lid); lash = np.zeros(up.shape[:2], np.float32); cv2.polylines(lash, [(px([(420, 404), (440, 416), (462, 417), (484, 408)]) * s).astype(np.int32)], False, 1, 4, cv2.LINE_AA); hd = over(hd, np.array([.12, .09, .09], np.float32), cv2.GaussianBlur(lash, (0, 0), 1)[..., None])
     # 화면으로: 고개는 목덜미를 축으로 숙인다
-    Z = 2.02; ox, oy = .655 * W - 800 * Z, .815 * H - 686 * Z; pv = px([(640, 660)])[0]; T = lambda ang: (lambda R: np.vstack([R, [0, 0, 1]]))(cv2.getRotationMatrix2D((float(pv[0]), float(pv[1])), ang, 1)); B = np.array([[Z, 0, ox], [0, Z, oy], [0, 0, 1]]); S4 = np.diag([1 / s, 1 / s, 1])
+    Z = 2.02; ox, oy = .655 * W - 800 * Z, .748 * H - 686 * Z; pv = px([(640, 660)])[0]; T = lambda ang: (lambda R: np.vstack([R, [0, 0, 1]]))(cv2.getRotationMatrix2D((float(pv[0]), float(pv[1])), ang, 1)); B = np.array([[Z, 0, ox], [0, Z, oy], [0, 0, 1]]); S4 = np.diag([1 / s, 1 / s, 1])
     put = lambda q, ang=0: cv2.warpAffine(q, (B @ T(ang) @ S4)[:2], (W, H), flags=cv2.INTER_AREA)
-    b = bg('bg_hall', (.12, .20, .92, 1.0), 5, (.86, .89, .95)); tone = np.array([.90, .93, .99], np.float32); b = over(b, bg('bg_hall', (.12, .20, .92, 1.0), 1.2, (.90, .93, .98)), ramp(.56, .70, V)[..., None])
+    b = bg('bg_hall', (.15, .27, .88, 1.0), 5, (.86, .89, .95)); tone = np.array([.90, .93, .99], np.float32); b = over(b, bg('bg_hall', (.15, .27, .88, 1.0), 1.2, (.90, .93, .98)), ramp(.50, .64, V)[..., None])
     # 눈 위에 펼친 명부. 무릎 앞에서 화면 왼쪽 밖으로 이어진다
-    p, _ = scroll(3400, 760, 17, 150, 3, .16); q = [(-.10, .640), (.560, .655), (.600, .800), (-.16, .845)]; c, a = persp(p, q); sh = F(I(np.roll(a[..., 0], 10, 0)).filter(ImageFilter.GaussianBlur(9)))[..., None]; b = over(b * (1 - .38 * sh), c * tone * (.93 + .1 * (1 - V[..., None])), a)
+    p, _ = scroll(3400, 760, 17, 150, 3, .16); q = [(-.10, .556), (.560, .570), (.600, .712), (-.16, .752)]; c, a = persp(p, q); sh = F(I(np.roll(a[..., 0], 10, 0)).filter(ImageFilter.GaussianBlur(9)))[..., None]; b = over(b * (1 - .38 * sh), c * tone * (.93 + .1 * (1 - V[..., None])), a)
     R = np.random.default_rng(12)
     def drift(d, ss):
         for i in range(430):
-            x = R.uniform(-.02, .60); e = .845 - (x + .16) * .0592 if i % 3 else .640 + (x + .10) * .0227; r0 = R.exponential(9) + 3; y = e + R.normal(.004 if i % 3 else -.004, .006); d.ellipse([(x*W - r0*2.4)*ss, (y*H - r0*.7)*ss, (x*W + r0*2.4)*ss, (y*H + r0*.7)*ss], fill=int(R.uniform(120, 240)))
-        for i in range(60): x, y, r0 = R.uniform(0, .5), R.uniform(.66, .82), R.uniform(2, 7); d.ellipse([(x*W - r0*1.6)*ss, (y*H - r0*.8)*ss, (x*W + r0*1.6)*ss, (y*H + r0*.8)*ss], fill=int(R.uniform(120, 220)))
+            x = R.uniform(-.02, .60); e = .752 - (x + .16) * .0526 if i % 3 else .556 + (x + .10) * .0212; r0 = R.exponential(9) + 3; y = e + R.normal(.004 if i % 3 else -.001, .006 if i % 3 else .002); r0 = r0 if i % 3 else 2 + r0 * .28; d.ellipse([(x*W - r0*2.4)*ss, (y*H - r0*.7)*ss, (x*W + r0*2.4)*ss, (y*H + r0*.7)*ss], fill=int(R.uniform(120, 240)))
+        for i in range(60): x, y, r0 = R.uniform(0, .5), R.uniform(.575, .73), R.uniform(2, 7); d.ellipse([(x*W - r0*1.6)*ss, (y*H - r0*.8)*ss, (x*W + r0*1.6)*ss, (y*H + r0*.8)*ss], fill=int(R.uniform(120, 220)))
     b = over(b, np.array([.80, .84, .91], np.float32), mask(drift, 2.2) * .92)
-    g = np.clip(cv2.GaussianBlur(put(mb), (0, 0), 16), 0, 1); b = b * (1 - .42 * np.roll(g, 14, 0) * ramp(.60, .74, V))[..., None]
+    g = np.clip(cv2.GaussianBlur(put(mb), (0, 0), 16), 0, 1); b = b * (1 - .42 * np.roll(g, 14, 0) * ramp(.54, .68, V))[..., None]
     am = put(mb)[..., None]; ah = put(mh, 27)[..., None]; an = (put(poly4(neck)) * (1 - am[..., 0]))[..., None]
     b = over(b, put(up) * tone * .80, an); b = over(b, put(hd, 27) * tone, ah * (1 - am)); b = over(b, put(up) * tone, am)
-    b = breath(b, (.505, .335), (.07, .07), .42)
+    b = breath(b, (.505, .268), (.07, .07), .42)
     b = snow(b, 52, 170, 8); finish(b, 'hall_read', .42, .013, .92, 1.08)
 
 # ── 마지막 장의 빈 화면을 채우는 다섯 장 ─────────────────────────
@@ -252,8 +252,10 @@ def noise(seed, *oct):
     R = np.random.default_rng(seed); return sum(F(I(R.random((q, q * 2)).astype(np.float32)).resize((W, H), Image.BICUBIC)) * w for q, w in oct)
 
 BACK = [(544, 262), (556, 232), (575, 207), (590, 205), (604, 222), (600, 258), (618, 268), (635, 305), (634, 322), (636, 380), (620, 392), (618, 402), (618, 455), (607, 482), (597, 520), (592, 547), (576, 545), (562, 536), (558, 488), (545, 466), (548, 408), (540, 396), (526, 396), (527, 340), (525, 305), (536, 275)]
+LADY = [(674, 252), (690, 244), (702, 246), (712, 262), (716, 300), (726, 320), (752, 350), (786, 398), (762, 440), (788, 492), (768, 522), (700, 548), (676, 544), (650, 520), (664, 440), (634, 404), (636, 378), (660, 330), (668, 300)]
+SEAT = [(459, 163), (506, 154), (536, 193), (541, 262), (512, 280), (554, 322), (584, 416), (572, 436), (570, 512), (326, 512), (330, 420), (332, 366), (352, 318), (424, 280), (416, 246), (428, 194)]
 def walk():
-    """삼천이 갈라선 사이로 혼자 걸어 나간다. 등은 bg_endA 의 무진, 양옆의 뒷모습은 스탠딩의 그림자"""
+    """삼천이 갈라선 사이로 혼자 걸어 나간다. 등은 bg_endA 의 무진, 양옆은 엔딩 그림들의 뒷모습"""
     b = bg('bg_hall', (.14, .24, .86, .96), 2.2, (.90, .93, .99)); c, a = grab('bg_endA', (500, 190, 652, 552), BACK)
     g = c.mean(2, keepdims=True); c = np.clip((g + (c - g) * .82) * np.array([.72, .80, .96], np.float32) * .92, 0, 1)
     # 밟고 온 자국: 화면 앞에서 발밑까지 한 줄
@@ -263,16 +265,25 @@ def walk():
     m = mask(steps, 3); b = b * (1 - m * .34); b = b + np.clip(np.roll(m, 6, 0) - m, 0, 1) * .10
     fc, fa = place(c, a, .455, (.497, .742), (.5, .985)); sh = F(I(np.roll(np.roll(fa[..., 0], 0, 0), 0, 1)).filter(ImageFilter.GaussianBlur(2)))[..., None]
     b = b * (1 - .42 * np.exp(-(((U - .498) / .026) ** 2 + ((V - .744) / .011) ** 2))[..., None]); b = over(b, fc, fa)
-    # 갈라선 사람들: 뒤쪽은 작고 흐리게, 앞쪽은 크고 어둡게
-    # (그림, 크기, 가로, 머리 높이, 흐림)
-    row = [('co_n', .54, .355, .580, 1.4), ('ng_n', .54, .648, .585, 1.4), ('mj_n', .57, .298, .555, 1.8), ('bh_n', .57, .712, .560, 1.8), ('ng_n', .60, .240, .560, 2.6), ('co_n', .60, .768, .565, 2.6), ('mj_n', .78, .140, .545, 5), ('ng_n', .78, .862, .550, 5), ('co_n', 1.20, .010, .560, 11), ('bh_n', 1.20, .995, .560, 11)]
+    # 갈라선 사람들: 그림 속 뒷모습 셋(bg_endA 의 두 사람, bg_endD 의 앉은 등)에 옷 빛을 달리 입혀 세운다. 뒤쪽은 작고 또렷하게, 앞쪽은 크고 흐리게
     from PIL import ImageOps
-    for i, (n, sc, x, y, bl) in enumerate(row):
-        z = Image.open(C + n + '.webp').convert('RGBA'); 
-        if x > .5: z = ImageOps.mirror(z)
-        w, h = z.size; z = z.resize((int(w * sc), int(h * sc)), Image.LANCZOS); al = Image.new('L', (W, H), 0); al.paste(z.getchannel('A'), (int(x * W - w * sc / 2), int((y - .105) * H))); cl = Image.new('RGB', (W, H)); cl.paste(z.convert('RGB'), (int(x * W - w * sc / 2), int((y - .105) * H)))
-        al = al.filter(ImageFilter.MaxFilter(25)).filter(ImageFilter.MinFilter(25)); yb = y - .105 + h * sc / H; al = F(al.filter(ImageFilter.GaussianBlur(bl)))[..., None] * (1 - ramp(yb - .13, yb - .01, V))[..., None]; k = F(cl.filter(ImageFilter.GaussianBlur(bl + 3))); l = k.mean(2, keepdims=True); d = max(0, 1 - i / 8); tone = np.array([.10, .115, .145], np.float32) * (1 + 1.6 * d); b = over(b, tone + l * (.05 + .06 * d) * np.array([.9, .95, 1.05], np.float32), al * (1 - .04 * d)); rim = np.clip(al - np.roll(al, 5, 0), 0, 1); b = b + rim * np.array([.30, .34, .42], np.float32) * (.55 + .3 * d)   # 머리와 어깨에 얹힌 눈빛
-       
+    who = [grab('bg_endA', (500, 190, 652, 552), BACK), grab('bg_endA', (626, 236, 796, 556), LADY), grab('bg_endD', (322, 150, 610, 512), SEAT)]
+    hatc, hata = grab('bg_gate_hat', (440, 0, 820, 200), HAT, 3); hatc, hata = np.clip(hatc[:400, 40:1060] * 1.5, 0, 1), hata[:400, 40:1060]
+    # (누구, 키, 가로, 머리 높이, 흐림, 옷 빛, 짙기, 좌우 뒤집기)
+    row = [(0, .37, .372, .560, .8, (.60, .58, .56), .66, 0), (1, .36, .632, .572, .8, (.70, .72, .74), .66, 1), (0, .40, .318, .552, 1.2, (.46, .40, .37), .66, 1), (0, .41, .690, .548, 1.2, (.44, .48, .47), .66, 0),
+           (1, .45, .262, .560, 1.8, (.66, .64, .66), .60, 0), (0, .47, .752, .545, 1.8, (.62, .58, .52), .56, 1), (0, .56, .186, .530, 3.2, (.38, .40, .46), .56, 0), (0, .58, .822, .532, 3.2, (.46, .41, .40), .56, 0),
+           (2, .62, .060, .500, 6, (.58, .55, .52), .58, 0), (2, .66, .945, .492, 6, (.50, .54, .62), .56, 1)]
+    for i, (k, tall, x, y, bl, tint, dk, flip) in enumerate(row):
+        fc_, fa_ = who[k]; z = Image.fromarray((np.dstack([fc_, fa_]) * 255).astype(np.uint8), 'RGBA'); z = ImageOps.mirror(z) if flip else z
+        sc = tall * H / z.size[1]; z = z.resize((max(1, int(z.size[0] * sc)), int(tall * H)), Image.LANCZOS); at = (int(x * W - z.size[0] / 2), int((y - .02) * H)); al = Image.new('L', (W, H), 0); al.paste(z.getchannel('A'), at); cl = Image.new('RGB', (W, H)); cl.paste(z.convert('RGB'), at)
+        if i in (1 - 1, 3, 6):   # 몇은 삿갓을 썼다
+            hz = Image.fromarray((np.dstack([np.clip(hatc, 0, 1), hata]) * 255).astype(np.uint8), 'RGBA'); hw = int(tall * H * .40); hz = hz.resize((hw, int(hz.size[1] * hw / hz.size[0])), Image.LANCZOS).rotate(12, Image.BICUBIC, expand=True); hp = (int(x * W - hz.size[0] * .5), int((y - .02) * H - hz.size[1] * .30)); al.paste(255, (*hp, hp[0] + hz.size[0], hp[1] + hz.size[1]), hz.getchannel('A')); cl.paste(hz.convert('RGB'), hp, hz.getchannel('A'))
+        al = F(al)[..., None]; k_ = F(cl) * al; l = k_ @ np.array([.3, .59, .11], np.float32); sat = np.clip((k_.max(2) - k_.min(2)) * 5, 0, 1); hair = (l < .13) * 1.0
+        body = (.30 + 1.25 * l)[..., None] * np.array(tint, np.float32); c_ = body * (1 - hair[..., None]) + k_ * np.array([.9, .95, 1.1], np.float32) * hair[..., None]
+        top = np.clip(al - np.roll(al, 7, 0), 0, 1) * (.55 + .45 * np.clip(noise(40 + i, (90, .6), (200, .4)) * 2 - .5, 0, 1))[..., None]   # 머리와 어깨에 얹힌 눈
+        c_ = c_ * dk * np.array([.86, .94, 1.10], np.float32) * (1 - .30 * ramp(y + .10, y + .5, V))[..., None]; c_ = over(c_, np.array([.80, .86, .95], np.float32) * (.55 + dk * .5), top * .85)
+        fa2 = F(I(al[..., 0]).filter(ImageFilter.GaussianBlur(bl)))[..., None]; num = F(I(c_ * al).filter(ImageFilter.GaussianBlur(bl))); c_ = num / np.maximum(fa2, .03); fade = (1 - ramp(.92, 1.04, V))[..., None] if tall > .5 else 1
+        shd = np.exp(-(((U - x) / (.045 + tall * .05)) ** 2 + ((V - (y - .02 + tall * .985)) / .014) ** 2))[..., None]; b = b * (1 - .34 * shd); b = over(b, np.clip(c_, 0, 1), fa2 * fade)
     b = over(b, np.array([.80, .85, .93], np.float32), (ramp(.60, .74, V) * (1 - ramp(.80, .95, V)) * np.clip(noise(5, (4, .6), (11, .4)) * 1.4 - .35, 0, 1) * .16)[..., None])
     b = snow(b, 71, 210, 10); finish(b, 'hall_walk', .5, .012, .9, 1.10)
 
@@ -309,11 +320,21 @@ def sword():
     col = np.array([.50, .57, .69], np.float32) * (1 - k) + np.array([.90, .935, .985], np.float32) * k; b = over(b, col, F(I(e).filter(ImageFilter.GaussianBlur(1.4)))[..., None] * .96)
     b = snow(b, 88, 190, 10); finish(b, 'hall_sword', .42, .012, .9, 1.06)
 
+ARM = [(146, 644), (229, 656), (222, 700), (209, 792), (221, 828), (229, 862), (230, 908), (225, 914), (217, 910), (204, 874), (202, 890), (209, 916), (218, 944), (213, 954), (190, 938), (163, 912), (153, 880), (157, 832), (147, 806), (152, 720)]
+HAND = (.80, .672, .632)
 def lean():
-    """품에 기댄 설하: 눈을 감고 웃는다. 무진은 고개를 숙였다"""
+    """품에 기댄 설하: 눈을 감고 웃는다. 무진은 고개를 숙였고, 한 손이 그녀의 어깨를 감쌌다"""
+    import cv2; G = lambda z, q: cv2.GaussianBlur(z, (0, 0), q)
     b = bg('bg_hall', (.30, .36, .74, .80), 16, (.66, .71, .80))
     c, a, P = sprite('mj_cry', 1.80, (.575, .42), .30); f = shade(c, a, cool=(.74, .79, .90), side=-1, amt=.5, foot=.2); b = over(b, f, a)
-    c, a, P = sprite('sh_blink', 1.72, (.405, .62), -.92, (368, 200)); g = F(I(a[..., 0]).filter(ImageFilter.GaussianBlur(26)))[..., None]; b = b * (1 - .5 * np.roll(np.roll(g, -14, 1), -8, 0)); f = shade(c, a, cool=(.88, .91, .98), side=1, amt=.34, foot=.22); b = over(b, f, a)
+    c, a, P = sprite('sh_blink', 1.72, (.405, .62), -.92, (368, 200)); g = F(I(a[..., 0]).filter(ImageFilter.GaussianBlur(26)))[..., None]; b = b * (1 - .5 * np.roll(np.roll(g, -14, 1), -8, 0))
+    l = c @ np.array([.3, .59, .11], np.float32); w_ = np.clip((l - .62) * 4, 0, 1) * a[..., 0] * ramp(.50, .60, np.hypot((U - .375) * 1.78, V - .60) + .28); d = l - G(l, 14); d2 = l - G(l, 60)   # 흰 옷의 주름만 짙게: 얼굴은 그대로
+    fold = np.clip(1 + d * 3.2 + d2 * 1.1, .42, 1.12) * (1 - .16 * ramp(.52, .92, U)); c = c * (1 - w_[..., None]) + c * fold[..., None] * np.array([.93, .965, 1.02], np.float32) * w_[..., None]
+    f = shade(c, a, cool=(.88, .91, .98), side=1, amt=.40, foot=.26); b = over(b, f, a)
+    # 어깨를 감싼 손: 스탠딩의 늘어뜨린 팔(팔뚝 싸개와 손)
+    im = Image.open(C + 'mj_cry.webp').convert('RGBA'); q = np.asarray(im).astype(np.float32) / 255; h, w = q.shape[:2]; m = np.zeros((h, w), np.uint8); cv2.fillPoly(m, [np.array(ARM, np.int32)], 255); m = G(m.astype(np.float32) / 255, .8) * q[..., 3]
+    q, m = q[:, ::-1], np.ascontiguousarray(m[:, ::-1]); k, an, (px, py), (tx, ty) = 1.55, HAND[0], (w - 180, 807), (HAND[1] * W, HAND[2] * H); co, si = math.cos(an) * k, math.sin(an) * k; M = np.array([[co, -si, tx - co * px + si * py], [si, co, ty - si * px - co * py]], np.float32); A2 = np.clip(cv2.warpAffine(m, M, (W, H), flags=cv2.INTER_CUBIC), 0, 1)[..., None]; K = np.clip(cv2.warpAffine(q[..., :3] * m[..., None], M, (W, H), flags=cv2.INTER_CUBIC) / np.maximum(A2, .02), 0, 1); A2 = A2 * G(a[..., 0], .8)[..., None]   # 그녀의 등 뒤로 돌아 나온 손
+    b = b * (1 - .45 * np.roll(np.roll(G(A2[..., 0], 13), 14, 0), -6, 1) * a[..., 0])[..., None]; b = over(b, K * np.array([.74, .77, .86], np.float32) * .92, A2)
     b = snow(b, 61, 150, 10); finish(b, 'hall_lean', .6, .013, .8, 1.06)
 
 def stele():
@@ -416,6 +437,58 @@ def barhold():
     """빗장을 떠받친 사형: 얼굴과 버티는 손(bg_hall_bar)"""
     b = bg('bg_hall_bar', (.385, .0, .905, .52), .3); b = b + (b - F(I(b).filter(ImageFilter.GaussianBlur(3)))) * .55; b = b * (1 - .30 * ramp(.62, 1, V))[..., None]; b = snow(b, 71, 110, 12); finish(b, 'hall_barhold', .42, .012, .94, 1.05)
 
+HAT = [(465, 36), (490, 26), (540, 17), (600, 14), (622, 12), (624, 0), (656, 0), (660, 14), (676, 24), (724, 60), (762, 88), (787, 108), (774, 121), (727, 129), (673, 126), (607, 114), (550, 98), (500, 74), (476, 55)]
+def hat():
+    """삿갓을 벗기 전의 스승: bg_gate_hat 의 삿갓을 뒤집어 씌우고, 땅에 놓인 삿갓은 곁의 눈으로 덮는다"""
+    import cv2
+    im = cv2.imread(A + 'bg_valley_master.jpg'); dy = 104   # 바로 아래의 눈을 가져온다
+    src = np.roll(im, -dy, 0); m = np.zeros(im.shape[:2], np.uint8); cv2.fillPoly(m, [np.array([(948, 566), (984, 520), (980, 500), (1000, 486), (1050, 480), (1110, 492), (1160, 548), (1172, 572), (1120, 580), (1040, 580)], np.int32)], 255); m = cv2.dilate(m, np.ones((9, 9), np.uint8))
+    q = src.astype(np.float32); o = im.astype(np.float32); low = lambda z, k: cv2.GaussianBlur(z, (0, 0), k); keep = 1 - cv2.dilate(m, np.ones((13, 13), np.uint8)).astype(np.float32) / 255; keep[:, :948] = 0; keep[:474] = 0
+    base = low(o * keep[..., None], 26) / np.maximum(low(keep, 26), .004)[..., None]; fill = base + (q - low(q, 26)); am = low(m.astype(np.float32) / 255, 3.0)[..., None]; im = np.clip(o * (1 - am) + fill * am, 0, 255).astype(np.uint8)   # 둘레의 밝기에 맞춘 눈결
+    c, a = grab('bg_gate_hat', (440, 0, 820, 200), HAT, 3); l = c.mean(2, keepdims=True); day = np.clip(c, 0, 1) ** .70 * np.array([1.12, 1.06, 1.02], np.float32)   # 밤의 그림을 낮의 빛으로
+    R = np.random.default_rng(4); h, w = a.shape; nz = cv2.resize(R.random((26, 48)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC); g = np.mgrid[0:h, 0:w].astype(np.float32); up = np.clip(1.5 - (g[0] / 3 - (12 + np.abs(g[1] / 3 - 200) * .30)) / 26, 0, 1)
+    sn = np.clip((nz * .9 + up * .75 - .92) * 7, 0, 1)[..., None]; sn = cv2.GaussianBlur(sn[..., 0], (0, 0), 1.6)[..., None]; day = day * (1 - sn) + np.array([.93, .945, .97], np.float32) * (.90 + .10 * nz[..., None]) * sn
+    c, a, day = c[:, ::-1], a[:, ::-1], day[:, ::-1]; k, an = .50 / 3, math.radians(-9); piv = (w - (628 - 440) * 3, 100 * 3); at = (786, 268); co, si = math.cos(an) * k, math.sin(an) * k; M = np.array([[co, -si, at[0] - co * piv[0] + si * piv[1]], [si, co, at[1] - si * piv[0] - co * piv[1]]], np.float32); s = 3
+    M3 = M * s; big = cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_CUBIC)[..., ::-1].astype(np.float32) / 255; H_, W_ = big.shape[:2]; A2 = np.clip(cv2.warpAffine(a, M3, (W_, H_), flags=cv2.INTER_AREA), 0, 1)[..., None]; K = cv2.warpAffine(day * a[..., None], M3, (W_, H_), flags=cv2.INTER_AREA) / np.maximum(A2, .02)
+    sh = cv2.GaussianBlur(np.roll(A2[..., 0], 30, 0), (0, 0), 14)[..., None]; near = np.zeros((H_, W_), np.float32); near[200 * s:330 * s, 735 * s:850 * s] = 1; near = cv2.GaussianBlur(near, (0, 0), 20)[..., None]; big = big * (1 - .46 * sh * near)   # 얼굴에 드리운 그늘
+    big = big * (1 - A2) + np.clip(K, 0, 1) * A2; out = I(big).resize((im.shape[1], im.shape[0]), Image.LANCZOS); out.save(A + 'bg_valley_hat.jpg', quality=91); out.save(A + 'bg_valley_hat.avif', quality=70); print('만듦 valley_hat')
+
+def two():
+    """등을 맞댄 두 사람(bg_hall_shield 를 바짝 당겨 본다): 서른다섯 앞의 숨 셋"""
+    b = bg('bg_hall_shield', (.372, .015, .872, .515), .3); b = b + (b - F(I(b).filter(ImageFilter.GaussianBlur(3)))) * .55; b = b * (1 - .30 * ramp(.62, 1, V))[..., None]; b = snow(b, 83, 110, 12); finish(b, 'hall_two', .42, .012, .94, 1.05)
+
+def dropped():
+    """눈 위에 떨어진 서른다섯 자루: 같은 칼을 눕혀 흩어 놓는다. 앞의 몇 자루만 또렷하다"""
+    import cv2; R = np.random.default_rng(35); G = lambda z, q: cv2.GaussianBlur(z.astype(np.float32), (0, 0), q)
+    b = bg('bg_hall', (.20, .40, .80, 1.0), 9, (.80, .86, .97)); near = bg('bg_hall', (.20, .40, .80, 1.0), 1.4, (.92, .95, 1.02)); near = near + (near - F(I(near).filter(ImageFilter.GaussianBlur(5)))) * .5; b = over(b, near, ramp(.46, .62, V)[..., None])
+    z = Image.open(ROOT + '/tools/cut_sword.webp').convert('RGBA'); q = np.asarray(z).astype(np.float32) / 255; h, w = q.shape[:2]; col, al = q[..., :3] ** 1.5 * .92, q[..., 3]; P = []
+    for i in range(35):   # 멀리서 가까이. 길(화면 가운데 세로)은 비워 둔다
+        t = (i + .5) / 35; y = .485 + .42 * t ** 1.5; side = 1 if i % 2 else -1; x = .5 + side * R.uniform(.05 + .06 * t, .47); P.append((x, y, R.uniform(-1, 1) * .9 + (0 if R.random() < .5 else math.pi), .30 + .95 * t ** 1.6))
+    for x, y, an, k in sorted(P, key=lambda p: p[1]):
+        # 누운 칼: 돌린 뒤 세로로 눌러 땅에 눕힌다
+        L = k * W * .42 / h; co, si = math.cos(an + math.pi / 2) * L, math.sin(an + math.pi / 2) * L; sq = .40; f0 = max(.6, .42 / L); al_, co_ = G(al, f0), G(col * al[..., None], f0); M = np.array([[co, -si, x * W - co * w / 2 + si * h / 2], [si * sq, co * sq, y * H - si * sq * w / 2 - co * sq * h / 2]], np.float32); f = cv2.INTER_LINEAR
+        a = np.clip(cv2.warpAffine(al_, M, (W, H), flags=f), 0, 1); c = cv2.warpAffine(co_, M, (W, H), flags=f) / np.maximum(a, .02)[..., None]; bl = .5 + max(0, .60 - y) * 14 + max(0, y - .80) * 24
+        a, c = G(a, bl)[..., None], np.clip(G(c * a[..., None], bl) / np.maximum(G(a, bl), .02)[..., None], 0, 1); s1 = G(np.roll(np.roll(a[..., 0], int(5 + 16 * k), 0), int(4 + 10 * k), 1), 3 + 7 * k)[..., None]; b = b * (1 - .50 * s1); cover = np.clip(noise(50 + int(x * 90), (30, .5), (80, .5)) * 2.2 - .95, 0, 1)[..., None] * .55   # 군데군데 눈에 덮였다
+        b = over(b, c * np.array([.88, .93, 1.02], np.float32) * (.86 + .1 * k), a * (1 - cover))
+    b = snow(b, 91, 160, 14); finish(b, 'hall_dropped', .5, .012, .92, 1.10)
+
+def westgate():
+    """대회 전날 밤의 서문: 봄날의 성문(bg_luoyang)을 눈발 날리는 밤으로. 하늘은 먹구름, 꽃나무는 눈 쌓인 가지, 문루와 석등에 불"""
+    import cv2; G = lambda z, q: cv2.GaussianBlur(z.astype(np.float32), (0, 0), q)
+    b = bg('bg_luoyang', (.0, .0, 1, 1), .4); r, g, bl = b[..., 0], b[..., 1], b[..., 2]; l = b @ np.array([.3, .59, .11], np.float32)
+    red = np.clip((r - np.maximum(g, bl) - .10) * 7, 0, 1) * np.clip((.62 - l) * 5, 0, 1); pink = np.clip((np.minimum(r, bl) - g - .02) * 14, 0, 1) * np.clip((l - .30) * 4, 0, 1) * (1 - red)
+    sky = np.clip((bl - r + .06) * 6, 0, 1) * np.clip((l - .46) * 5, 0, 1) * ramp(.80, .62, V); sky = np.clip(G(sky, 5) * 1.4, 0, 1)
+    n = noise(7, (3, .45), (8, .3), (20, .25)); cloud = (.075 + .15 * np.clip(n * 1.5 - .3, 0, 1) + .10 * ramp(.25, .62, V))[..., None] * np.array([.72, .86, 1.20], np.float32)
+    lum = l * (1 - pink) + (l * .8 + .16) * pink; base = (lum[..., None] * .62 + b * .38) * (1 - pink[..., None]) + lum[..., None] * pink[..., None]
+    c = (base ** 1.45) * np.array([.40, .50, .74], np.float32) * (1 - .15 * V[..., None]); c = c + b * np.array([.26, .05, .05], np.float32) * red[..., None]; c = over(c, cloud + (l[..., None] - .7) * .10, sky[..., None])
+    # 지붕마루와 난간의 윗면에 쌓인 눈
+    dk = np.clip((.50 - l) * 4, 0, 1); up = np.clip(G(np.roll(l, 6, 0), 1.6) - G(np.roll(l, -5, 0), 1.6), 0, 1) * 3.2 * G(dk, 2.5); cap = np.clip(up * (.5 + n) - .20, 0, 1) * (1 - red) * ramp(.05, .12, V); c = over(c, np.array([.46, .54, .70], np.float32), np.clip(G(cap, 1.2) * 1.2, 0, 1)[..., None] * .85)
+    fl = ramp(.80, .92, V) * np.clip(noise(13, (6, .5), (18, .5)) * 1.8 - .35, 0, 1); c = over(c, np.array([.42, .50, .66], np.float32), fl[..., None] * .8)
+    # 문루의 등불과 석등
+    for x, y, q, a in [(.418, .335, .036, .85), (.672, .335, .036, .85), (.545, .30, .045, .35), (.242, .732, .024, .9), (.949, .732, .024, .9)]:
+        d = np.hypot((U - x) * 16 / 9, V - y); core = np.clip(1.3 - np.hypot((U - x) * 16 / 9 / .62, (V - y)) / (q * .30), 0, 1) if a > .6 else 0 * d; glow = np.exp(-(d / (q * 4.2)) ** 1.1) * a; c = 1 - (1 - np.clip(c, 0, 1)) * (1 - np.clip(glow, 0, 1)[..., None] * np.array([.95, .52, .20], np.float32) * .62); c = over(c, np.array([1.0, .80, .46], np.float32), (core * .95)[..., None])
+    c = snow(c, 101, 260, 14); finish(c, 'luoyang_atsnow', .40, .013, 1.05, 1.08)
+
 def drawn():
     """칼을 뽑은 노인(bg_hall_drawn)의 하늘과 꽃을 눈 오는 날의 잿빛으로. 이미 고친 그림에 다시 돌려도 거의 그대로다"""
     b = F(Image.open(A + 'bg_hall_drawn.jpg').convert('RGB').resize((W, H), Image.LANCZOS)); l = (b @ np.array([.3, .59, .11], np.float32))[..., None]; r, g, bl = b[..., 0], b[..., 1], b[..., 2]
@@ -438,19 +511,19 @@ def cup():
     gold = ramp(.10, .20, F(I(sat).filter(ImageFilter.GaussianBlur(.8)))) * ramp(.25, .45, l); R = np.random.default_rng(12); tx = cv2.resize(R.random((h // 5, w // 5)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
     dark = np.array([.105, .098, .098], np.float32) * (.35 + 1.25 * ramp(.35, .98, l))[..., None] * (.86 + .3 * tx)[..., None]; dark = dark * (1 - gold[..., None]) + np.array([.66, .50, .30], np.float32) * (l * 1.05)[..., None] * gold[..., None]
     skin = np.clip(rgb * np.array([.99, .90, .84], np.float32), 0, 1); tip = np.exp(-(((np.mgrid[0:h, 0:w][1] - 283) / 24.) ** 2 + ((np.mgrid[0:h, 0:w][0] - 642) / 11.) ** 2))[..., None]; skin = skin * (1 - .75 * tip) + np.array([.985, .975, .97], np.float32) * l[..., None] * 1.04 * .75 * tip   # 힘이 들어가 핏기가 가신 손끝
-    # 잔: 손가락 뒤에 놓인다
-    g = np.mgrid[0:h, 0:w].astype(np.float32); cy, cx = g[0], g[1]; X0, Y0, RX, RY, HH = 276., 624., 33., 7.5, 38.; t = np.clip((cy - Y0) / HH, 0, 1); rad = RX * (1 - .62 * t ** 2.1); yb = np.where(cy < Y0, 0, 1)
-    body = ((np.abs(cx - X0) < rad) & (cy >= Y0) & (cy < Y0 + HH + RY * .4 * np.sqrt(np.clip(1 - ((cx - X0) / (RX * .38)) ** 2, 0, 1)))).astype(np.float32); rim = ((((cx - X0) / RX) ** 2 + ((cy - Y0) / RY) ** 2) < 1).astype(np.float32); inn = ((((cx - X0) / (RX - 2.2)) ** 2 + ((cy - Y0 - .3) / (RY - 1.6)) ** 2) < 1).astype(np.float32)
-    u = (cx - X0) / np.maximum(rad, 1); por = np.array([.93, .94, .93], np.float32) * (1.04 - .50 * np.clip(u + .15, 0, 1) ** 1.6 - .16 * np.clip(-u - .4, 0, 1) - .22 * t)[..., None]; por = por + (np.exp(-((u + .45) / .10) ** 2) * .22 * (1 - t))[..., None]; band = np.exp(-((t - .30) / .035) ** 2) + np.exp(-((t - .40) / .02) ** 2); por = por * (1 - .5 * band[..., None]) + np.array([.30, .42, .56], np.float32) * (.5 * band)[..., None]
-    wine = np.array([.80, .72, .50], np.float32) * (.75 + .35 * ramp(-1, 1, -(cx - X0) / RX))[..., None]; cc = por * (1 - rim[..., None]) + np.array([.97, .97, .96], np.float32) * rim[..., None]; cc = cc * (1 - inn[..., None]) + wine * inn[..., None]; ca = np.clip(body + rim, 0, 1); sh = np.exp(-(((cx - 268) / 30) ** 2 + ((cy - 640) / 14) ** 2)); cc = cc * (1 - .28 * sh)[..., None]
-    ca = np.asarray(I(ca).filter(ImageFilter.GaussianBlur(.6))).astype(np.float32) / 255; ln = np.clip(ca - np.asarray(I(ca).filter(ImageFilter.MinFilter(3))).astype(np.float32) / 255, 0, 1); cc = cc * (1 - .72 * ln)[..., None]
-    al = np.zeros((h, w), np.float32); col = np.zeros((h, w, 3), np.float32)
-    for m, k in ((ms, dark), (ca, cc), (mh, skin)): col = col * (1 - m[..., None]) + k * m[..., None]; al = al * (1 - m) + m
-    col = col / np.maximum(al, .02)[..., None]
-    # 팔꿈치(133,600)를 맹주의 소매에 맞추고 앞으로 나온 만큼 키워 든다
-    s2, r2 = S * 1.20, -.56; ex, ey = P(168, 548); co, si = math.cos(r2) * s2, math.sin(r2) * s2; M = np.array([[co, -si, ex - co * 140 + si * 612], [si, co, ey - si * 140 - co * 612]], np.float32); wp = lambda z: cv2.warpAffine(z, M, (W, H), flags=cv2.INTER_CUBIC)
-    A2 = np.clip(wp(al), 0, 1)[..., None]; K = np.clip(wp(col * al[..., None]) / np.maximum(A2, .02), 0, 1); K = np.clip(K + (K - cv2.GaussianBlur(K, (0, 0), 2.2)) * .55, 0, 1)
-    b = b * (1 - .55 * np.roll(np.roll(F(I(A2[..., 0]).filter(ImageFilter.GaussianBlur(22))), 20, 0), 14, 1)[..., None] * a); b = over(b, K * np.array([1.0, .96, .93], np.float32), A2)
+    # 팔꿈치(140,612)를 맹주의 소매에 맞추고 앞으로 나온 만큼 키워 든다
+    s2, r2 = S * 1.08, -.56; ex, ey = P(168, 548); co, si = math.cos(r2) * s2, math.sin(r2) * s2; M = np.array([[co, -si, ex - co * 140 + si * 612], [si, co, ey - si * 140 - co * 612]], np.float32); wp = lambda z: cv2.warpAffine(z, M, (W, H), flags=cv2.INTER_CUBIC); at_ = lambda x, y: (M[0, 0] * x + M[0, 1] * y + M[0, 2], M[1, 0] * x + M[1, 1] * y + M[1, 2])
+    def lay(m, k): q_ = np.clip(wp(m), 0, 1)[..., None]; z = np.clip(wp(k * m[..., None]) / np.maximum(q_, .02), 0, 1); return q_, np.clip(z + (z - cv2.GaussianBlur(z, (0, 0), 2.2)) * .55, 0, 1)
+    As, Ks = lay(ms, dark); Ah, Kh = lay(mh, skin)
+    # 백자 잔: 손이 기울어도 잔은 똑바로 선다. 입 닿는 자리의 금테, 푸른 두 줄, 찰랑이는 술
+    hx, hy = at_(286, 606); X0, Y0, RX, RY, HH = hx + 14, hy - 50, 70., 19., 104.; t = np.clip((yy - Y0) / HH, 0, 1); rad = RX * np.where(t < .86, 1 - .56 * (t / .86) ** 2.4, .47); u = (xx - X0) / np.maximum(rad, 1); foot = Y0 + HH + RY * .42 * np.sqrt(np.clip(1 - u * u, 0, 1)); aa = lambda z: np.clip(z + .5, 0, 1)
+    body = aa(rad - np.abs(xx - X0)) * aa(yy - Y0) * aa(foot - yy); el = lambda rx, ry, dy=0: aa((1 - np.hypot((xx - X0) / rx, (yy - Y0 - dy) / ry)) * ry); rim, inn, liq = el(RX, RY), el(RX - 5, RY - 3.4), el(RX - 9, RY - 6.5, 4.5)
+    lit = .97 - .52 * ramp(.05, 1.0, u) - .16 * ramp(-.35, -1, u) - .16 * t; por = lit[..., None] * np.array([.97, .955, .93], np.float32); por = por + (np.exp(-((u + .42) / .09) ** 2) * .20 * (1 - t))[..., None]; cur = (yy - RY * .8 * np.sqrt(np.clip(1 - u * u, 0, 1)) - Y0) / HH
+    for c0, wd in ((.20, .016), (.27, .008)): band = np.exp(-((cur - c0) / wd) ** 2)[..., None]; por = por * (1 - .72 * band) + np.array([.20, .30, .46], np.float32) * lit[..., None] * .72 * band
+    cc = over(por, np.array([.80, .66, .40], np.float32) * (1.05 - .4 * ramp(-.6, 1, (xx - X0) / RX))[..., None], rim[..., None]); cc = over(cc, np.array([.74, .73, .71], np.float32) * (.62 + .5 * ramp(-1, 1, (xx - X0) / RX))[..., None], inn[..., None]); cc = over(cc, np.array([.70, .55, .30], np.float32) * (.62 + .30 * ramp(1, -1, (xx - X0) / RX))[..., None], liq[..., None])
+    gl = np.exp(-(((xx - X0 + 26) / 20) ** 2 + ((yy - Y0 - 7) / 3.2) ** 2)); cc = cc + (gl * .55)[..., None] * liq[..., None]; Ac = np.clip(body + rim, 0, 1)[..., None]; edge = np.clip(Ac[..., 0] - F(I(Ac[..., 0]).filter(ImageFilter.MinFilter(5))), 0, 1); cc = cc * (1 - .62 * edge)[..., None]; cc = cc * (1 - .50 * F(I(np.roll(np.roll(Ah[..., 0], 12, 0), 9, 1)).filter(ImageFilter.GaussianBlur(7)))[..., None])   # 손가락 그늘
+    cc = np.clip(cc, 0, 1) * np.array([.93, .90, .88], np.float32); Kh = np.clip(Kh, 0, 1) ** 1.12 * np.array([.96, .895, .84], np.float32)
+    A2 = 1 - (1 - As) * (1 - Ac) * (1 - Ah); b = b * (1 - .55 * np.roll(np.roll(F(I(A2[..., 0]).filter(ImageFilter.GaussianBlur(22))), 20, 0), 14, 1)[..., None] * a); b = over(b, Ks * np.array([1.0, .96, .93], np.float32), As); b = over(b, cc, Ac); b = over(b, Kh, Ah)
     R = np.random.default_rng(5)
     def pet(d, ss):
         for i in range(16):
@@ -550,7 +623,7 @@ def angle(name, quad, mul, dark, seed, src='bg_hall', flakes=190, bl=2.6):
     b = F(b) * np.array(mul, np.float32); l = b.mean(2, keepdims=True); b = l + (b - l) * 1.12; b = b * (1 - dark(U, V)[..., None]); b = snow(b, seed, flakes, flakes // 16) if flakes else b; finish(b, name, .26, .012, .9 if src == 'bg_hall' else 1, 1.14 if src == 'bg_hall' else 1.05)
 
 if __name__ == '__main__':
-    J = {'hall_neck': lambda: lone('hall_neck', 'neck'), 'hall_wept': lambda: lone('hall_wept', 'wept'), 'hall_ink': lambda: lone('hall_ink', 'ink'), 'hall_slay': slay, 'hall_read': read, 'hall_names': names, 'hall_walk': walk, 'hall_pour': pour, 'hall_sword': sword, 'hall_lean': lean, 'ruins_stone': stone, 'ruins_both': both, 'hall_dart': dart, 'hall_needle': needle, 'hall_barhold': barhold, 'hall_drawn': drawn, 'arena_cup': cup, 'hall_knelt': knelt, 'ruins_grave': grave, 'guest': guest, 'chamber': room, 'hall_atleft': lambda: angle('hall_atleft', [(.0, .10), (.0, .60), (.60, .74), (.60, .0)], (1.10, 1.11, 1.13), lambda u, v: .34 * ramp(.35, 1, u) * (1 - v * .5), 11),
+    J = {'hall_neck': lambda: lone('hall_neck', 'neck'), 'hall_wept': lambda: lone('hall_wept', 'wept'), 'hall_ink': lambda: lone('hall_ink', 'ink'), 'hall_slay': slay, 'hall_read': read, 'hall_names': names, 'hall_walk': walk, 'hall_pour': pour, 'hall_sword': sword, 'hall_lean': lean, 'ruins_stone': stone, 'ruins_both': both, 'hall_dart': dart, 'hall_needle': needle, 'hall_barhold': barhold, 'hall_drawn': drawn, 'valley_hat': hat, 'hall_two': two, 'hall_dropped': dropped, 'luoyang_atsnow': westgate, 'arena_cup': cup, 'hall_knelt': knelt, 'ruins_grave': grave, 'guest': guest, 'chamber': room, 'hall_atleft': lambda: angle('hall_atleft', [(.0, .10), (.0, .60), (.60, .74), (.60, .0)], (1.10, 1.11, 1.13), lambda u, v: .34 * ramp(.35, 1, u) * (1 - v * .5), 11),
          'hall_atright': lambda: angle('hall_atright', [(.42, .0), (.42, .76), (1, .62), (1, .12)], (1.06, 1.08, 1.12), lambda u, v: .40 * ramp(.6, 0, u) * (1 - v * .4), 12),
          'hall_atsteps': lambda: angle('hall_atsteps', [(.26, .14), (.35, .66), (.65, .66), (.74, .14)], (1.14, 1.14, 1.16), lambda u, v: .30 * ramp(.4, 0, v), 13),
          'arena_atdrum': lambda: angle('arena_atdrum', [(.50, .0), (.50, .66), (.94, .56), (.94, .10)], (1.03, 1.02, 1.0), lambda u, v: .16 * ramp(.6, 1, v), 14, 'bg_arena', 0),

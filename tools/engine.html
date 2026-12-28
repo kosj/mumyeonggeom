@@ -1400,7 +1400,7 @@ function showEnding(id){
   id = ENDS[id] ? id : "A"; const E = ENDS[id];
   endOn = true; clearTimeout(autoT); $("box").classList.add("hid"); hideFace(); hideBook(); ambStop(); setMood(""); Stage.clear();
   endsSeen.add(id); store(ENDK, [...endsSeen]);
-  const img = IMG("images/bg_" + E.img + ".jpg");
+  const img = IMG("images/bg_" + (E.alt && test(E.alt.if) ? E.alt.img : E.img) + ".jpg");   // 마음이 얕으면 다른 끝 그림(alt)
   $("eBg").src = img; $("ePic").src = img; $("ePic").alt = E.t; $("eName").innerHTML = hanja(E.t); $("eTag").textContent = "ENDING " + id;
   $("roll").innerHTML = buildRoll(id);
   const r = $("roll"); r.style.animation = "none"; r.classList.remove("paused"); void r.offsetWidth; r.style.animation = "";

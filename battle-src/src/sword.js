@@ -194,11 +194,12 @@ function plumBranch(c) {
   const white = new THREE.MeshPhongMaterial({ color: 0xfff3f5, shininess: 4, side: THREE.DoubleSide, emissive: 0x2a1a1c });
   const stamen = new THREE.MeshBasicMaterial({ color: 0xf2c94c });
   const petalG = new THREE.CircleGeometry(0.0095, 14); petalG.translate(0, 0.0102, 0);   // 꽃잎: 끝이 살짝 파이고 숟가락처럼 오목하다. 안쪽은 붉고 끝은 밝다
-  { const P = petalG.attributes.position, cl = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i); const v = y / 0.0197, u = x / 0.0095; y -= 0.0022 * Math.max(0, v - .72) / .28 * (1 - Math.min(1, Math.abs(u) * 2.4)); P.setXYZ(i, x * (.72 + .5 * Math.sin(Math.min(1, v) * 2.4)), y, .0062 * v * v + .0045 * u * u - .0008); const k = .62 + .42 * Math.min(1, v * 1.25); cl[i * 3] = Math.min(1, k + .16); cl[i * 3 + 1] = k; cl[i * 3 + 2] = k + .04; } petalG.setAttribute('color', new THREE.BufferAttribute(cl, 3)); petalG.computeVertexNormals(); }
-  flower.vertexColors = white.vertexColors = true;
+  { const P = petalG.attributes.position, cl = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i); const v = y / 0.0197, u = x / 0.0095; y -= 0.0022 * Math.max(0, v - .72) / .28 * (1 - Math.min(1, Math.abs(u) * 2.4)); P.setXYZ(i, x * (.5 + .56 * Math.sin(Math.min(1, v) * 2.3)), y, .0062 * v * v + .0045 * u * u - .0008); const e = Math.abs(u) > .8 && v > .1 ? .12 : 0, k = .3 + .74 * Math.pow(Math.min(1, v * 1.15), .7) - e; cl[i * 3] = Math.min(1, k * .55 + .48 - e); cl[i * 3 + 1] = k; cl[i * 3 + 2] = Math.min(1, k + .08); } petalG.setAttribute('color', new THREE.BufferAttribute(cl, 3)); petalG.computeVertexNormals(); }
+  flower.vertexColors = white.vertexColors = true; const hairG = new THREE.CylinderGeometry(.00022, .0003, 1, 3), hairM = new THREE.MeshBasicMaterial({ color: 0xd8607c }), antG = new THREE.SphereGeometry(.0008, 5, 4);
   const bloom = (at, size, mat, face) => {   // 꽃 한 송이: 꽃잎 다섯 장 + 노란 꽃술
-    const f = new THREE.Group(); for (let k = 0; k < 5; k++) { const m = new THREE.Mesh(petalG, mat); m.rotation.z = k * Math.PI * 0.4; f.add(m); }
-    const d = new THREE.Mesh(new THREE.SphereGeometry(0.0028, 6, 4), stamen); d.position.z = 0.002; f.add(d);
+    const f = new THREE.Group(); for (let k = 0; k < 5; k++) { const m = new THREE.Mesh(petalG, mat); m.rotation.order = 'ZXY'; m.rotation.z = k * Math.PI * 0.4; m.rotation.x = .2 + .16 * ((k * 2) % 5) / 4; m.rotation.y = .16; m.position.z = (k % 2) * .0009; m.scale.setScalar(.92 + .16 * ((k * 3) % 5) / 4); f.add(m); }
+    for (let k = 0; k < 9; k++) { const a = k * .698 + .2, l = .0052 + .0016 * (k % 3), s = new THREE.Mesh(hairG, hairM); s.position.set(Math.cos(a) * l * .5, Math.sin(a) * l * .5, .0028); s.rotation.set(0, 0, a - Math.PI / 2); s.scale.y = l; f.add(s); const t = new THREE.Mesh(antG, stamen); t.position.set(Math.cos(a) * l, Math.sin(a) * l, .0036); f.add(t); }
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.0016, 6, 4), stamen); d.position.z = 0.002; f.add(d);
     f.position.copy(at); f.scale.setScalar(size); f.lookAt(at.clone().add(face)); sw.add(f);
   };
   const budG = new THREE.SphereGeometry(0.0055, 8, 6); budG.setAttribute('color', new THREE.BufferAttribute(new Float32Array(budG.attributes.position.count * 3).fill(.86), 3));
