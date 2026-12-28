@@ -9,6 +9,7 @@
 | 페이지 전체 배경 | `itch/page_bg.jpg` |
 | 화면 캡처 여섯 장(영어 화면) | `itch/shots/` |
 | 붙일 글(영어·한국어), 태그 | `itch/PAGE.md` |
+| Devlog 글(영어)과 그림 | `itch/DEVLOG.md`, `itch/devlog/` |
 
 ## 1. 새 프로젝트
 
@@ -24,7 +25,7 @@
 1. **Upload files**로 zip을 올린다.
 2. 올라간 파일 아래 **This file will be played in the browser**를 켠다.
 
-itch.io의 HTML5 한도는 푼 크기 500MB, 파일 1,000개, 파일 하나 200MB, 경로 240자다([공식 안내](https://itch.io/docs/creators/html5)). 이 게임은 약 66MB, 450개라 넉넉하다. `pack_itch.py`가 만들 때마다 다시 잰다.
+itch.io의 HTML5 한도는 푼 크기 500MB, 파일 1,000개, 파일 하나 200MB, 경로 240자다([공식 안내](https://itch.io/docs/creators/html5)). 이 게임은 약 70MB, 450개라 넉넉하다. `pack_itch.py`가 만들 때마다 다시 잰다.
 
 ## 3. Embed options
 

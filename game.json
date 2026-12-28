@@ -612,11 +612,11 @@
  "sfx": {
   "choice": {
    "file": "audio/choice.mp3",
-   "vol": 0.8
+   "vol": 0.5
   },
   "chapter": {
    "file": "audio/gong.mp3",
-   "vol": 0.7
+   "vol": 0.5
   },
   "clash": {
    "file": "audio/clash.mp3",

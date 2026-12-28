@@ -52,7 +52,7 @@ CONTENT NOTES
 Sword violence with some blood, the death of family members, poisoning, grief and guilt. No sexual content.
 
 GOOD TO KNOW
-- A recent version of Chrome, Edge, Firefox or Safari with WebGL is recommended for the 3D fights. The whole download is about 65 MB, loaded as you go
+- A recent version of Chrome, Edge, Firefox or Safari with WebGL is recommended for the 3D fights. The whole download is about 70 MB, loaded as you go
 - Progress is saved in your browser. Private windows, or clearing site data, will lose it
 
 ABOUT THE USE OF AI

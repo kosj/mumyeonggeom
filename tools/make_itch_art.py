@@ -29,7 +29,7 @@ ART = {
 <div class="t" style="left:0;right:0;text-align:center;top:150px;font-size:92px">The Nameless Sword</div>'''),
 }
 # 화면 캡처: 이름, 원문 대사의 앞머리(대사·선택지) 또는 '전투:초'. 줄거리의 뒷부분이 드러나는 장면은 넣지 않는다
-SHOTS = [('1_river', '?설하 님은 누구를 보내신'), ('2_bamboo', 'bamboo:15.5'), ('3_prologue', '흑의인:연태경. 무명검결'), ('4_spar', 'spar:14.03'), ('5_breath', 'train:3.0'), ('6_snow', 'final:28.0')]
+SHOTS = [('1_river', '?설하 님은 누구를 보내신'), ('2_bamboo', 'bamboo:12.8'), ('3_prologue', '흑의인:연태경. 무명검결'), ('4_spar', 'spar:13.96'), ('5_breath', 'train:3.0'), ('6_snow', 'final:28.0')]
 SEED = '{ let a = 7; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }'
 
 
