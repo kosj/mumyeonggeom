@@ -47,6 +47,7 @@ GitHub Pages(Settings → Pages → `main` / 루트)를 켜면 저장소 그대�
 | `audio/` | 배경음·효과음·음성(`v_lNN`, `v_lNN_en`: 주요 대사. 목소리·태그·생성 기록은 `tools/voice_lines.json`) |
 | `b3d/` | 3D 모델 4개(무진·백리현·남궁혁·흑의인)와 모션, 전투장 바닥 그림(`floor_*`), 양옆 배경(`side_*`), 표정 덧그림(`face_*`: 화남·놀람·눈감음·평상시): meshoptimizer로 압축한 바이트를 base64로 담은 JSON(모델 하나 1.2MB → 0.58MB, gzip 0.42MB) + WebP 텍스처 |
 | `battle-src/` | 3D 전투 소스와 도구(아래) |
+| `itch/` | itch.io 페이지에 쓸 표지·배너·캡처, 붙일 글(`PAGE.md`), 올리는 순서(`UPLOAD.md`) |
 
 ## 고치고 다시 만들기
 
@@ -112,6 +113,17 @@ python3 battle-src/battle_qa.py --game . --out qa --hit-sheet --no-shots   # 타
 `battle_qa.py`는 빌드가 만든 `build/S.gen.js`를 읽는다. 목·머리 꺾임, 발 뜸, 두 인물 겹침, 순간 이동, 타격 때 칼날과 상대의 거리, 타격 이펙트가 칼날에서 떨어진 거리(0.2 넘으면 실패), 합 사이에 둘 다 가만히 서 있는 시간(1.6초 넘으면 실패), 페이지 오류, 전투 뒤 다음 대사로 넘어가는지를 잰다. 0.4초마다·타격마다 찍은 대조표(`qa/*.jpg`)는 사람이 본다.
 
 자동 플레이로 모든 엔딩에 가는지, 화면 크기별로 글자가 잘리지 않는지, 화면을 벗어나면 소리가 멈추는지는 [kosj/sklls](https://github.com/kosj/sklls)의 `game-dev/web-visual-novel`, `web-frontend/web-game-mobile-polish` 스킬에 있는 `playtest.py`, `layout_check.py`, `check_background_audio.py`로 본다.
+
+## itch.io 배포
+
+```bash
+python3 tools/build.py --strict
+python3 tools/pack_itch.py                                                # build/the-nameless-sword-itch.zip (게임에 필요한 파일만, 한도 확인)
+python3 tools/itch_check.py build/the-nameless-sword-itch.zip qa_itch      # itch.io처럼 다른 주소의 틀 안에서 열어 본다
+python3 tools/make_itch_art.py                                            # 표지·배너·화면 캡처를 다시 만든다
+```
+
+올리는 순서와 페이지 설정은 `itch/UPLOAD.md`, 붙일 글은 `itch/PAGE.md`에 있다.
 
 ## 성능
 
