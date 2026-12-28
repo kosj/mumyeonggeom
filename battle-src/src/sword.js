@@ -3,7 +3,7 @@
 //  - dao(도): 외날, 살짝 휜 넓은 칼날(끝 쪽이 더 넓다), 두꺼운 칼등, 원반 코등이. 남궁혁의 넓은 도.
 // 좌표: 칼날은 -z 쪽으로 뻗고(코등이 z = -0.05), 날은 ±y(도는 +y가 날), 두께는 x. 예전 상자 칼과 같은 자리라 쥠새·칼끝 계산이 그대로다.
 import * as THREE from 'three';
-import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { toCreasedNormals, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const C = v => new THREE.Color(v);
 const mix = (a, b, k) => C(a).lerp(C(b), k);
@@ -74,11 +74,15 @@ export function brokenBlade(kind, L, w, t, frac) {
   return { keep, Lk, frag, fragZ: fz };
 }
 // 코등이(검): 칼날 폭 방향으로 뻗은 날개가 칼날 쪽으로 휘는 모양. 2D 모양을 두께만큼 밀어 만든다.
-function jianGuard(gw, depth) {
+function jianGuard(gw, depth, slim) {
   const s = new THREE.Shape();
+  if (slim) {   // 무진의 검: 날개가 가늘고 끝이 칼날 쪽으로 살짝 들린 코등이
+    s.moveTo(-gw, -.0128); s.quadraticCurveTo(-gw * .62, -.0015, -gw * .28, .0050); s.quadraticCurveTo(-gw * .12, .0088, 0, .0088); s.quadraticCurveTo(gw * .12, .0088, gw * .28, .0050); s.quadraticCurveTo(gw * .62, -.0015, gw, -.0128);
+    s.quadraticCurveTo(gw * 1.03, -.0172, gw * .93, -.0162); s.quadraticCurveTo(gw * .55, -.0085, gw * .26, -.0086); s.quadraticCurveTo(gw * .12, -.0088, 0, -.0118); s.quadraticCurveTo(-gw * .12, -.0088, -gw * .26, -.0086); s.quadraticCurveTo(-gw * .55, -.0085, -gw * .93, -.0162); s.quadraticCurveTo(-gw * 1.03, -.0172, -gw, -.0128);
+  } else {
   s.moveTo(-gw, -0.010); s.quadraticCurveTo(-gw * 0.55, 0.004, 0, 0.012); s.quadraticCurveTo(gw * 0.55, 0.004, gw, -0.010);
   s.quadraticCurveTo(gw * 0.98, -0.019, gw * 0.82, -0.014); s.quadraticCurveTo(gw * 0.4, -0.004, 0, -0.012);
-  s.quadraticCurveTo(-gw * 0.4, -0.004, -gw * 0.82, -0.014); s.quadraticCurveTo(-gw * 0.98, -0.019, -gw, -0.010);
+  s.quadraticCurveTo(-gw * 0.4, -0.004, -gw * 0.82, -0.014); s.quadraticCurveTo(-gw * 0.98, -0.019, -gw, -0.010); }
   const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.0015, bevelSegments: 3, curveSegments: 26 });
   // 모양의 (x, y, 밀기) → 칼의 (y, z, x)
   g.applyMatrix4(new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1)); g.translate(-depth / 2, 0, 0);
@@ -104,7 +108,17 @@ function wrapTexture(base, cord) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2.2); return t;
 }
 
-// c: { kind:'jian'|'dao', len, w, blade, guard, grip, tassel, ink }
+// 정교한 자루(c.fine, 무진의 검): 가죽끈을 촘촘히 감은 굴곡을 면으로 세우고, 손에 쥔 자리(tools/hand_sculpt.py 의 HE)와 같은 굵기로 맞춘다. 칼막이 쪽 -z
+const GX = .0078, GY = .0090;
+function cordGrip(z0, z1, base) {
+  const A = 36, R = 96, V = [], K = [], ix = [], c0 = C(base), c1 = mix(base, 0x000000, .72), c2 = mix(base, 0xffffff, .16), q = new THREE.Color();
+  for (let i = 0; i <= R; i++) { const u = i / R, z = z0 + (z1 - z0) * u, sw = 1 - .045 * Math.cos(u * 6.283); for (let j = 0; j <= A; j++) { const a = j / A * 6.283, h = Math.abs(Math.sin(Math.PI * (z / .0043 + j / A))), r = sw * (.915 + .085 * Math.pow(h, .55)); V.push(Math.cos(a) * GX * r, Math.sin(a) * GY * r, z); q.copy(c1).lerp(c0, Math.min(1, h * 2.2)).lerp(c2, Math.max(0, h - .8) * 2); K.push(q.r, q.g, q.b); } }
+  for (let i = 0; i < R; i++) for (let j = 0; j < A; j++) { const p = i * (A + 1) + j, n = p + A + 1; ix.push(p, p + 1, n, p + 1, n + 1, n); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
+}
+const lathe = (prof, n = 28) => { const g = new THREE.LatheGeometry(new THREE.SplineCurve(prof.map(p => new THREE.Vector2(p[0], p[1]))).getPoints(prof.length * 5).map(p => { p.x = Math.max(0, p.x); return p; }), n); g.rotateX(Math.PI / 2); g.scale(.88, 1, 1); return g; };   // 옆모습을 부드럽게 돌려 깎은 쇠붙이
+
+// c: { kind:'jian'|'dao', len, w, blade, guard, grip, tassel, ink, fine }
 export function makeSword(c = {}) {
   if (c.kind === 'branch') return plumBranch(c);
   const kind = c.kind || 'jian', len = c.len || 0.46, w = c.w || (kind === 'dao' ? 0.036 : 0.026), L = len + 0.045;
@@ -140,23 +154,29 @@ export function makeSword(c = {}) {
     const rim = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.0025, 6, 28), new THREE.MeshPhongMaterial({ color: mix(guardC, 0xd8b060, 0.6), shininess: 80 })); rim.scale.set(0.78, 1, 1);
     guard.add(rim); sw.add(outline(gg, 0.0012).translateZ(-0.05));
   } else {
-    const gw = Math.max(0.034, w * 1.6), gg = jianGuard(gw, plain ? 0.0095 : 0.016);
+    const gw = c.fine ? .0365 : Math.max(0.034, w * 1.6), gg = jianGuard(gw, c.fine ? .0068 : plain ? 0.0095 : 0.016, c.fine);
     const etch = guardTexture(guardC); etch.repeat.set(.5 / gw, .5 / gw); etch.offset.set(.5, .5);
     guard = new THREE.Mesh(gg, new THREE.MeshPhongMaterial({ map: etch, shininess: 46, specular: plain ? 0x5c6068 : mix(guardC, 0xffe0a0, .5) }));
     const bz = new THREE.MeshPhongMaterial({ color: mix(guardC, BR, .45), shininess: plain ? 40 : 80, specular: SP }), jade = new THREE.MeshPhongMaterial({ color: c.gem || 0x3f7f86, shininess: 120, specular: 0xffffff, emissive: mix(c.gem || 0x3f7f86, 0x000000, .6) });
-    for (const s of [-1, 1]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(.0068, .0013, 8, 22), bz); ring.rotation.y = Math.PI / 2; ring.position.set(s * .0098, 0, 0); const gem = new THREE.Mesh(new THREE.SphereGeometry(.0054, 14, 10), jade); gem.scale.set(.45, 1, 1); gem.position.set(s * .0098, 0, 0); guard.add(ring, gem);   // 가운데 옥
+    if (c.fine) for (const s of [-1, 1]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(.0050, .0010, 10, 28), bz), gem = new THREE.Mesh(new THREE.SphereGeometry(.0043, 20, 14), jade); ring.rotation.y = Math.PI / 2; gem.scale.set(.42, 1, 1); ring.position.x = gem.position.x = s * .0056; guard.add(ring, gem); }
+    else for (const s of [-1, 1]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(.0068, .0013, 8, 22), bz); ring.rotation.y = Math.PI / 2; ring.position.set(s * .0098, 0, 0); const gem = new THREE.Mesh(new THREE.SphereGeometry(.0054, 14, 10), jade); gem.scale.set(.45, 1, 1); gem.position.set(s * .0098, 0, 0); guard.add(ring, gem);   // 가운데 옥
       const tip = new THREE.Mesh(new THREE.TorusGeometry(.0042, .0021, 8, 16), bz); tip.rotation.y = Math.PI / 2; tip.position.set(0, s * gw * .97, -.0125); tip.scale.set(1, 1, 2.6); guard.add(tip); }   // 말려 올라간 날개 끝
-    sw.add(outline(gg, 0.0012).translateZ(-0.05));
+    { let og = gg; if (c.fine) { og = gg.clone(); og.deleteAttribute('normal'); og.deleteAttribute('uv'); og = mergeVertices(og, 1e-5); og.computeVertexNormals(); } sw.add(outline(og, c.fine ? .0009 : 0.0012).translateZ(-0.05)); }   // 모서리마다 갈라진 법선으로 그리면 윤곽선이 끊겼다
   }
   guard.position.z = -0.05; sw.add(guard);
   // 손잡이: 타원 기둥에 끈 무늬, 양 끝에 쇠 테
+  const fm = new THREE.MeshPhongMaterial({ color: mix(guardC, plain ? BR : 0xd8b060, 0.4), shininess: plain ? 40 : 80, specular: SP });
+  let pommel; const anchor = new THREE.Object3D();
+  if (c.fine) {
+    const hg = cordGrip(-.0385, .0305, gripC); sw.add(new THREE.Mesh(hg, new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 22, specular: 0x4a3a36 })), outline(hg, .0008));
+    const col = lathe([[.0084, 0], [.0103, .0008], [.0106, .0024], [.0098, .0040], [.0080, .0046]]); for (const z of [-.0402, .0278]) { const r = new THREE.Mesh(col, fm); r.position.z = z; sw.add(r); }
+    const pg = lathe([[.0074, 0], [.0090, .0014], [.0101, .0046], [.0097, .0080], [.0072, .0108], [.0030, .0121], [0, .0123]]); pommel = new THREE.Mesh(pg, fm); pommel.position.z = .0318; const po = outline(pg, .0009); po.position.copy(pommel.position); sw.add(pommel, po); anchor.position.z = .0448; sw.add(anchor);
+  } else {
   const gl = 0.105, hg = new THREE.CylinderGeometry(0.0098, 0.0108, gl, 14, 1); hg.rotateX(Math.PI / 2); hg.scale(0.82, 1, 1);
   const hilt = new THREE.Mesh(hg, new THREE.MeshPhongMaterial({ map: wrapTexture(gripC, mix(gripC, 0x000000, 0.45)), shininess: 12 }));
   sw.add(hilt);
-  const fm = new THREE.MeshPhongMaterial({ color: mix(guardC, plain ? BR : 0xd8b060, 0.4), shininess: plain ? 40 : 80, specular: SP });
   for (const z of [-0.043, 0.048]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.0118, 0.0118, 0.008, 14), fm); r.rotation.x = Math.PI / 2; r.scale.set(0.82, 1, 1); r.position.z = z; sw.add(r); }
   // 칼자루 끝: 둥근 머리(도는 고리)
-  let pommel;
   if (kind === 'dao') { pommel = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.0035, 8, 20), fm); pommel.rotation.y = Math.PI / 2; pommel.position.z = 0.068; }
   else {
     const prof = [[0, 0], [0.011, 0.001], [0.0135, 0.007], [0.012, 0.013], [0.006, 0.018], [0, 0.019]].map(p => new THREE.Vector2(p[0], p[1]));
@@ -165,7 +185,8 @@ export function makeSword(c = {}) {
   }
   sw.add(pommel);
   // 수술이 매달리는 자리(칼자루 끝)
-  const anchor = new THREE.Object3D(); anchor.position.z = kind === 'dao' ? 0.082 : 0.072; sw.add(anchor);
+  anchor.position.z = kind === 'dao' ? 0.082 : 0.072; sw.add(anchor);
+  }
   const th = kind === 'dao' ? 0.0085 : 0.0065;
   // 칼을 frac 에서 부러뜨린다: 남는 칼날로 바꾸고, 떨어져 나간 칼끝 조각(모양·원래 칼날 좌표의 가운데 z)을 돌려준다
   const snap = frac => {
@@ -183,14 +204,14 @@ export function makeSword(c = {}) {
 function plumBranch(c) {
   const len = c.len || 0.5, L = len + 0.045, sw = new THREE.Group();
   const bark = new THREE.MeshPhongMaterial({ color: c.bark || 0x3b2a22, shininess: 6, flatShading: true });
-  const pts = []; for (let i = 0; i <= 8; i++) { const s = i / 8; pts.push(new THREE.Vector3(Math.sin(s * 5.1) * 0.012 * s, Math.sin(s * 3.3 + 1) * 0.016 * s, 0.07 - s * (L + 0.12))); }
+  const pts = []; for (let i = 0; i <= 8; i++) { const s = i / 8, k = Math.max(0, s - .2) * 1.25;   /* 쥔 자리는 곧게: 손가락을 뚫지 않는다 */ pts.push(new THREE.Vector3(Math.sin(s * 5.1) * 0.012 * k, Math.sin(s * 3.3 + 1) * 0.016 * k, 0.07 - s * (L + 0.12))); }
   const curve = new THREE.CatmullRomCurve3(pts);
   const branch = (cv, r0, r1, seg = 28) => {   // 굵기가 줄어드는 줄기
     const g = new THREE.TubeGeometry(cv, seg, 1, 8, false), P = g.attributes.position, tmp = new THREE.Vector3();
     for (let i = 0; i < P.count; i++) { const u = Math.floor(i / 9) / seg, c0 = cv.getPointAt(Math.min(1, u)); tmp.fromBufferAttribute(P, i).sub(c0).multiplyScalar((r0 + (r1 - r0) * u) * Math.sqrt(Math.min(1, (1 - u) / .07 + .01))).add(c0); P.setXYZ(i, tmp.x, tmp.y, tmp.z); }
     g.computeVertexNormals(); return g;
   };
-  const main = branch(curve, 0.013, 0.0035); sw.add(new THREE.Mesh(main, bark), outline(main, 0.0012));
+  const main = branch(curve, 0.0092, 0.0035), butt = new THREE.Mesh(new THREE.SphereGeometry(.0092, 12, 8), new THREE.MeshPhongMaterial({ color: 0xa98a63, shininess: 4 })); butt.scale.z = .25; butt.position.copy(pts[0]); sw.add(butt, new THREE.Mesh(main, bark), outline(main, 0.0012));
   const flower = new THREE.MeshPhongMaterial({ color: c.petal || 0xf7c9d4, shininess: 4, side: THREE.DoubleSide, emissive: 0x3a1620 });
   const white = new THREE.MeshPhongMaterial({ color: 0xfff3f5, shininess: 4, side: THREE.DoubleSide, emissive: 0x2a1a1c });
   const stamen = new THREE.MeshBasicMaterial({ color: 0xf2c94c });
