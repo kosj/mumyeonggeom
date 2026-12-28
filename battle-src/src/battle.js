@@ -10,7 +10,7 @@ import { loader } from './assets.js';
 
 const BASE = 'b3d/';
 const CHAR = {
-  mj:  { model: 'mj', scale: 1.0,  idle: 'idleG', hem: 0.33, trail: 0x9fd8ff, locks: { at: [.005, .962, -.036], n: 20, len: .215, w: .0088, color: 0x2f3038, cord: 0xa8231c }, sword: { kind: 'jian', len: 0.44, blade: 0xd8e2ec, guard: 0x6c6c72, plain: true, grip: 0x3a1512, tassel: 0x2c4f7a } },   // 아버지의 수수한 검: 쇠 코등이, 쪽빛 수술
+  mj:  { model: 'mj', scale: 1.0,  idle: 'idleG', hem: 0.33, trail: 0x9fd8ff, locks: { at: [.005, .962, -.036], n: 20, len: .215, w: .0088, color: 0x2f3038, cord: 0xa8231c }, sword: { kind: 'jian', fine: true, len: 0.46, blade: 0xd8e2ec, guard: 0x6c6c72, plain: true, grip: 0x3a1512, tassel: 0x2c4f7a } },   // 아버지의 수수한 검: 쇠 코등이, 쪽빛 수술
   bh:  { model: 'bh', scale: 1.05, gold: true, idle: 'idleH', trail: 0xffd98a, sword: { kind: 'jian', len: 0.5, blade: 0xf2ecde, guard: 0xc9a45c, grip: 0xece2cc, tassel: 0xf0e6d0 } },   // 금 장식에 흰 수술
   ng:  { model: 'ng', scale: 1.12, idle: 'idleC', dark: true, trail: 0xff3a1c, sword: { kind: 'dao', len: 0.56, w: 0.036, blade: 0xc9c2ba, guard: 0x8e1e14, grip: 0x221410, tassel: null }, aura: 0xff3a1c },   // 맹주의 넓은 도(외날, 살짝 휨). 검 동작을 맨손으로 하면 어색하다
   mask: { model: 'mask', scale: 1.0, edge: .55, idle: 'idleC', trail: 0x9a6bff, dark: true, sword: { kind: 'jian', len: 0.48, blade: 0x5b5668, guard: 0x2a2030, grip: 0x1a1420, tassel: 0x7a1420 } },   // 흑의인: 먹빛 검광

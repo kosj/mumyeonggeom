@@ -181,7 +181,7 @@ export class Fighter {
     if (m.drop) for (let q = 0; q < m.drop.length; q += 2) for (let i = m.drop[q]; i <= m.drop[q + 1]; i++) { pos[i*3] = 0; pos[i*3+1] = (m.min[1] + m.max[1]) * .7; pos[i*3+2] = 0; }   // 몸에서 떨어져 나온 작은 조각(정점 번호 구간)은 몸속 한 점으로 접는다: 어깨 뒤에 찢긴 검은 조각으로 떠 있었다
     const N8 = arr(Int8Array, m.nor), nor = new Float32Array(m.n * 3); for (let i = 0; i < nor.length; i++) nor[i] = N8[i] / 127;
     const hasSword = opt.sword && (opt.sword.len || 0.46) > 0.05;
-    const grip = hasSword && opt.fist !== false ? makeFist(m, pos, nor, 'RightHand') : null; if (grip) makeFist(m, pos, nor, 'LeftHand', .42);   // 빈손도 손가락을 가볍게 만다(판자처럼 펴져 있었다)
+    const G3 = v => new THREE.Vector3(...v), grip = !hasSword || opt.fist === false ? null : m.grip ? { c: G3(m.grip.c), f: G3(m.grip.f), d: G3(m.grip.d), t: G3(m.grip.t), tilt: m.grip.tilt } : makeFist(m, pos, nor, 'RightHand'); if (grip && !m.grip) makeFist(m, pos, nor, 'LeftHand', .42);   /* m.grip: 자루를 쥔 손을 이미 조각해 끼운 모델(tools/hand_sculpt.py) */   // 빈손도 손가락을 가볍게 만다(판자처럼 펴져 있었다)
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     g.setAttribute('uv', new THREE.BufferAttribute(arr(Uint16Array, m.uv), 2, true));
@@ -208,7 +208,7 @@ export class Fighter {
     { const hb = m.names.indexOf('Head'), jo = u8(m.jo), we = u8(m.we), hp = new THREE.Vector3(); if (m.ibm) hp.setFromMatrixPosition(new THREE.Matrix4().fromArray(m.ibm, hb * 16).invert()); this.headP = hp; for (let i = 0; i < m.n; i++) { let w = 0; for (let k = 0; k < 4; k++) if (jo[i * 4 + k] === hb) w += we[i * 4 + k]; headK[i] = m.clothBones && m.clothBones[0] === 'Head' && cw[i * 3 + 1] > .01 ? 1 : w / 255, faceK[i] = w > 128 && nor[i * 3 + 2] > .1 && pos[i * 3 + 2] > hp.z ? 1 : 0; }
       g.setAttribute('aFace', new THREE.BufferAttribute(opt.face ? faceMap(pos, nor, m.n, hp, opt.faceKey) : new Float32Array(m.n * 3), 3)); }
     { let top = -9, n = 0; const t = this.tie = new THREE.Vector3(); for (let i = 0; i < m.n; i++) if (headK[i] > .9 && P[i * 3 + 1] > top) top = P[i * 3 + 1]; for (let i = 0; i < m.n; i++) if (headK[i] > .9 && P[i * 3 + 1] > top - .06) { t.x += P[i * 3]; t.y += P[i * 3 + 1]; t.z += P[i * 3 + 2]; n++; } t.divideScalar(n || 1).sub(this.headP); t.y -= .02; }   // 머리를 묶은 자리(머리뼈에서)
-    g.setAttribute('aHd', new THREE.BufferAttribute(headK, 1)); g.setAttribute('aCloth', new THREE.BufferAttribute(cw, 3)); g.setAttribute('aSN', new THREE.BufferAttribute(wn, 3)); nor.set(softNormals(P, wn, nor, idx, m.n, faceK));
+    g.setAttribute('aHd', new THREE.BufferAttribute(headK, 1)); g.setAttribute('aCloth', new THREE.BufferAttribute(cw, 3)); g.setAttribute('aSN', new THREE.BufferAttribute(wn, 3)); { const own = m.handUV ? nor.slice() : null; nor.set(softNormals(P, wn, nor, idx, m.n, faceK)); if (own) { const [a, b, c, d] = m.handUV.map(q => q * 65535), U = arr(Uint16Array, m.uv); for (let i = 0; i < m.n; i++) if (U[i * 2] > a && U[i * 2] < c && U[i * 2 + 1] > b && U[i * 2 + 1] < d) for (let q = 0; q < 3; q++) nor[i * 3 + q] = own[i * 3 + q]; } }   /* 조각한 손은 제 법선을 그대로 쓴다: 펴 버리면 손가락이 뭉개진다 */
     this.ex = { value: new THREE.Vector4(0, 0, 0, .3) }; this.exT = { n: -1, w: 0, t: 0 }; this.blink = 1 + Math.random() * 3; if (opt.face) { opt.face.colorSpace = THREE.SRGBColorSpace; opt.face.flipY = true; opt.face.anisotropy = 4; opt.face.needsUpdate = true; }   // 표정의 세기(화남·놀람·눈감음), w = 얼굴 채움빛
     this.clothBones = m.clothBones || [null, null]; this.edge = { value: opt.edge || 0 }; this.flash = { value: new THREE.Vector4(1, 1, 1, 0) };   // flash: 맞은 순간 그 사람만 잠깐 밝아진다
     const torso = this.torso = torsoOf(m, pos, cw, headK), uk = this.uKn = { value: 0 };
@@ -256,9 +256,9 @@ export class Fighter {
     // 검: 쥔 주먹 안에 손잡이를 넣는다. 칼날은 엄지 쪽으로 나가고, 손끝 쪽으로 tilt만큼 눕힌다(검을 앞으로 겨누는 쥠새).
     const S = makeSword(opt.sword || {}), sw = S.group, blade = S.blade, len = S.len;
     if (grip) {
-      const tilt = opt.tilt === undefined ? TILT : opt.tilt, B = grip.t.clone().multiplyScalar(Math.cos(tilt)).addScaledVector(grip.f, Math.sin(tilt)).normalize();
+      const tilt = opt.tilt !== undefined ? opt.tilt : grip.tilt || TILT, B = grip.t.clone().multiplyScalar(Math.cos(tilt)).addScaledVector(grip.f, Math.sin(tilt)).normalize();
       const Z = B.clone().negate(), Y = grip.f.clone().addScaledVector(B, -grip.f.dot(B)).normalize(), X = new THREE.Vector3().crossVectors(Y, Z);
-      sw.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z)); sw.position.copy(grip.c).addScaledVector(B, .005);
+      sw.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z)); sw.position.copy(grip.c).addScaledVector(B, grip.tilt ? 0 : .005);
     } else sw.position.set(-0.035, -0.012, 0.0);
     this.sword = sw; this.blade = blade; this.swordLen = len + 0.045; this.grip = grip;
     if (this.bone.RightHand) this.bone.RightHand.add(sw);

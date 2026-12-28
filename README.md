@@ -69,7 +69,7 @@ npm run build                       # src/ → ../battle.js
 | --- | --- |
 | `src/scripts.js` | 전투 7개의 안무(누가 어떤 동작으로 치고, 맞고, 피하는지, 자막, 카메라) |
 | `src/battle.js` | 전투 엔진: 인물·장소 설정(`CHAR`, `ARENA`), 타격, 카메라 구도, 히트스톱 |
-| `src/fighter.js` | 모델·모션으로 인물 만들기, 윤곽선, 주먹 쥐기, 소매·옷자락·머리카락 늘어뜨리기, 몸을 감싸는 기운 |
+| `src/fighter.js` | 모델·모션으로 인물 만들기, 윤곽선, 주먹 쥐기(무진은 조각한 손), 소매·옷자락·머리카락 늘어뜨리기, 몸을 감싸는 기운 |
 | `src/stage3d.js` | 전투장: 배경 그림을 둘러친 병풍, 그림에서 편 3D 바닥, 그림자, 소품, 날씨 |
 | `src/post.js` | 화면 후처리: 빛 번짐, 충격 왜곡, 집중선, 색 보정, 수묵 모드 |
 | `src/sword.js` | 칼 모델: 검(양날, 마름모 단면, 곡선 코등이, 끈 감은 손잡이, 수술)과 도(외날, 휜 넓은 칼날, 원반 코등이), 매화 가지. 칼을 부러뜨리는 `snap`. 수술은 칼을 따라 흔들린다 |
@@ -95,7 +95,7 @@ node pack_models.mjs b3d_src ../b3d mj bh ng     # 모델·모션을 압축해 �
 
 배경 그림을 더하거나 바꾸면 `tools/live.json`에 인물·앞쪽 사물·물·천의 자리를 적고 `python3 tools/make_depth.py <그림>`으로 깊이 지도를 만든다(`--sheet 확인.jpg`로 눈으로 본다). 적지 않은 그림은 예전처럼 느린 확대만 한다. `who`에 `{"설하": 0.17}`처럼 말하는 사람의 가로 자리(0~1)를 적으면 세로 화면에서 그 사람 쪽으로 옮겨 간다.
 
-`tools/`의 `face_grit.py`, `robe_stitch.py`, `patch_sleeve.py`, `hair_ends.py`, `skin_back.py`, `even_cloth.py`, `retime_clip.py`, `tuck_curl.py`는 모델·텍스처·모션을 한 번 고친 기록이다. 이미 적용돼 있으니 다시 돌리지 않는다.
+`tools/`의 `face_grit.py`, `robe_stitch.py`, `patch_sleeve.py`, `hair_ends.py`, `skin_back.py`, `even_cloth.py`, `retime_clip.py`, `tuck_curl.py`, `hand_sculpt.py`는 모델·텍스처·모션을 한 번 고친 기록이다. 이미 적용돼 있으니 다시 돌리지 않는다. `hand_sculpt.py`는 무진의 두 손을 조각해 끼운 도구다: 원본에는 손가락 뼈가 없어 펴진 손을 게임이 접어 쥐던 것(`makeFist`, 다른 인물은 지금도 이 방식)을, 자루를 감아쥔 오른손과 가볍게 쥔 왼손으로 바꿨다. 자루의 굵기·자리(`HE`, `d['grip']`)는 `sword.js`의 `GX`·`GY`와 맞물려 있어 한쪽만 고치면 손이 뜨거나 뚫린다. 시험은 `--try 폴더`로 한다.
 
 배경 그림을 바꾸면 AVIF도 다시 만든다: `python3 -c "from PIL import Image; Image.open('images/anim/bg_x.jpg').save('images/anim/bg_x.avif', quality=62, speed=6)"`
 
