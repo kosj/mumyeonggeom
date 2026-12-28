@@ -61,7 +61,7 @@ for m in ids:
             if (o == v).all(): break
             v = o
         is_h = smooth(v[key].astype(float), 2) > .42
-        ha = np.where(is_h, np.clip(.86 - y, 0, .5), 0); q = smooth(is_h.astype(float), 2) * ss(.9, .84, y); s = .92 * ss(.80, .68, y)   # 어깨 아래는 등을 따라간다(머리만 따르면 고개를 돌릴 때 등의 머리가 몸을 뚫고 가슴으로 나왔다). 같은 식이 fighter.js 의 HAIR 에 있다
+        ha = np.where(is_h, np.clip(.86 - y, 0, .5), 0); q = smooth(is_h.astype(float), 2) * ss(.9, .84, y); s = .92 * ss(.86, .62, y)   # 어깨 아래는 등을 따라간다(머리만 따르면 고개를 돌릴 때 등의 머리가 몸을 뚫고 가슴으로 나왔다). 같은 식이 fighter.js 의 HAIR 에 있다
         bw *= (1 - q)[:, None]; bw[:, ix['Head']] += q * (1 - s); bw[:, ix['Spine2']] += q * s
         sk *= 1 - q
     if m == 'mask':

@@ -195,30 +195,32 @@ export class Flows {
   // 물에 빠지는 순간: 둘레로 튀어 오르는 물줄기 다발(제 무게로 휘어 떨어진다), 한 박자 뒤에 치솟는 물기둥, 수면에 번지는 거품.
   // 예전에는 원통 셋을 겹쳐 유리잔이나 마법진처럼 보였다
   splash(p, o = {}) {
-    const h = o.h || 1.8, r = o.r || .45, T = o.ttl || 1.1, G = new THREE.Group(), L = [], N = 96, Sg = 12, R = (a, b) => a + Math.random() * (b - a); G.position.copy(p);
+    const h = o.h || 1.8, r = o.r || .45, T = o.ttl || 1.1, G = new THREE.Group(), L = []; G.position.copy(p);
     const own = (vs, fs, n) => new THREE.ShaderMaterial(Object.assign({}, PRE, { side: THREE.DoubleSide, uniforms: { uT: this.t, uK: { value: 0 }, uTau: { value: 0 } }, vertexShader: vs, fragmentShader: `varying vec2 vU; varying float vA; uniform float uT, uK; ${NOISE}` + fs }));
-    const V = [], A = [], B = [], ix = []; for (let q = 0; q < N; q++) { const mid = q > N * .72, an = mid ? R(0, 6.283) : (q / (N * .72)) * 6.283 + R(-.12, .12), up = mid ? h * R(.75, 1.3) : h * R(.3, .85), out = mid ? R(.02, .16) : r * R(1.1, 2.6), w = mid ? R(.04, .1) : R(.02, .075), t0 = mid ? R(.1, .2) : R(0, .05);
-      for (let s = 0; s <= Sg; s++) for (const e of [-1, 1]) { V.push(an, s / Sg, e); A.push(up, out, w); B.push(t0, (q * 7.3) % 19, mid ? .04 : r * .45); } const b = q * (Sg + 1) * 2; for (let s = 0; s < Sg; s++) ix.push(b + s * 2, b + s * 2 + 1, b + s * 2 + 2, b + s * 2 + 1, b + s * 2 + 3, b + s * 2 + 2); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); g.setAttribute('aA', new THREE.Float32BufferAttribute(A, 3)); g.setAttribute('aB', new THREE.Float32BufferAttribute(B, 3)); g.setIndex(ix);
-    // 물줄기 하나 = 조금씩 늦게 떠난 물방울들을 이은 띠: 앞이 먼저 솟고 뒤가 따라간다
-    const jet = own(`attribute vec3 aA, aB; uniform float uTau; varying vec2 vU; varying float vA; vec3 at(float t){ t = max(t, 0.0); float vy = sqrt(2.0 * 7.5 * aA.x), rr = aB.z + aA.y * t * 1.5; return vec3(cos(position.x) * rr, vy * t - 3.75 * t * t, sin(position.x) * rr); }
-      void main(){ float t = uTau - aB.x - (1.0 - position.y) * .26; vec3 a = at(t), b = at(t + .02); vec4 A = modelViewMatrix * vec4(a, 1.0), B = modelViewMatrix * vec4(b, 1.0); vec2 d = normalize(B.xy - A.xy + 1e-5); float w = aA.z * (.4 + t * .9) * sin(3.1416 * min(1.0, .06 + position.y * .86)); A.xy += vec2(-d.y, d.x) * position.z * w; vU = vec2(position.y * 2.2 + aB.y, position.z); vA = step(.001, t) * step(-.03, a.y) * (1.0 - smoothstep(.38, .8, t)) * (1.0 - position.y * .25); gl_Position = projectionMatrix * A; }`,
-      `void main(){ float n = nn(vec2(vU.x * 3.4, vU.y * .8 + 3.0)) * .6 + nn(vec2(vU.x * 7.0, vU.y * 1.9 + 9.0)) * .4, e = 1.0 - abs(vU.y); float a = smoothstep(.16 + uK * .5, .5 + uK * .4, n * .75 + e * .5) * smoothstep(0.0, .3, e) * vA; vec3 c = mix(vec3(.36, .48, .68), vec3(.93, .97, 1.0), smoothstep(.35, .7, n + e * .15)); gl_FragColor = vec4(c * a * .85, a * .8); }`);
+    // 솟는 물: 카메라를 보는 판 하나에 부챗살로 흩어지는 흰 물살을 그린다. 물줄기를 띠로 하나씩 뻗게 했더니 얼음 조각이 꽂힌 것처럼 보였다
+    const g = new THREE.PlaneGeometry(1, 1); const jet = own('varying vec2 vU; varying float vA; void main(){ vU = vec2(uv.x * 2.0 - 1.0, uv.y * 1.5 - .22); vA = 1.0; vec4 c = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); c.xy += vec2(position.x * ' + (h * 2.3).toFixed(2) + ', (position.y + .354) * ' + (h * 1.72).toFixed(2) + '); gl_Position = projectionMatrix * c; }',
+      `void main(){ float q = 1.0 - pow(1.0 - min(1.0, uK * 1.25), 2.6), fall = uK * uK * .55; vec2 p = vU + vec2(0.0, fall * .7); float r = length(p * vec2(1.12, .70)), a = atan(p.x, p.y + .10);
+        float lobe = nn(vec2(a * 1.5 + 5.0, 1.7)) * .7 + nn(vec2(a * 3.4 + 2.0, 6.3)) * .3, R = q * (.52 + .52 * lobe) * (1.0 - .17 * a * a) + .02;
+        float s = nn(vec2(a * 4.2, r * 4.0 - uK * 4.0)) * .30 + nn(vec2(a * 9.0 + 3.0, r * 8.0 - uK * 7.0)) * .24 + nn(mat2(.8, .6, -.6, .8) * p * 15.0 - vec2(uK * 3.0, uK * 5.0)) * .26 + nn(mat2(.6, .8, -.8, .6) * p * 38.0 - vec2(0.0, uK * 9.0)) * .20;
+        float body = smoothstep(R, R * .30, r), rim = smoothstep(R * 1.12, R * .82, r) * smoothstep(R * .30, R * .85, r);
+        float d = body * .62 + rim * .34 + (s - .5) * 1.5, al = smoothstep(.26 + uK * .50, .98 + uK * .30, d) * smoothstep(R * 1.18, R * .72, r);
+        al *= smoothstep(-.20, .16, vU.y + .10 * nn(vec2(vU.x * 7.0, 2.0))) * smoothstep(1.28, .95, vU.y) * smoothstep(1.0, .82, abs(vU.x)) * (1.0 - smoothstep(.55, 1.0, uK)); vec3 c = mix(vec3(.36, .47, .64), vec3(.80, .87, .97), smoothstep(.30, .85, s * .7 + body * .35)); gl_FragColor = vec4(c * al * .74, al * .70); }`);
+    jet.depthTest = false;   // 수면을 비스듬히 뚫고 지나가는 판이라 깊이를 재면 물 높이에서 가로로 잘린다
     // 거품: 수면에 누운 판. 고리 대신 뜯긴 얼룩이 번진다
     const pg = new THREE.PlaneGeometry(1, 1); pg.rotateX(-Math.PI / 2); const foam = own('varying vec2 vU; varying float vA; void main(){ vU = uv * 2.0 - 1.0; vA = 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      'void main(){ float d = length(vU), q = 1.0 - pow(1.0 - uK, 2.2); vec2 u = mat2(.8, .6, -.6, .8) * vU * 3.4 + 11.0; u += vec2(nn(u * 1.3), nn(u * 1.3 + 7.0)) * 1.5; float n = nn(u) * .42 + nn(mat2(.6, .8, -.8, .6) * u * 2.3) * .32 + nn(u * 5.1) * .26, fr = q * (.72 + .28 * nn(vU * 2.2 + 5.0)); float a = smoothstep(fr, fr - .12, d) * smoothstep(fr - .75 * (.35 + q), fr - .02, d); a *= smoothstep(.42 + uK * .22, .62 + uK * .2, n + .16 * (1.0 - q)); a *= 1.0 - smoothstep(.5, 1.0, uK); gl_FragColor = vec4(vec3(.66, .78, .95) * a * .42, a * .4); }');
+      'void main(){ float d = length(vU), q = 1.0 - pow(1.0 - uK, 2.2); vec2 u = mat2(.8, .6, -.6, .8) * vU * 6.2 + 11.0; u += vec2(nn(u * 1.3), nn(u * 1.3 + 7.0)) * .45; float n = nn(u) * .42 + nn(mat2(.6, .8, -.8, .6) * u * 2.3) * .32 + nn(u * 5.1) * .26, fr = q * (.72 + .28 * nn(vU * 2.2 + 5.0)); float a = smoothstep(fr, fr - .12, d) * smoothstep(fr - .75 * (.35 + q), fr - .02, d); a *= smoothstep(.40 + uK * .22, .70 + uK * .2, n + .16 * (1.0 - q)); a *= 1.0 - smoothstep(.5, 1.0, uK); gl_FragColor = vec4(vec3(.66, .78, .95) * a * .42, a * .4); }');
     for (const [geo, m, s, y] of [[pg, foam, r * 7.5, .02], [g, jet, 1, 0]]) { const M = new THREE.Mesh(geo, m); M.scale.setScalar(s); M.position.y = y; M.frustumCulled = false; M.renderOrder = geo === g ? 6 : 5; G.add(M); L.push(M); }
     G.geometry = { dispose: () => L.forEach(q => { q.geometry.dispose(); q.material.dispose(); }) }; G.material = { dispose() {} };
     this.push(G, T, k => { for (const M of L) { M.material.uniforms.uK.value = k; M.material.uniforms.uTau.value = k * T; } });
   }
-  // 땅에서 솟는 강기 기둥: 패천강기. 어긋나게 겹친 판 셋(바깥 검붉은 기운, 솟구치는 결, 흰 심)이 치솟았다가 결대로 뜯겨 사라진다. 뒤가 비쳐 보이게 옅게 덮는다
+  // 땅에서 솟는 강기 기둥: 패천강기. 어긋나게 겹친 판 셋(바깥 검붉은 기운, 솟구치는 결, 주홍 심)이 치솟았다가 결대로 뜯겨 사라진다. 뒤가 비쳐 보이게 옅게 덮는다
   pillar(p, col, o = {}) {
     const h = o.h || 1.8, w = o.w || .8, G = new THREE.Group(); G.position.copy(p);
     for (const [q, dx, dz, kh, kw] of [[0, .1, -.12, 1.12, 1.35], [1, 0, 0, 1, 1], [2, -.07, .1, .74, .6]]) {
       const m = this.mk(`uniform float uS, uL; void main(){ float y = vU.y, X = (vU.x - .5) * 2.0, up = 1.0 - pow(1.0 - min(1.0, uK * 3.4), 3.0), fo = smoothstep(.3, 1.0, uK); X += (nn(vec2(y * 1.7 - uT * 2.6, uS)) - .5) * .5 * y + (nn(vec2(y * 5.0 - uT * 5.0, uS + 4.0)) - .5) * .16 * y;
         float w = (.3 + .5 * exp(-y * 9.0)) * (1.0 - y * .5), e = abs(X) / w; float s = nn(vec2(X * 6.0 + uS, y * 1.5 - uT * 7.5)) * .6 + nn(vec2(X * 15.0 + uS, y * 3.0 - uT * 13.0)) * .4;
         float env = exp(-e * e * 1.7), top = smoothstep(up, up - .5, y + (s - .5) * .7), f = env * top, k = smoothstep(.2 + fo * .55, .62 + fo * .5, s * .62 + env * .5) * f, c = pow(env, 4.0) * top * smoothstep(.3, .75, s + .3 * (1.0 - y)) * (1.0 - fo), ft = exp(-y * 14.0) * exp(-X * X * 3.0) * (1.0 - fo);
-        float edge = smoothstep(1.0, .75, abs(vU.x - .5) * 2.0); vec3 r = uL < .5 ? mix(vec3(.16, .01, .02), uC * .55, s) * k : uL < 1.5 ? uC * k * 1.25 + vec3(1.3, .5, .18) * c * .9 : vec3(1.7, 1.05, .62) * c + uC * k * .6; r += uC * ft * .5;
+        float edge = smoothstep(1.0, .75, abs(vU.x - .5) * 2.0); vec3 r = uL < .5 ? mix(vec3(.16, .01, .02), uC * .55, s) * k : uL < 1.5 ? uC * k * 1.2 + vec3(1.0, .30, .10) * c * .7 : vec3(1.0, .32, .14) * c * .6 + uC * k * .6; r += uC * ft * .5;
         gl_FragColor = vec4(r * edge, (uL < .5 ? .5 : uL < 1.5 ? .34 : .12) * k * edge); }`, { uS: { value: Math.random() * 90 }, uL: { value: q } }); m.uniforms.uC.value.set(col);
       const g = new THREE.PlaneGeometry(w * kw, h * kh); g.translate(dx, h * kh / 2, dz); const M = new THREE.Mesh(g, m); M.frustumCulled = false; M.renderOrder = 6; G.add(M);
     }
@@ -239,6 +241,26 @@ export class Flows {
   update(dt, cam) { this.t.value += dt; this.cam = cam; for (let i = this.items.length - 1; i >= 0; i--) { const it = this.items[i]; it.t += dt; if (it.t >= it.ttl) { this.kill(it); this.items.splice(i, 1); } else it.fn(it.t / it.ttl, dt, it); } }
   drop() { for (let i = this.items.length - 1; i >= 0; i--) if (this.items[i].ttl < 1e8) { this.kill(this.items[i]); this.items.splice(i, 1); } }   // 화면을 끊을 때: 남은 빛줄기 속에 카메라가 들어앉아 화면이 하얘지지 않게
   kill(it) { it.mesh.removeFromParent(); it.mesh.geometry.dispose(); it.mesh.material.dispose(); }
-  warm(cam) { const n = this.items.length, O = new THREE.Vector3(0, -9, 0), Q = new THREE.Vector3(1, -9, 0); this.wind(0, 1, -9, 0, { n: 1 }); this.lance(O, Q, 0); this.pillar(O, 0); this.dome(O, 0); this.splash(O); return () => { this.items.splice(n).forEach(it => this.kill(it)); }; }
+  // 갈라진 금을 따라 달리는 낮은 불길: 앞이 먼저 번지고 뒤부터 사그라든다
+  rift(p, dir, col, o = {}) {
+    const L = o.len || 1.4, h = o.h || .3, G = new THREE.Group(); G.position.copy(p);
+    for (const [q, dz, kh] of [[0, -.07, 1.15], [1, .05, .8]]) {
+      const m = this.mk(`uniform float uS, uL; void main(){ float x = vU.x, y = vU.y, fr = 1.0 - pow(1.0 - min(1.0, uK * 2.4), 2.0), bk = smoothstep(.45, 1.0, uK) * 1.1, fo = smoothstep(.7, 1.0, uK), X = x * uL - y * .16;
+        float ht = (.25 + .75 * nn(vec2(X * 5.0 + uS, uT * 1.6))) * (.5 + .5 * nn(vec2(X * 14.0 + uS, uT * 3.4))) * smoothstep(fr + .02, fr - .14, x) * smoothstep(bk - .3, bk + .02, x + .02) * smoothstep(0.0, .08, x) * smoothstep(1.0, .8, x);
+        float n = nn(vec2(X * 9.0 + uS, y * 1.4 - uT * 5.5)) * .6 + nn(vec2(X * 21.0, y * 2.8 - uT * 10.0)) * .4, e = y / max(ht, .002), a = smoothstep(1.05, .3, e + (n - .5) * .9) * smoothstep(.02, .1, ht) * (1.0 - fo);
+        vec3 r = mix(uC * .8, vec3(1.05, .36, .11), smoothstep(.55, .0, e + (n - .5) * .5)); gl_FragColor = vec4(r * a * .95, a * .42); }`, { uS: { value: Math.random() * 90 }, uL: { value: L } }); m.uniforms.uC.value.set(col);
+      const g = new THREE.PlaneGeometry(L, h * kh); g.translate(L / 2, h * kh / 2, 0); if (dir < 0) g.rotateY(Math.PI); g.translate(0, 0, dz); const M = new THREE.Mesh(g, m); M.frustumCulled = false; M.renderOrder = 6; G.add(M);
+    }
+    G.geometry = { dispose: () => G.children.forEach(c => { c.geometry.dispose(); c.material.dispose(); }) }; G.material = { dispose() {} };
+    this.push(G, o.ttl || .9, k => { for (const c of G.children) c.material.uniforms.uK.value = k; });
+  }
+  // 몸을 감고 오르는 강기: 위로 벌어지는 원통에 나선 띠 두 줄. 앞쪽 면은 옅게 해 인물이 비친다
+  coil(p, col, o = {}) {
+    const r = o.r || .5, h = o.h || 1.6, m = this.mk(`uniform float uS, uL; void main(){ float a = vU.x * 6.2832, y = vU.y, up = 1.0 - pow(1.0 - min(1.0, uK * 2.2), 2.0), fo = smoothstep(.5, 1.0, uK); vec2 q = vec2(cos(a), sin(a)); float n = nn(q * 2.4 + vec2(uS, y * 4.0 - uT * 3.0)) * .6 + nn(q * 6.0 + vec2(y * 9.0 - uT * 6.0, uS)) * .4;
+      float b = abs(fract(vU.x * 2.0 - y * 1.5 * uL + uT * 1.1 * uL + (n - .5) * .16) - .5) * 2.0, w = .16 + .3 * n, k = smoothstep(w + .34, w - .1, b) * smoothstep(up, up - .3, y + (n - .5) * .3) * smoothstep(0.0, .1, y) * smoothstep(1.0, .45, y) * smoothstep(.16 + fo * .6, .42 + fo * .6, n) * (1.0 - fo * fo);
+      vec3 c = mix(uC * .85, vec3(1.05, .34, .12), smoothstep(.3, .0, b) * smoothstep(.4, .7, n)); float f = gl_FrontFacing ? .55 : 1.0; gl_FragColor = vec4(c * k * f, k * .3 * f); }`, { uS: { value: Math.random() * 90 }, uL: { value: o.turn || 1 } }); m.uniforms.uC.value.set(col);
+    const g = new THREE.CylinderGeometry(r * 1.45, r, h, 48, 1, true); g.translate(0, h / 2, 0); const M = new THREE.Mesh(g, m); M.position.copy(p); this.push(M, o.ttl || 1.2, k => { m.uniforms.uK.value = k; });
+  }
+  warm(cam) { const n = this.items.length, O = new THREE.Vector3(0, -9, 0), Q = new THREE.Vector3(1, -9, 0); this.wind(0, 1, -9, 0, { n: 1 }); this.lance(O, Q, 0); this.pillar(O, 0); this.dome(O, 0); this.splash(O); this.rift(O, 1, 0); this.coil(O, 0); return () => { this.items.splice(n).forEach(it => this.kill(it)); }; }
   clear() { this.items.forEach(it => this.kill(it)); this.items.length = 0; }
 }
