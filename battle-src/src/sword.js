@@ -118,7 +118,7 @@ function cordGrip(z0, z1, base) {
 }
 const lathe = (prof, n = 28) => { const g = new THREE.LatheGeometry(new THREE.SplineCurve(prof.map(p => new THREE.Vector2(p[0], p[1]))).getPoints(prof.length * 5).map(p => { p.x = Math.max(0, p.x); return p; }), n); g.rotateX(Math.PI / 2); g.scale(.88, 1, 1); return g; };   // 옆모습을 부드럽게 돌려 깎은 쇠붙이
 
-// c: { kind:'jian'|'dao', len, w, blade, guard, grip, tassel, ink, fine }
+// c: { kind:'jian'|'dao', len, w, blade, guard, grip, tassel, ink, fine: 가는 칼막이와 정교한 자루, fit: 자루만 }
 export function makeSword(c = {}) {
   if (c.kind === 'branch') return plumBranch(c);
   const kind = c.kind || 'jian', len = c.len || 0.46, w = c.w || (kind === 'dao' ? 0.036 : 0.026), L = len + 0.045;
@@ -167,10 +167,13 @@ export function makeSword(c = {}) {
   // 손잡이: 타원 기둥에 끈 무늬, 양 끝에 쇠 테
   const fm = new THREE.MeshPhongMaterial({ color: mix(guardC, plain ? BR : 0xd8b060, 0.4), shininess: plain ? 40 : 80, specular: SP });
   let pommel; const anchor = new THREE.Object3D();
-  if (c.fine) {
+  if (c.fine || c.fit) {
     const hg = cordGrip(-.0385, .0305, gripC); sw.add(new THREE.Mesh(hg, new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 22, specular: 0x4a3a36 })), outline(hg, .0008));
     const col = lathe([[.0084, 0], [.0103, .0008], [.0106, .0024], [.0098, .0040], [.0080, .0046]]); for (const z of [-.0402, .0278]) { const r = new THREE.Mesh(col, fm); r.position.z = z; sw.add(r); }
-    const pg = lathe([[.0074, 0], [.0090, .0014], [.0101, .0046], [.0097, .0080], [.0072, .0108], [.0030, .0121], [0, .0123]]); pommel = new THREE.Mesh(pg, fm); pommel.position.z = .0318; const po = outline(pg, .0009); po.position.copy(pommel.position); sw.add(pommel, po); anchor.position.z = .0448; sw.add(anchor);
+    if (kind === 'dao') { pommel = new THREE.Mesh(new THREE.TorusGeometry(.0125, .0030, 12, 32), fm); pommel.rotation.y = Math.PI / 2; pommel.position.z = .0460; sw.add(pommel); anchor.position.z = .0590; }
+    else {
+    const pg = lathe([[.0074, 0], [.0090, .0014], [.0101, .0046], [.0097, .0080], [.0072, .0108], [.0030, .0121], [0, .0123]]); pommel = new THREE.Mesh(pg, fm); pommel.position.z = .0318; const po = outline(pg, .0009); po.position.copy(pommel.position); sw.add(pommel, po); anchor.position.z = .0448; }
+    sw.add(anchor);
   } else {
   const gl = 0.105, hg = new THREE.CylinderGeometry(0.0098, 0.0108, gl, 14, 1); hg.rotateX(Math.PI / 2); hg.scale(0.82, 1, 1);
   const hilt = new THREE.Mesh(hg, new THREE.MeshPhongMaterial({ map: wrapTexture(gripC, mix(gripC, 0x000000, 0.45)), shininess: 12 }));

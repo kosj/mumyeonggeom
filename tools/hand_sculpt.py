@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""무진의 두 손을 새로 조각해 모델에 끼운다(한 번 쓰는 도구): python3 tools/hand_sculpt.py [--try 폴더]
+"""네 인물의 두 손을 새로 조각해 모델에 끼운다(한 번 쓰는 도구): python3 tools/hand_sculpt.py mj|bh|ng|mask [--try 폴더]
 원본 모델에는 손가락 뼈가 없어, 펴진 손을 게임이 억지로 접어 칼을 쥐었다(엄지가 뻗고 손가락이 자루를 뚫었다).
 오른손은 자루를 감아쥔 손, 왼손은 가볍게 쥔 빈손을 거리 함수로 빚어 삼각형으로 바꾸고, 손목 아래의 옛 손과 너덜거리던 붉은 끈을 떼어 낸 자리에 붙인다.
 오른손목은 새끼 쪽으로 32도 꺾고 자루는 손바닥을 25도 가로지른다. 둘을 더하면 예전 각도(57도)라 칼끝이 향하는 곳은 그대로다.
@@ -11,9 +11,11 @@ from PIL import Image
 from scipy.optimize import least_squares
 from skimage.measure import marching_cubes
 import fast_simplification as fs
-R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); SRC = R + '/battle-src/b3d_src/mj.json'; TEX = R + '/b3d/mj.webp'
+R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); WHO = next((a for a in sys.argv[1:] if a in ('mj', 'bh', 'ng', 'mask')), 'mj'); SRC = os.environ.get('HS_SRC', f'{R}/battle-src/b3d_src/{WHO}.json'); TEX = os.environ.get('HS_TEX', f'{R}/b3d/{WHO}.webp')
+# 손 크기, 살색, 소매를 자르는 자리(|x|), 손목 무게가 넘어가는 구간, 칼막이 안쪽 면까지(자루 좌표, 1/1000), 끈·옷단의 색
+K, SKIN, CUT, HW, SEAT, TRIM = {'mj': (1., (214, 190, 175), .3722, None, 38, (164, 26, 24)), 'bh': (.95, (226, 207, 193), .3915, (.355, .385), 38, (204, 160, 82)), 'ng': (.98, (192, 151, 131), .3965, (.372, .405), 45, (132, 100, 56)), 'mask': (1.02, (198, 173, 160), .3960, (.377, .415), 38, (38, 36, 42))}[WHO]
 TILT, DEV = 1.0, np.radians(32); TAU = TILT - DEV            # 예전 자루 각, 손목을 꺾는 각, 손바닥을 가로지르는 각
-HE = np.array([9.0, 7.8])                                     # 자루 단면의 반지름(손끝 쪽, 손등 쪽)
+HE = np.array([9.0, 7.8]) / K                                     # 자루 단면의 반지름(손끝 쪽, 손등 쪽)
 V = lambda *a: np.array(a, float); unit = lambda v: v / np.linalg.norm(v)
 
 
@@ -121,7 +123,7 @@ def mesh(grip, wrist, tris):
 
 # ── 모델에 끼우기 ──
 def frames(d):   # 게임이 쓰던 손 좌표(손끝·손등·엄지 쪽, 모델 좌표)와 손목 뼈의 자리
-    g = json.load(open(R + '/tools/hand_frame.json')); return {k: {q: np.array(w) for q, w in v.items()} for k, v in g.items()}
+    g = json.load(open(R + '/tools/hand_frame.json')); return {k: {q: np.array(w) for q, w in v.items()} for k, v in g[WHO].items()}
 
 
 def ring(c, ry, rz, tube, x, sgn, turns=((-1.5, 0.), (1.5, .5)), n=44, m=8):   # 손목에 두 번 감은 붉은 끈과 매듭
@@ -139,6 +141,14 @@ def ring(c, ry, rz, tube, x, sgn, turns=((-1.5, 0.), (1.5, .5)), n=44, m=8):   #
     v, f, N = np.concatenate(Vv), np.array(Ff), np.concatenate(Nn); fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); bad = (fn * N[f[:, 0]]).sum(1) < 0; f[bad] = f[bad][:, ::-1]; return v, f, N, np.concatenate(Oo)
 
 
+def band(rim, s, n=48, m=8):   # 자른 둘레를 따라 두른 옷단: 잘린 점들의 각도별 반지름을 고르게 펴서 납작한 띠로 만든다
+    c = (rim.min(0) + rim.max(0)) / 2; a = np.arctan2(rim[:, 1] - c[1], rim[:, 2] - c[2]); R0 = np.hypot(rim[:, 1] - c[1], rim[:, 2] - c[2]); th = np.arange(n) / n * 2 * np.pi - np.pi; rr = np.array([np.average(R0, weights=np.exp(-(np.angle(np.exp(1j * (a - t))) / .22) ** 2) * np.exp((R0 - R0.max()) / .004) + 1e-9) for t in th]); rr = np.convolve(np.r_[rr[-3:], rr, rr[:3]], np.ones(5) / 5, 'same')[3:-3]
+    u = np.stack([np.zeros(n), np.sin(th), np.cos(th)], 1); C = np.array([s * (CUT - .0008), c[1], c[2]]) + u * rr[:, None]; f = np.arange(m) / m * 2 * np.pi; N = u[:, None] * np.cos(f)[None, :, None] + V(s, 0, 0)[None, None] * np.sin(f)[None, :, None]; v = C[:, None] + u[:, None] * (np.cos(f) * .0011 + .0004)[None, :, None] + V(s, 0, 0)[None, None] * (np.sin(f) * .0030)[None, :, None]; F = []
+    for i in range(n):
+        for j in range(m): q, w, e, z = i * m + j, i * m + (j + 1) % m, (i + 1) % n * m + j, (i + 1) % n * m + (j + 1) % m; F += [[q, e, w], [w, e, z]]
+    v, F, N = v.reshape(-1, 3), np.array(F), N.reshape(-1, 3); fn = np.cross(v[F[:, 1]] - v[F[:, 0]], v[F[:, 2]] - v[F[:, 0]]); bad = (fn * N[F[:, 0]]).sum(1) < 0; F[bad] = F[bad][:, ::-1]; return v, F, N, np.tile(.12 + .5 * np.abs(np.sin(f)) ** 3, n)
+
+
 def freecell(uv, idx, size, need):   # 텍스처에서 아무 면도 쓰지 않는 네모 칸
     from PIL import ImageDraw
     k = 3072; im = Image.new('L', (k, k)); dr = ImageDraw.Draw(im); q = uv * k
@@ -150,21 +160,36 @@ def main(out_json, out_tex):
     d = json.load(open(SRC)); assert 'grip' not in d, '이미 끼웠다'; g = lambda t, k: np.frombuffer(base64.b64decode(d[k]), t).copy(); mn, mx = np.array(d['min']), np.array(d['max']); names = d['names']
     P = g('<u2', 'pos').reshape(-1, 3) / 65535 * (mx - mn) + mn; UV = g('<u2', 'uv').reshape(-1, 2) / 65535; JO = g('u1', 'jo').reshape(-1, 4); WE = g('u1', 'we').reshape(-1, 4); N = g('i1', 'nor').reshape(-1, 3) / 127; CL = g('u1', 'cloth').reshape(-1, 3); I = g('<u4' if d['idx32'] else '<u2', 'idx').reshape(-1, 3).astype(int)
     w = lambda n: ((JO == names.index(n)) * WE.astype(int)).sum(1) / 255; ax = np.abs(P[:, 0]); arm = w('RightHand') + w('LeftHand') + w('RightForeArm') + w('LeftForeArm') > .5
-    gone = arm & ((ax > .3722) | ((ax > .345) & ((P[:, 1] < .7605) | (P[:, 2] < -.0385)))); keep = ~gone[I].any(1); print('떼어 낸 면', (~keep).sum()); I = I[keep]
-    T = np.asarray(Image.open(TEX).convert('RGB')).copy(); size = T.shape[0]; CW, CH = 84, 78; cx, cy = freecell(UV, I, size, (CW, CH)); FR = frames(d); add = []
+    T = np.asarray(Image.open(TEX).convert('RGB')).copy(); size = T.shape[0]
+    if WHO == 'mj': gone = arm & ((ax > CUT) | ((ax > .345) & ((P[:, 1] < .7605) | (P[:, 2] < -.0385))))
+    else:   # 소매를 손목 둘레의 평면으로 깨끗이 자른다: 걸친 면은 잘라 새 정점을 만든다
+        o = frames(d)['Left']['o']; yw = .0215 if WHO == 'ng' else .034; near = (np.abs(P[:, 1] - o[1]) < yw) & (np.abs(P[:, 2] - o[2]) < .042); out = near & (ax > CUT); far = (w('RightHand') + w('LeftHand') > .5) & (ax > CUT + .012) & (P[:, 1] > (.7595 if WHO == 'ng' else .745)); out |= far; nout = out[I].sum(1); cross = I[(nout > 0) & (nout < 3) & near[I].all(1)]; NEW = [[], [], [], [], [], []]; TR = []; rim = {-1: [], 1: []}; base = len(P); memo = {}
+
+        def cutv(a, b):   # a 안쪽, b 바깥쪽
+            q = (a, b)
+            if q not in memo: t = (CUT - ax[a]) / max(1e-9, ax[b] - ax[a]); memo[q] = base + len(NEW[0]); [NEW[n].append(v) for n, v in enumerate((P[a] + (P[b] - P[a]) * t, UV[a] + (UV[b] - UV[a]) * t, N[a], JO[a], WE[a], CL[a]))]; rim[1 if P[a, 0] > 0 else -1].append(NEW[0][-1])
+            return memo[q]
+        for t in cross:
+            poly = []
+            for a, b in zip(t, np.roll(t, -1)):
+                if not out[a]: poly.append(a)
+                if out[a] != out[b]: poly.append(cutv(a, b) if out[b] else cutv(b, a))
+            TR += [[poly[0], poly[n], poly[n + 1]] for n in range(1, len(poly) - 1)]
+        gone = np.concatenate([out, np.zeros(len(NEW[0]), bool)]); P, UV, N, JO, WE, CL = [np.concatenate([a, np.array(b, a.dtype)]) for a, b in zip((P, UV, N, JO, WE, CL), NEW)]; I = np.concatenate([I, np.array(TR)])
+    keep = ~gone[I].any(1); print('떼어 낸 면', (~keep).sum()); I = I[keep]; CW, CH = 84, 78; cx, cy = freecell(UV, I, size, (CW, CH)); FR = frames(d); add = []
     for side, s in (('Right', -1), ('Left', 1)):
         F = FR[side]; f, u, t = F['f'], F['d'], F['t']; dv = DEV if side == 'Right' else 0; f2 = f * np.cos(dv) - t * np.sin(dv); t2 = t * np.cos(dv) + f * np.sin(dv); M = np.stack([f2, u, t2]); o = F['o']
-        v, fc, n, ao, nl, rd = mesh(side == 'Right', M @ V(s, 0, 0), 7000); v = v / 1000 @ M + o; n = n @ M; fn = np.cross(v[fc[:, 1]] - v[fc[:, 0]], v[fc[:, 2]] - v[fc[:, 0]])
+        v, fc, n, ao, nl, rd = mesh(side == 'Right', M @ V(s, 0, 0), 7000); v = v * K / 1000 @ M + o; n = n @ M; fn = np.cross(v[fc[:, 1]] - v[fc[:, 0]], v[fc[:, 2]] - v[fc[:, 0]])
         if ((fn * n[fc[:, 0]]).sum(1) > 0).mean() < .5: fc = fc[:, ::-1]
-        hw = np.interp(np.abs(v[:, 0]), [.350, .355, .360, .365, .370, .375, .380], [.15, .25, .48, .62, .76, .90, 1]); vv = np.where(nl > 0, .5 * rd * (1 - nl) + nl, .5 * rd); uv = np.stack([cx + 9 + 66 * np.clip(ao * 1.25, 0, 1), cy + 8 + 42 * vv], 1) / size; add.append((v, fc, n, uv, hw, side))
-        c = ring((.7785, -.0142), .0148, .0211, .0019, s * .3712, s); q = np.stack([cx + 9 + 66 * c[3], np.full(len(c[0]), cy + 68.)], 1) / size
-        hw = np.full(len(c[0]), .80); add.append((c[0], c[1], c[2], q, hw, side))
+        hw = np.interp(np.abs(v[:, 0]), [.350, .355, .360, .365, .370, .375, .380], [.15, .25, .48, .62, .76, .90, 1]) if HW is None else np.clip((np.abs(v[:, 0]) - HW[0]) / (HW[1] - HW[0]), 0, 1); vv = np.where(nl > 0, .5 * rd * (1 - nl) + nl, .5 * rd); uv = np.stack([cx + 9 + 66 * np.clip(ao * 1.25, 0, 1), cy + 8 + 42 * vv], 1) / size; add.append((v, fc, n, uv, hw, side))
+        if WHO == 'mj': c = ring((.7785, -.0142), .0148, .0211, .0019, s * .3712, s); q = np.stack([cx + 9 + 66 * c[3], np.full(len(c[0]), cy + 68.)], 1) / size; hw = np.full(len(c[0]), .80); add.append((c[0], c[1], c[2], q, hw, side))
+        else: c = band(np.array(rim[s]), s); q = np.stack([cx + 9 + 66 * c[3], np.full(len(c[0]), cy + 68.)], 1) / size; hw = np.full(len(c[0]), np.clip((CUT - HW[0]) / (HW[1] - HW[0]), 0, 1)); add.append((c[0], c[1], c[2], q, hw, side))
         if side == 'Right':
-            C = V(HX, HY, 0) + HB * -4.; pos = C / 1000 @ M + o; ib = np.array(d['ibm'][names.index('RightHand') * 16:][:16]).reshape(4, 4).T; loc = lambda a: (ib[:3, :3] @ a).round(6).tolist()
+            C = (V(HX, HY, 0) * K + HB * (33.6 * K - SEAT + .4)); pos = C / 1000 @ M + o; ib = np.array(d['ibm'][names.index('RightHand') * 16:][:16]).reshape(4, 4).T; loc = lambda a: (ib[:3, :3] @ a).round(6).tolist()
             d['grip'] = dict(c=(ib[:3, :3] @ pos + ib[:3, 3]).round(6).tolist(), f=loc(f2), d=loc(u), t=loc(t2), tilt=round(TAU, 5))
     # 눈금판: 가로 = 그늘, 세로 = 맨살 → 붉은 기 → 손톱. 아래 띠는 붉은 끈
-    X, Y = np.meshgrid(np.arange(CW), np.arange(CH)); a = np.clip((X - 9) / 66, 0, 1)[..., None]; b = np.clip((Y - 8) / 42, 0, 1)[..., None]; col = np.array([214, 190, 175.]) * (1 - np.array([.42, .57, .60]) * a); red = np.clip(b * 2, 0, 1); col = col * (1 - np.array([.0, .10, .10]) * red); k = np.clip(b * 2 - 1, 0, 1); col = col * (1 - k) + np.array([226, 196, 186.]) * (1 - .35 * a) * k
-    cord = np.array([164, 26, 24.]) * (1 - .72 * a); col = np.where(Y[..., None] > 59, cord, col); T[cy:cy + CH, cx:cx + CW] = col.clip(0, 255).round()
+    X, Y = np.meshgrid(np.arange(CW), np.arange(CH)); a = np.clip((X - 9) / 66, 0, 1)[..., None]; b = np.clip((Y - 8) / 42, 0, 1)[..., None]; col = np.array(SKIN, float) * (1 - np.array([.42, .57, .60]) * a); red = np.clip(b * 2, 0, 1); col = col * (1 - np.array([.0, .10, .10]) * red); k = np.clip(b * 2 - 1, 0, 1); col = col * (1 - k) + np.clip(np.array(SKIN) * [1.055, 1.03, 1.06], 0, 255) * (1 - .35 * a) * k
+    cord = np.array(TRIM, float) * (1 - .72 * a); col = np.where(Y[..., None] > 59, cord, col); T[cy:cy + CH, cx:cx + CW] = col.clip(0, 255).round()
     used = np.unique(I); mp = np.full(len(P), -1); mp[used] = np.arange(len(used)); P, UV, JO, WE, N, CL = [z[used] for z in (P, UV, JO, WE, N, CL)]; I = mp[I]
     for v, fc, n, uv, hw, side in add:
         k = len(P); j = np.zeros((len(v), 4), np.uint8); j[:, 0] = names.index(side + 'Hand'); j[:, 1] = names.index(side + 'ForeArm'); e = np.zeros((len(v), 4), np.uint8); e[:, 0] = np.round(hw * 255); e[:, 1] = 255 - e[:, 0]
@@ -176,5 +201,5 @@ def main(out_json, out_tex):
 
 if __name__ == '__main__':
     if '--mesh' in sys.argv: L = 'left' in sys.argv; v, f, N, o, nl, rd = mesh(not L, unit(V(.98, .2, 0)) if L else unit(V(np.cos(DEV) * .97, .2, np.sin(DEV) * .97)), 7000); np.savez(sys.argv[-1], v=v, f=f, N=N, o=o, nl=nl, rd=rd)
-    elif '--try' in sys.argv: q = sys.argv[-1]; os.makedirs(q, exist_ok=True); main(q + '/mj.json', q + '/mj.webp')
+    elif '--try' in sys.argv: q = sys.argv[-1]; os.makedirs(q, exist_ok=True); main(f'{q}/{WHO}.json', f'{q}/{WHO}.webp')
     else: main(SRC, TEX)
