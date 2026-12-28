@@ -47,7 +47,7 @@ GitHub Pages(Settings → Pages → `main` / 루트)를 켜면 저장소 그대�
 | `audio/` | 배경음·효과음·음성(`v_lNN`, `v_lNN_en`: 주요 대사. 목소리·태그·생성 기록은 `tools/voice_lines.json`) |
 | `b3d/` | 3D 모델 4개(무진·백리현·남궁혁·흑의인)와 모션, 전투장 바닥 그림(`floor_*`), 양옆 배경(`side_*`), 표정 덧그림(`face_*`: 화남·놀람·눈감음·평상시): meshoptimizer로 압축한 바이트를 base64로 담은 JSON(모델 하나 1.2MB → 0.58MB, gzip 0.42MB) + WebP 텍스처 |
 | `battle-src/` | 3D 전투 소스와 도구(아래) |
-| `itch/` | itch.io 페이지에 쓸 표지·배너·캡처, 붙일 글(`PAGE.md`), 올리는 순서(`UPLOAD.md`) |
+| `itch/` | itch.io 페이지에 쓸 표지·배너·배경·캡처, 붙일 글(`PAGE.md`), 올리는 순서(`UPLOAD.md`) |
 
 ## 고치고 다시 만들기
 
@@ -122,6 +122,7 @@ python3 tools/pack_itch.py                                                # buil
 python3 tools/itch_check.py build/the-nameless-sword-itch.zip qa_itch      # itch.io처럼 다른 주소의 틀 안에서 열어 본다
 python3 tools/make_itch_art.py                                            # 표지·배너·화면 캡처를 다시 만든다
 python3 tools/make_itch_motion.py                                         # 움직이는 배너와 표지(GIF, 움직이는 PNG)를 다시 만든다
+python3 tools/make_itch_bg.py                                             # 페이지 전체 배경(달밤의 산수)을 다시 그린다
 ```
 
 올리는 순서와 페이지 설정은 `itch/UPLOAD.md`, 붙일 글은 `itch/PAGE.md`에 있다.
