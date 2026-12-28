@@ -287,7 +287,7 @@ export const SCRIPTS = {
     // 서로 자리를 바꿔 다시 마주 선다
     b.toIdle(a, .3); await b.wait(.25);
     // 마지막 한 수: 맹주가 내공을 끌어모으고, 무진은 숨 한 번을 기다린다
-    { const m = (X(a) + X(e)) / 2 * .4, s = Math.sign(X(a) - X(e)) || 1; a.face = -s; e.face = s; a.aim = e.aim = 0; b.warp(a, m + s * 1.05); b.warp(e, m - s * 1.05); a.play('idleG', 0); e.play('idleC', 0); }   // 돌아서는 순간은 얼굴 컷 뒤에 숨긴다
+    { const m = (X(a) + X(e)) / 2 * .4, s = Math.sign(X(a) - X(e)) || 1; a.face = -s; e.face = s; a.aim = e.aim = 0; b.warp(a, m + s * 1.05); b.warp(e, m - s * 1.05); a.play('idleG', 0); e.play('idleC', 0); a.update(0); e.update(0); }   // 돌아서는 순간은 얼굴 컷 뒤에 숨긴다. 자세를 먼저 셈해야 얼굴 자리가 맞는다(세로에서 빈 하늘이 잡혔다)
     glowUp(b, e, 1.25); b.frame('faceB', { k: 1.2, cut: true, w: .6, hgt: .56 }); b.caption('맹주가 이 갑자의 내공을 남김없이 끌어올린다.', 2.6); e.play('charge', 0.2, 0.9); e.gather = true; e.express(0, 3, .9); b.stage.gust += 1.5; await b.real(1.1);
     b.frame('wide', { k: 2, cut: true, zoom: 1.12, pitch: -.06 }); for (let i = 0; i < 6; i++) b.after(i * .16, () => { if (b.dead) return; const s = i % 2 ? 1 : -1; if (i < 2) b.flows.coil(V(X(e), 0, e.z), RED, { r: .40 + i * .2, h: 1.75 - i * .5, ttl: 1.35, turn: 1 }); else b.flows.rift(V(X(e) + s * .3, 0, -.25 - R() * .4), s, RED, { len: 1.1 + R() * .5, h: .3 + R() * .14, ttl: 1 }); b.crack(X(e) + s * .3 * i, -.1, 1.3); b.shake(.03 + i * .008); b.sfx('thud'); }); await b.real(1.5);
     b.flows.drop(); const ex = e.x; b.warp(e, ex + e.face * -1.5); b.frame('hero', { k: 2.5, cut: true, yaw: .35 * a.face }); a.play('focus', 0.3); await b.breath({ dur: 2.0, text: '눈 속에 이름은 없다. 다 내쉰다.' });

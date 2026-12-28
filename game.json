@@ -1182,7 +1182,7 @@
    "img": "endC",
    "alt": {
     "if": "love<3",
-    "img": "hut_wood"
+    "img": "hall_sword"
    },
    "fx": "petal",
    "bgm": "ending",

@@ -139,6 +139,7 @@ function torsoOf(m, pos, cw, headK) {
   // 등 쪽 두께는 묶인 자세에서 머리카락이 얹혀 있던 깊이로 잡는다: 몸 표면만 재면 고개를 젖힐 때 어깨뼈 위의 머리가 옷 속에 묻히고 아래쪽만 덩어리로 튀어나왔다
   { const H = R.map(() => [0, 0, 0]), hz = at('Head').z; for (let i = 0; i < m.n; i++) { if (cw[i * 3 + 1] <= .002 || pos[i * 3 + 2] > hz) continue; d.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]).sub(A); const t = d.dot(ax) / L; if (t < -.15 || t > 1.1) continue; d.addScaledVector(ax, -t * L); const q = H[Math.max(0, Math.min(5, Math.round(t * 5)))]; if (Math.abs(d.x) < .05) { q[0] -= d.z; q[1]++; } q[2] = Math.max(q[2], Math.abs(d.x)); }
     R.forEach((q, i) => { const h = H[i]; if (h[1] > 30) { q[0] = Math.max(q[0], h[0] / h[1] * .86); q[2] = Math.max(q[2], h[2] * .92); } }); }
+  for (const i of [5, 4]) R[i][0] = Math.max(R[i][0], R[i - 1][0] * (i === 5 ? .84 : 1) + (i === 5 ? .016 : .012));   // 어깨뼈 사이: 등을 둥글게 숙이면 이 높이의 옷이 가장 많이 나온다. 여기만 얇게 잡혀 머리가 옷 속에 묻혔다가 아래에서 다시 나왔다
   R.forEach((q, i) => o.uTr.value[i].set(q[0] || .07, q[1] || .07, Math.max(.06, q[2]))); o.uTz.value = at('Head').z; o.ib = ib('Spine2'); o.ih = ib('Head'); o.on = true; return o;
 }
 // 같은 자리에 있는 정점(UV 이음매)의 법선을 평균 낸다: 뒤집은 껍질이 이음매마다 벌어져 윤곽선이 끊기던 것을 막는다
@@ -274,7 +275,7 @@ export class Fighter {
     if (!G) {
       if (this.ghosts.length >= 7) return;
       const mt = new THREE.MeshBasicMaterial({ color: this.ghostCol, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
-      mt.onBeforeCompile = q => { q.vertexShader = 'varying vec3 vGN, vGV;\n' + q.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vGN = normalize(normalMatrix * objectNormal); vGV = -mvPosition.xyz;'); q.fragmentShader = 'varying vec3 vGN, vGV;\n' + q.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.a *= .25 + 2.4 * pow(1.0 - abs(dot(normalize(vGN), normalize(vGV))), 1.6);'); };   // 가장자리만 빛나는 잔상
+      mt.onBeforeCompile = q => { q.vertexShader = 'varying vec3 vGN, vGV;\n' + q.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vGN = normalize(normalMatrix * objectNormal); vGV = -mvPosition.xyz; { vec4 gz = projectionMatrix * vec4(mvPosition.xy, mvPosition.z - .24, 1.0); gl_Position.z = gz.z / gz.w * gl_Position.w; }'); q.fragmentShader = 'varying vec3 vGN, vGV;\n' + q.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.a *= .25 + 2.4 * pow(1.0 - abs(dot(normalize(vGN), normalize(vGV))), 1.6);'); };   // 가장자리만 빛나는 잔상. 깊이만 조금 뒤로 물려 지금 몸 위에는 겹쳐 칠하지 않는다(머리카락에 누런 얼룩이 졌다)
       const sk = new THREE.Skeleton(this.skeleton.bones, this.ghostInv); sk.update = () => {}; sk.computeBoneTexture();
       const me = new THREE.SkinnedMesh(this.outline.geometry, mt); me.bind(sk, new THREE.Matrix4()); me.bindMode = 'detached'; me.frustumCulled = false; me.matrixAutoUpdate = false; me.renderOrder = -1;
       G = { me, sk, t: 1, ttl: 0 }; this.ghosts.push(G); scene.add(me);
@@ -318,7 +319,7 @@ export class Fighter {
     const prevA = this.cur, T = fade > 0 && prevA && this.chan ? Math.max(Math.min(0.42, Math.max(0.1, fade * 1.6)), fade >= .12 ? low * .52 : 0) : 0;
     if (prevA && prevA !== a) prevA.stop();
     a.reset(); a.time = at; a.setEffectiveTimeScale(speed); a.setEffectiveWeight(1); a.play();
-    this.cur = a; this.curName = name; this.rmA = null; this.at0 = at;
+    this.cur = a; this.curName = name; this.rmA = null; this.at0 = at; this.hitCap = null;
     if (T && !this.sampling) this.inertialize(a, at, speed, T); else if (this.it) { this.it.T = 0; this.velOK = false; this.velN = 0; }
     return a;
   }
@@ -389,12 +390,12 @@ export class Fighter {
   snap(dir, k = 1) { this.sn = 0; this.snV = 17 * k; this.snD = dir; this.snT = 0; this.twV = dir * 5 * k; }   // 맞은 고개: 몸보다 먼저 꺾였다가 돌아온다
   kick(v) { this.kv += v; } tip_(v) { this.tiltV += v; }
   // 표정: 0 화남(이 악묾) 1 놀람 2 눈감음. sec 동안 짓다가 스르르 푼다
-  express(n, sec = .8, w = 1) { this.exT.n = n; this.exT.t = sec; this.exT.w = w; }
+  express(n, sec = .8, w = 1) { if (n !== 2) this.blink = Math.max(this.blink, .9); this.exT.n = n; this.exT.t = sec; this.exT.w = w; }
   update(dt) {
     this.lean.position.y = this.lean.position.z = 0; if (this.kn !== this.knT) this.kn += Math.max(-dt / this.knD, Math.min(dt / this.knD, this.knT - this.kn));
-    { const E = this.ex.value, T = this.exT, on = T.t > 0; const lt = this.lt === undefined ? dt : this.lt; T.t -= lt; this.blink -= lt; if (this.blink < -.13) this.blink = 1.6 + Math.random() * 3.4; const bl = this.blink < 0 && !(on && T.n !== 0) ? 1 : 0;
+    { const E = this.ex.value, T = this.exT, on = T.t > 0; const lt = this.lt === undefined ? dt : this.lt; T.t -= lt; this.blink -= lt; if (this.blink < -.13) this.blink = 1.6 + Math.random() * 3.4; const bl = this.blink < 0 && !on ? 1 : 0;
       const go = (v, a, k) => v + (a - v) * (1 - Math.exp(-lt * k)); E.x = go(E.x, on && T.n === 0 ? T.w : 0, on ? 22 : 7); E.y = go(E.y, on && T.n === 1 ? T.w : 0, on ? 26 : 6); E.z = go(E.z, Math.max(bl, on && T.n === 2 ? T.w : 0), bl || on ? 34 : 24); }
-    this.mixer.update(dt);
+    this.mixer.update(dt); if (this.hitCap && !this.sampling && this.curName === this.hitCap[0] && this.cur.time > this.hitCap[1]) { this.cur.time = this.hitCap[1]; this.mixer.update(0); }
     // 모션 데이터가 고개를 숙인 채라 얼굴이 가려진다: 목과 머리를 조금 들어 준다. 전환 오프셋과 함께 pose()가 매번 새로 만든다
     if (this.chan) this.pose(dt);
     { const w = 8.5, n = Math.max(1, Math.ceil(dt / .012)), q = dt / n; for (let i = 0; i < n; i++) { this.sqV += (-w * w * this.sq - 2 * w * this.sqV) * q; this.sq += this.sqV * q; } }   // 받아 낸 무게: 무릎이 눌렸다 펴진다

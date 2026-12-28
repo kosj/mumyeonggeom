@@ -28,7 +28,7 @@ ART = {
 <div class="t" style="left:0;right:0;text-align:center;top:150px;font-size:92px">The Nameless Sword</div>'''),
 }
 # 화면 캡처: 이름, 원문 대사의 앞머리(대사·선택지) 또는 '전투:초'. 줄거리의 뒷부분이 드러나는 장면은 넣지 않는다
-SHOTS = [('1_river', '?설하 님은 누구를 보내신'), ('2_bamboo', 'bamboo:11.6'), ('3_prologue', '아버지:무진아. 숨을 세어라'), ('4_spar', 'spar:11.0'), ('5_breath', 'train:8.0'), ('6_snow', 'final:28.6')]
+SHOTS = [('1_river', '?설하 님은 누구를 보내신'), ('2_bamboo', 'bamboo:11.6'), ('3_prologue', '아버지:무진아. 숨을 세어라'), ('4_spar', 'spar:10.2'), ('5_breath', 'train:8.0'), ('6_snow', 'final:28.6')]
 
 
 def find(S, key):

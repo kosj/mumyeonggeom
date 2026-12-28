@@ -58,7 +58,7 @@ export class Stage {
         void main(){ vec2 p = vW.xz, cd = normalize(cameraPosition.xz + vec2(0.0, 1e-4)); float r = dot(p, cd) > 0.0 ? abs(p.x * cd.y - p.y * cd.x) : length(p), n = nn(p * 1.3) * .6 + nn(p * 3.7) * .4; vec3 c = texture2D(map, vec2(p.x, -p.y) / 7.0 + .5).rgb * uTint;
           c *= .93 + .16 * nn(p * .55 + 4.0);
           if (uRefl > 0.0) { vec3 v = normalize(vW - cameraPosition); vec3 q = vec3(v.x, -v.y, v.z); float k = max(.12, -q.z); vec2 uv = vec2(.5 + q.x / k / (2.0 * ${HALF}), 1.0 - uYh + q.y / k / ${TH}); float f = pow(1.0 - abs(v.y), 3.0); uv += (n - .5) * .03; vec3 rf = vec3(0.0); for (int i = -2; i <= 2; i++) rf += min(texture2D(plate, uv + vec2(0.0, float(i) * .05 + (n - .5) * .08), 4.6).rgb, vec3(.34)); c += rf * .2 * uRefl * f * (.55 + .9 * n); }   // 달이 동그란 얼룩으로 비치지 않게 세로로 길게 번진다
-          float g = uGlow.w * exp(-dot(vW - uGlow.xyz, vW - uGlow.xyz) * 1.6); c += uGlowC * g * (c + .12);
+          float g = uGlow.w * exp(-dot(vW - uGlow.xyz, vW - uGlow.xyz) * 1.6); c += uGlowC * g * (c + .12) * (1.0 - .74 * clamp(c, 0.0, 1.0));   /* 밝은 바닥은 이미 밝다: 무늬가 하얗게 타지 않게 */
           float a = 1.0 - smoothstep(uFar * .52, uFar, r + (n - .5) * 1.9); gl_FragColor = vec4(c, a); }` });
     const g = new THREE.CircleGeometry(A.far * 1.25, 48); g.rotateX(-Math.PI / 2); this.floor = new THREE.Mesh(g, m); this.floor.renderOrder = -10; this.group.add(this.floor);
     const sm = new THREE.ShadowMaterial({ color: new THREE.Color(...A.shadow), opacity: A.shA, depthWrite: false }); const sg = new THREE.PlaneGeometry(11, 9); sg.rotateX(-Math.PI / 2); this.sh = new THREE.Mesh(sg, sm); this.sh.position.y = .002; this.sh.receiveShadow = true; this.sh.renderOrder = -9; this.group.add(this.sh);

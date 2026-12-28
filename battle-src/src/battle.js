@@ -10,7 +10,7 @@ import { loader } from './assets.js';
 
 const BASE = 'b3d/';
 const CHAR = {
-  mj:  { model: 'mj', scale: 1.0,  idle: 'idleG', hem: 0.33, trail: 0x9fd8ff, locks: { at: [.005, .962, -.036], n: 20, len: .215, w: .0088, color: 0x3a3c4c, cord: 0xa8231c }, sword: { kind: 'jian', len: 0.44, blade: 0xd8e2ec, guard: 0x6c6c72, plain: true, grip: 0x3a1512, tassel: 0x2c4f7a } },   // 아버지의 수수한 검: 쇠 코등이, 쪽빛 수술
+  mj:  { model: 'mj', scale: 1.0,  idle: 'idleG', hem: 0.33, trail: 0x9fd8ff, locks: { at: [.005, .962, -.036], n: 20, len: .215, w: .0088, color: 0x2f3038, cord: 0xa8231c }, sword: { kind: 'jian', len: 0.44, blade: 0xd8e2ec, guard: 0x6c6c72, plain: true, grip: 0x3a1512, tassel: 0x2c4f7a } },   // 아버지의 수수한 검: 쇠 코등이, 쪽빛 수술
   bh:  { model: 'bh', scale: 1.05, gold: true, idle: 'idleH', trail: 0xffd98a, sword: { kind: 'jian', len: 0.5, blade: 0xf2ecde, guard: 0xc9a45c, grip: 0xece2cc, tassel: 0xf0e6d0 } },   // 금 장식에 흰 수술
   ng:  { model: 'ng', scale: 1.12, idle: 'idleC', dark: true, trail: 0xff3a1c, sword: { kind: 'dao', len: 0.56, w: 0.036, blade: 0xc9c2ba, guard: 0x8e1e14, grip: 0x221410, tassel: null }, aura: 0xff3a1c },   // 맹주의 넓은 도(외날, 살짝 휨). 검 동작을 맨손으로 하면 어색하다
   mask: { model: 'mask', scale: 1.0, edge: .55, idle: 'idleC', trail: 0x9a6bff, dark: true, sword: { kind: 'jian', len: 0.48, blade: 0x5b5668, guard: 0x2a2030, grip: 0x1a1420, tassel: 0x7a1420 } },   // 흑의인: 먹빛 검광
@@ -171,7 +171,7 @@ class Battle {
   shake(a) { if (!this.ctx.reduce) this.shakeAmp = Math.max(this.shakeAmp, a); }
   sfx(id) { try { this.ctx.sfx(id); } catch (e) {} }
   // ---- 카메라
-  shot(o, k) { this.track = null; this.began = true; Object.assign(this.camT, o); if (k) this.camK = k; if (o.cut) { this.cutAt = this.rt; Object.assign(this.camS, this.camT); } }
+  shot(o, k) { this.track = null; this.began = true; Object.assign(this.camT, o); if (k) this.camK = k; if (o.cut) { this.cutAt = this.rt; this.cutF = true; Object.assign(this.camS, this.camT); } }
   // 얼굴 컷: 선 자세로 먼저 바꾸고 자른다(전환 도중에 자르면 뒤통수나 숙인 머리가 잡혔다)
   face(f, o = {}) { if (f.frozen) f.frozen = false; f.play('stand', 0, 1, .6); f.aim = 0; f.meet = null; f.update(0); this.frame(f === this.fighters[1] ? 'faceB' : 'faceA', Object.assign({ cut: true }, o)); }
   frame(name, o = {}) {   // 미리 정한 구도. 세로 화면에서는 비스듬히 잡아 두 사람이 겹쳐 보이게 한다
@@ -398,7 +398,7 @@ class Battle {
       if (armed && !o.noArc) { await until(hits[i] - 0.26); this.arc(att, o.clip || 'slash', hits[i], r); }   // 검광: 휘두르기 시작부터 칼끝을 따라 자란다
       await until(hits[i] - 0.16); this.sfx('slash');   // 칼끝 꼬리(Trail)는 쓰지 않는다: 닿은 뒤 칼이 상대 몸을 지나가는 길까지 그려 상대 뒤 엉뚱한 곳에 색 기둥·V자가 찍혔다. 휘두른 길은 slash()의 검기가 닿는 순간까지 그린다
       if (o.aim && i === hits.length - 1) this.wait(Math.max(0, t0 + (hits[i] - .15) / sp - this.t)).then(() => { att.meet = { at: () => o.aim(), a: .15 / sp, b: .5, tip: true, lim: 1.5 }; }, () => {});   // 칼끝을 겨눈다(뻗어 나가는 빛과 칼날이 한 줄이 되게)
-      await until(hits[i]);
+      att.hitCap = [o.clip || 'slash', hits[i]]; await until(hits[i]); att.hitCap = null;   // 닿는 자세를 지나친 그림이 한 장 나갔다가 되돌아가지 않게, 닿는 순간에서 묶어 둔다
       // 닿는 자세는 한순간이라 프레임이 어긋나면 지나가 버린다: 동작 시각을 닿는 순간에 맞춘 뒤 멈춘다(히트스톱이 이 자세를 잡는다)
       if (att.curName === (o.clip || 'slash')) { att.cur.time = Math.min(hits[i], clip.duration); att.update(0); }
       att.rmK = last ? 0.55 : att.rmK; att.rmGap = def ? (r === 'hit' ? 0.62 : 0.85) : 0; if (o.fly) { this.dust(att, 16); this.crack(att.x + att.kx + att.face * .25, att.z, 1.25); this.bursts.add('ring', new THREE.Vector3(att.x + att.kx, 0.012, 0), { s0: 0.3, s1: 2.6, ttl: 0.45, color: att.conf.trail, glow: 1.2, a: 0.7 }); this.shake(0.05); this.sfx('thud'); }
@@ -407,7 +407,7 @@ class Battle {
       if (!def || r === 'air') { this.shake(0.012); }
       else if (r === 'hit') {
         const p = this.contact(att, def, 'hit');
-        { const L = big ? ['jolt', 'heavy', 'gut'] : ['reel', 'hit', 'jolt']; let h = o.hurt || (big && o.down ? 'fall' : L[(def.nHu = (def.nHu === undefined ? -1 : def.nHu) + 1) % 3]); if (!o.hurt && h === def.lastHu) h = L[++def.nHu % 3]; def.lastHu = h; def.play(h, 0.08, big ? (h === 'heavy' || h === 'fall' ? 1 : .95) : 1.25); } def.rmK = 1; this.punch(big ? 26 : 13); if (big && o.down) def.down = true;
+        { const L = big ? ['jolt', 'heavy', 'gut'] : ['reel', 'hit', 'jolt']; let h = o.hurt || (big && o.down ? 'fall' : L[(def.nHu = (def.nHu === undefined ? -1 : def.nHu) + 1) % 3]); if (!o.hurt && h === def.lastHu) h = L[++def.nHu % 3]; def.lastHu = h; def.play(h, 0.05, big ? (h === 'heavy' || h === 'fall' ? 1 : .95) : 1.25, .05); def.kx += att.face * (big ? .05 : .035); def.tilt += big ? .13 : .09;   /* 닿는 그 그림에서 이미 밀려 있게 */ const A = att.cur, nx = last ? 0 : hits[i + 1]; if (!o.fly && att.curName === (o.clip || 'slash')) { A.setEffectiveTimeScale(sp * .25); this.wait(.07).then(() => { if (att.cur !== A || A.paused) return; const left = nx ? t0 + nx / sp - this.t : 0; A.setEffectiveTimeScale(left > .05 ? Math.max(.1, (nx - A.time) / left) : sp); }, () => {}); }   /* 칼이 몸에 잠깐 걸린다 */ } def.rmK = 1; this.punch(big ? 26 : 13); if (big && o.down) def.down = true;
         def.kv += att.face * (big ? 5.6 : o.hurt ? 4.2 : 3.5); def.tiltV += big ? 3.2 : 1.8; def.snap(att.face, big ? 1 : .8);
         this.impact(p, { big, clip: o.clip, dome: !!o.finish, tint: att.conf.trail, dir: att.face, follow: def }); def.flash.value.w = big ? .4 : .25; def.express(1, big ? 1.5 : .9); if (def.conf.model === 'mask') def.flash.value.set(.4, .6, 1, def.flash.value.w * .55); else def.flash.value.set(1, 1, 1, def.flash.value.w); if (o.finish) this.impactCut(2); this.fxCheck(att, p, 'hit'); this.hitstop(o.finish ? 0.2 : big ? 0.13 : 0.07); if (big && !o.noslow) this.after(0.12, () => { if (this.scale === 1) this.slow(0.38, 0.32); }); this.shake(big ? 0.07 : 0.03); this.rollK += att.face * (big ? .05 : .02);
         this.sfx('hit'); if (big) { this.sfx('thud'); this.speed(true); this.after(0.26, () => this.speed(false)); }
@@ -518,7 +518,7 @@ class Battle {
     if (f.frozen) f.frozen = false; f.meet = null; f.aim = 0; this.shotSpec = null; const s = f.conf.scale, sgn = f.face, P = this.portrait; let S;
     if (kind === 'feet') { f.play('stand', 0, 1, .6); f.update(0); S = { yaw: .5 * sgn, pitch: .02, tx: f.x + f.kx + sgn * .1, ty: .15, tz: f.z, dist: P ? 1.7 : 1.35, fov: 32 }; this.after(.25, () => { if (!this.dead) { f.play(f.idleName, .5); this.dust(f, 5); } }); }
     else if (kind === 'stub') {   // 반 토막 난 칼과 그것을 보는 얼굴
-      f.play(f.idleName, 0, 1, .3); f.nod = .1; f.update(0); const t = f.tip, e = f.bone.Head.matrixWorld.elements, dx = t.x - e[12], dz = t.z - e[14], l = Math.hypot(dx, dz) || 1; S = { yaw: Math.atan2(dx, dz) - .22 * sgn, pitch: -.02, tx: (t.x * .5 + e[12] * .5), ty: (t.y + e[13]) / 2 + .02, tz: (t.z + e[14]) / 2, dist: l * .5 + (P ? .95 : .72), fov: P ? 46 : 40 }; f.trem = .9; this.after(1.5, () => { f.trem = 0; f.nod = 0; }); }
+      f.kx = f.kv = f.tilt = f.tiltV = 0; f.play(f.idleName, 0, 1, .3); f.nod = .1; f.update(0);   /* 밀려난 자리에서 되돌아오는 동안 화면 가장자리로 흘러갔다 */ const t = f.tip, e = f.bone.Head.matrixWorld.elements, dx = t.x - e[12], dz = t.z - e[14], l = Math.hypot(dx, dz) || 1; S = { yaw: Math.atan2(dx, dz) - .22 * sgn, pitch: -.02, tx: (t.x * .5 + e[12] * .5), ty: (t.y + e[13]) / 2 + .02, tz: (t.z + e[14]) / 2, dist: l * .5 + (P ? .95 : .72), fov: P ? 46 : 40 }; f.trem = .9; this.after(1.5, () => { f.trem = 0; f.nod = 0; }); }
     else if (kind === 'back') {   // 어깨 너머로 상대를 본다
       f.play(f.idleName, 0, 1, .3); f.update(0); const q = this.fighters.find(z => z !== f), x0 = f.x + f.kx, gx = q ? q.x + q.kx : x0 + sgn * 2, C = [x0 - sgn * (P ? 1.7 : 1.0), .95, f.z + (P ? .24 : .32)], T = [x0 + (gx - x0) * .85, .66, f.z - (P ? .1 : .34)], d = [C[0] - T[0], C[1] - T[1], C[2] - T[2]], l = Math.hypot(...d);
       S = { yaw: Math.atan2(d[0], d[2]), pitch: Math.asin(d[1] / l), tx: T[0], ty: T[1], tz: T[2], dist: l, fov: P ? 40 : 30 }; this.shot(Object.assign(S, { cut: true, roll: 0 }, o), 1); this.camT.fov *= .93; this.camSpin = 0; return; }
@@ -605,7 +605,7 @@ class Battle {
   // 눈매 컷인: 이름난 초식을 쓰기 직전, 화면을 가로지르는 띠에 그 사람의 눈을 크게 비춘다. 그동안 전투는 아주 느리게 흐른다
   // 눈빛: 그림을 덧대는 대신 전장 안의 얼굴로 바싹 다가간다(cutin 과 번갈아 쓴다)
   async glare(f, ex = 0, d = .6) {
-    if (this.ctx.quick) return; this.caption(''); const sc = this.scale; f.express(ex, d + .3, .95); f.ex.value.setComponent(ex, .95);   /* 시간이 거의 멎어 표정이 떠오르지 못했다: 곧바로 바꾼다 */ this.face(f, { k: 1, w: .4, hgt: .24, dty: .012, off: .42, pitch: -.1, roll: -.07 * f.face, cut: true }); const d0 = this.camT.dist, fw = f.ex.value.w; f.ex.value.w = .02; this.rtween(d + .1, u => { this.camT.dist = d0 * (1.08 - .16 * u); }).catch(() => {}); this.camK = 5; this.scale = .1; this.slowT = 99; this.sfx('whoosh');
+    if (this.ctx.quick) return; this.caption(''); const sc = this.scale; if (ex !== 2) { f.blink = 2; f.ex.value.z = 0; } f.express(ex, d + .3, .95); f.ex.value.setComponent(ex, .95);   /* 시간이 거의 멎어 표정이 떠오르지 못했다: 곧바로 바꾼다 */ this.face(f, { k: 1, w: .4, hgt: .24, dty: .012, off: .42, pitch: -.1, roll: -.07 * f.face, cut: true }); const d0 = this.camT.dist, fw = f.ex.value.w; f.ex.value.w = .02; this.rtween(d + .1, u => { this.camT.dist = d0 * (1.08 - .16 * u); }).catch(() => {}); this.camK = 5; this.scale = .1; this.slowT = 99; this.sfx('whoosh');
     try { await this.real(d); } finally { this.scale = sc === .1 ? 1 : sc; this.slowT = 0; f.ex.value.w = fw; }
   }
   async cutin(f, ex, d = .62) {
@@ -694,7 +694,7 @@ class Battle {
     for (const f of this.fighters) { const F = f.flash.value; if (P.imp.length) { if (!f._fl) f._fl = F.clone(); F.set(0, 0, 0, 2); } else if (f._fl) { F.copy(f._fl); F.w = 0; f._fl = null; } }   // 충격 컷 동안 사람은 새까만 실루엣(어두운 대숲·흰옷에서 형체가 사라지던 것)
     P.ink += clamp(P.inkT - P.ink, -rdt / .7, rdt / .55); if (P.inkP) { v.copy(P.inkP).project(this.cam); u.uInkC.value.set(clamp(v.x * .5 + .5, 0, 1), clamp(v.y * .5 + .5, 0, 1)); }
     const sh = P.sT < .55 ? P.sA * (1 - P.sT / .55) : 0; u.uShockA.value = sh; u.uShock.value.set(cx, cy, .15 + P.sT * 1.9);
-    const sq = this.shotSpec, sf = sq && /^face/.test(sq[0]) && this.fighters[/B$/.test(sq[0]) ? 1 : 0], sd = sq && (sq[1].dof || sf && (() => (this._fv || (this._fv = new THREE.Vector3())).setFromMatrixPosition(sf.bone.Head.matrixWorld))); if (sd) this.focus(sd()); to('dof', this.shotSpec ? (sd ? 1 : 0) : P.dofT || 0, 14); u.uZ.value.z = Math.max(.1, -v.copy(this.fp).applyMatrix4(this.cam.matrixWorldInverse).z); u.uZ.value.w = sd ? .16 : .07;   // 얼굴 접사(dof): 앞에 걸린 손과 뒤 배경이 흐려진다
+    const sq = this.shotSpec, sf = sq && /^face/.test(sq[0]) && this.fighters[/B$/.test(sq[0]) ? 1 : 0], sd = sq && (sq[1].dof || sf && (() => (this._fv || (this._fv = new THREE.Vector3())).setFromMatrixPosition(sf.bone.Head.matrixWorld))); if (sd) this.focus(sd()); to('dof', this.shotSpec ? (sd ? 1 : 0) : P.dofT || 0, this.cutF ? 1e4 : 14); this.cutF = false;   /* 화면을 끊으면 앞 접사의 흐림이 남지 않게 바로 맞춘다 */ u.uZ.value.z = Math.max(.1, -v.copy(this.fp).applyMatrix4(this.cam.matrixWorldInverse).z); u.uZ.value.w = sd ? .16 : .07;   // 얼굴 접사(dof): 앞에 걸린 손과 뒤 배경이 흐려진다
      u.uDof.value = this.ctx.reduce || P.dof < .02 ? 0 : P.dof; u.uRad.value = P.rad; u.uCA.value = P.ca; u.uLines.value = P.lines < .01 ? 0 : P.lines; u.uDark.value = P.dark; u.uHush.value = P.hush; u.uInk.value = P.ink; u.uFade.value = P.fade; u.uT.value = this.rt % 97;
     const B = this.stage.bgU; B.uBias.value = clamp((2.6 - c.dist) * 1.7, 0, 3.4); B.uMul.value.setScalar(P.dim); this.stage.gU.uTint.value.set(...this.arena.tint).multiplyScalar(P.dim);   // 가까이 잡으면 배경이 흐려진다
   }

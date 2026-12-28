@@ -54,7 +54,7 @@ void main(){ vUV = aUV; vec2 P = vec2(aUV.x * uAsp, aUV.y); float neck = uBody.x
   P = o + vec2(m.x * cb - m.y * sb, m.x * sb + m.y * cb);                // 몸 기울기: 화면 아래를 축으로 전체가 단단하게
   gl_Position = vec4(uRect.x + P.x / uAsp * uRect.z, uRect.y - P.y * uRect.w, 0.0, 1.0); }`;
   const FS = `precision mediump float; varying vec2 vUV; uniform sampler2D uA, uB, uK, uM, uH, uC, uP; uniform float uMix, uAlpha, uDim, uBlink, uTalk, uLip, uHappy, uMode; uniform vec4 uEye, uMouth; uniform vec3 uEnv;
-vec3 lit(vec4 c){ float l = dot(c.rgb, vec3(.3, .59, .11)) / max(c.a, .01); return c.rgb * uDim * mix(vec3(1.0), uEnv, smoothstep(.12, .85, l)); }   // 장소의 빛: 밝은 곳(흰옷)일수록 많이 물든다
+vec3 lit(vec4 c){ float l = dot(c.rgb, vec3(.3, .59, .11)) / max(c.a, .01); float n = 1.0 - dot(uEnv, vec3(.3333)); return c.rgb * uDim * mix(uEnv * (1.0 - 1.15 * n), uEnv, smoothstep(.1, .66, l)); }   // 장소의 빛: 밤일수록 어두운 곳(머리카락·그늘)이 더 가라앉는다. 예전에는 어두운 곳이 빛을 받지 않아 머리만 바랜 갈색으로 떠 보였다
 void main(){
   // uMode: 0 그대로, 1 몸 판, 2 앞(머리 + 옷 위 머리카락), 3 뒤 머리카락
   if(uMode > 0.5 && uMode < 1.5){ vec4 t = texture2D(uP, vUV); t.rgb = lit(t); gl_FragColor = t * uAlpha; return; }
@@ -227,7 +227,7 @@ void main(){
     if(alive && !lost && !film) raf = requestAnimationFrame(tick);
   }
   // 장소마다 다른 빛. 밤 장면에서 흰옷만 대낮처럼 뜨지 않게 한다
-  const ENV = {_:[1,1,1], hut:[1,.95,.86], peak:[1,.93,.84], inn:[.95,.94,.92], bamboo:[.6,.68,.75], garden:[.72,.75,.83], guest:[.80,.78,.84], chamber:[1,.90,.79], pavilion:[.60,.65,.78], valley:[.95,.96,1], hall:[.91,.93,.98], arena:[1,.98,.95], luoyang:[1,.98,.94]}, env = [1,1,1];
+  const ENV = {_:[1,1,1], hut:[1,.95,.86], peak:[1,.93,.84], inn:[.95,.94,.92], bamboo:[.6,.68,.75], garden:[.72,.75,.83], guest:[.80,.78,.84], chamber:[1,.90,.79], pavilion:[.60,.645,.73], valley:[.95,.96,1], hall:[.91,.93,.98], arena:[1,.98,.95], luoyang:[1,.98,.94]}, env = [1,1,1];
   function rect(s, W, H, portrait){
     const h = H * (portrait ? .9 : .985), w = h * .75;   // 가로 화면에서도 관·상투가 잘리지 않게
     const cx = portrait ? W*.5 : W*(s.side==="left" ? .255 : .745);
