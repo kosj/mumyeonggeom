@@ -5,7 +5,7 @@
 | 준비물 | 어디 있나 |
 | --- | --- |
 | 게임 zip | `python3 tools/pack_itch.py` → `build/the-nameless-sword-itch.zip` |
-| 표지, 배너, 실행 단추 배경 | `itch/cover.png`, `itch/banner.gif`(움직임), `itch/embed_bg.jpg` |
+| 표지, 배너, 실행 단추 배경 | `itch/cover.gif`(움직임), `itch/banner.gif`(움직임), `itch/embed_bg.jpg` |
 | 화면 캡처 여섯 장(영어 화면) | `itch/shots/` |
 | 붙일 글(영어·한국어), 태그 | `itch/PAGE.md` |
 
@@ -42,7 +42,7 @@ itch.io의 HTML5 한도는 푼 크기 500MB, 파일 1,000개, 파일 하나 200M
 1. **Description**에 `itch/PAGE.md`의 긴 글을 붙인다.
 2. **Genre**, **Tags**를 넣는다. **Metadata**에서 언어와 입력 방식을 고른다.
 3. **AI generation disclosure**: **Yes**를 고르고 **Graphics, Sound, Text & Dialog, Code**를 모두 켠다. 게임에는 의무가 아니지만(에셋은 의무), 이 게임은 네 가지를 모두 AI로 만들었으니 밝히는 것을 권한다. 고르면 AI Generated 태그가 저절로 붙는다.
-4. **Cover image**에 `cover.png`, **Screenshots**에 `itch/shots/`의 그림을 번호 순서대로 올린다.
+4. **Cover image**에 `cover.gif`(630×500, 2.4MB. 멈춰 보이면 `cover_anim.png`, 그것도 안 되면 `cover.png`. 목록에서는 마우스를 올려야 움직인다는 보고가 있었다), **Screenshots**에 `itch/shots/`의 그림을 번호 순서대로 올린다.
 5. **Community**: Comments를 권한다.
 6. **Visibility & access**: 먼저 **Draft**로 두고 저장한다.
 
