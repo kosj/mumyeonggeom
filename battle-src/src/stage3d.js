@@ -118,7 +118,7 @@ export class Stage {
   p_peak() {
     const rock = this.gU.map.value; this.rocks([[-3.4, -2.5, .55], [-4.6, -1.4, .8, .6], [3.9, -3.0, .5], [4.9, -1.7, .75, .55], [-2.1, -3.9, .42], [1.6, -4.2, .5, .5], [5.4, .8, .5], [-5.2, 1.2, .55]], rock);
     this.tufts([[-2.9, -2.1, 1.1], [-3.6, -1.7, .9], [3.3, -2.5, 1.2], [4.0, -2.2, .9], [2.6, -3.4, 1], [-1.6, -3.2, .9], [.6, -3.6, .8], [-4.1, .4, 1], [4.4, .3, 1.1]], '#b8773a', '#6d4526', .34);
-    this.shafts([[1.4, -5, 1.6, 6, .42], [3.4, -5.6, 1.1, 6.4, .42], [-.6, -5.4, .8, 6, .42]], [.3, .18, .08]);
+    this.shafts([[1.4, -5, 1.6, 6, .42], [3.4, -5.6, 1.1, 6.4, .42], [-.6, -5.4, .8, 6, .42]], [.09, .058, .03]);
   }
   p_bamboo() {
     const tex = cv(64, 512, (g, w, h) => { const R = rnd(3), gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#0f2420'); gr.addColorStop(.35, '#3f6a55'); gr.addColorStop(.6, '#2b4c40'); gr.addColorStop(1, '#0c1c1a'); g.fillStyle = gr; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { g.globalAlpha = .12; g.strokeStyle = R() < .5 ? '#7fae8c' : '#0a1614'; const x = R() * w; g.beginPath(); g.moveTo(x, R() * h); g.lineTo(x, R() * h); g.stroke(); } g.globalAlpha = 1; for (let k = 0; k < 4; k++) { const y = (k + .5) * h / 4; g.fillStyle = '#081412'; g.fillRect(0, y, w, 5); g.fillStyle = '#7ea78a'; g.fillRect(0, y - 5, w, 4); } });

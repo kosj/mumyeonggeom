@@ -196,7 +196,7 @@ class Battle {
       crane:  { yaw: 0.0, pitch: 0.42, tx: mid, ty: 0.35, w: span + 2.2, hgt: 2.6 },
     }[name] || {};
     this.shotSpec = [name, Object.assign({}, o)]; this.camSpin = s_spin(o, name);
-    if (/^(face|close)/.test(name)) { const f = /B$/.test(name) ? b : a; if (f) { const v = this.faceView(f); S.yaw = v[0]; S.pitch = v[1]; if (o.cut === undefined && Math.abs(v[0] - this.camS.yaw) > .75) S.cut = true; } }
+    if (/^(face|close)/.test(name)) { const f = /B$/.test(name) ? b : a; if (f) { const v = this.faceView(f, o.off); S.yaw = v[0]; S.pitch = v[1]; if (o.cut === undefined && Math.abs(v[0] - this.camS.yaw) > .75) S.cut = true; } }
     const s = Object.assign({}, S, o), fov = s.fov || 34, vf = fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * this.cam.aspect);
     const wNeed = (s.w || 2) * (0.35 + 0.65 * Math.abs(Math.cos(s.yaw))) , dist = Math.max(wNeed / (2 * Math.tan(hf)), (s.hgt || 1.4) / (2 * Math.tan(vf)));
     // 얼굴·상반신 구도: 칼이나 팔, 상대 몸이 얼굴을 가리지 않는 쪽으로 비켜 찍는다
@@ -208,8 +208,8 @@ class Battle {
     if (cut && /^(wide|low|ots|chase|face|close)/.test(name)) { this.follow(0); Object.assign(this.camS, this.camT); }   // 끊는 순간부터 두 사람이 다 들어온 구도로 시작한다(뒤늦게 따라가면 한 사람이 가장자리에서 잘렸다)
   }
   // 얼굴이 향한 쪽에서 비스듬히 본다: 자세에 따라 고개가 돌아가 있어 정해진 각도로 찍으면 뒤통수가 잡혔다. [돌림, 높이]
-  faceView(f) {
-    const e = f.bone.Head.matrixWorld.elements, l = Math.hypot(e[8], e[9], e[10]) || 1, y = Math.atan2(e[8], e[10]), c = [y - .55, y + .55].map(q => Math.atan2(Math.sin(q), Math.cos(q))), yaw = Math.abs(c[0]) < Math.abs(c[1]) ? c[0] : c[1];
+  faceView(f, off = .55) {
+    const e = f.bone.Head.matrixWorld.elements, l = Math.hypot(e[8], e[9], e[10]) || 1, y = Math.atan2(e[8], e[10]), c = [y - off, y + off].map(q => Math.atan2(Math.sin(q), Math.cos(q))), yaw = Math.abs(c[0]) < Math.abs(c[1]) ? c[0] : c[1];
     return [clamp(yaw, -1.25, 1.25), clamp(Math.asin(clamp(e[9] / l, -1, 1)) * .75, -.42, .12)];
   }
   clearYaw(f, yaw, pitch, dist) {
@@ -232,7 +232,7 @@ class Battle {
     this.nmK = (this.nmK || 0) + ((this.nameEnd && !this.portrait && !(this.shotSpec && this.shotSpec[1].zoom < 1) ? 1 : 0) - (this.nmK || 0)) * (1 - Math.exp(-7 * rdt));
     const sp = this.shotSpec; if (!sp || !this.fighters.length) return; const [name, o] = sp, ots = /^ots|^chase/.test(name), base = { wide: 0.8, wideR: 0.8, low: 0.6 }[name];
     if (/^(face|close)/.test(name)) {   // 얼굴 구도는 실제 머리뼈를 따라간다: 자세가 낮아지면 얼굴이 화면 밑으로 빠졌다
-      const f = /B$/.test(name) ? this.fighters[1] : this.fighters[0]; if (!f) return; const e = f.bone.Head.matrixWorld.elements, close = name[0] === 'c', v = this.faceView(f); if (o.yaw === undefined) this.camT.yaw = v[0] + (o.dy || 0); if (o.pitch === undefined) this.camT.pitch = v[1];
+      const f = /B$/.test(name) ? this.fighters[1] : this.fighters[0]; if (!f) return; const e = f.bone.Head.matrixWorld.elements, close = name[0] === 'c', v = this.faceView(f, o.off); if (o.yaw === undefined) this.camT.yaw = v[0] + (o.dy || 0); if (o.pitch === undefined) this.camT.pitch = v[1];
       if (o.tx === undefined) this.camT.tx = e[12] + f.face * (close ? .05 : .035); if (o.ty === undefined) this.camT.ty = e[13] + (close ? -.06 : .01) * f.conf.scale + (o.dty || 0); this.camT.tz = f.z; this.camFast = 8; return; }
     if (!ots && !base) { if (this.fighters.length === 1) this.camT.tx = this.fighters[0].x + (o.dx || 0); return; }
     const a = this.fighters[0], b = this.fighters[1], X = f => f.x + f.kx, mid = b ? (X(a) + X(b)) / 2 : X(a), span = b ? Math.min(3.4, Math.abs(X(b) - X(a))) : 0, P = this.portrait, T = this.camT;
@@ -280,12 +280,17 @@ class Battle {
   impact(p, o = {}) {
     const tint = new THREE.Color(o.tint || 0xffe2b0), rgb = tint.clone().convertLinearToSRGB().toArray(), B = this.bursts, q = this.parts, big = !!o.big, dir = o.dir || 0, snow = this.arena.fx === 'snow'; this.focus(p);
     const sp = p.clone(); sp.x -= dir * (o.guard ? 0 : .15); { const f = this.fighters.reduce((m, q) => !m || Math.abs(q.x + q.kx - p.x) < Math.abs(m.x + m.kx - p.x) ? q : m, null); if (f) { const hy = f.bone.Head.matrixWorld.elements[13] + .05; if (Math.abs(sp.y - hy) < .2) sp.y = hy - .22 * f.conf.scale; } }   // 섬광이 맞는 사람의 얼굴을 덮지 않게 가슴 높이로
-    if (!o.quiet) { B.add('star', sp, { s0: big ? .3 : .2, s1: big ? .52 : .42, ttl: .1, color: o.guard ? 0xffd488 : tint, glow: big ? 1.3 : 1.2, front: true, follow: o.follow }); B.add('flare', sp, { s0: big ? .3 : .24, s1: big ? .46 : .38, ttl: .1, color: tint, glow: .7, a: .4, front: true }); } else B.add('cut', p, { s0: .3, s1: .62, sx: 4.6, ttl: .24, color: tint, glow: 1.5, roll: -.42, thin: .85 });   // 소리 없는 초식(낙매무성)에는 별빛 대신 가는 금 하나
+    // 베기·막기·찌르기·내공을 다르게 보인다: 별 모양 섬광은 크게 맞을 때만. 예전에는 부딪칠 때마다 같은 별이 떴다
+    const poke = /^(lunge|thrust|combo)$/.test(o.clip || ''); if (!o.quiet && !big) {
+      if (o.guard) { B.add('flare', sp, { s0: .16, s1: .3, ttl: .09, color: 0xffe2b0, glow: 1.1, a: .7, front: true }); B.add('cut', sp, { s0: .22, s1: .46, ttl: .16, color: 0xffb45c, glow: 1.6, roll: 1.1 + Math.random() * .9, front: true, thin: .5 }); }
+      else if (poke) { B.add('cut', sp, { s0: .3, s1: .8, sx: 2.2, ttl: .16, color: tint, glow: 1.9, roll: (Math.random() - .5) * .16, front: true, thin: .5 }); B.add('flare', sp, { s0: .14, s1: .24, ttl: .1, color: tint, glow: 1, a: .6, front: true }); }
+      else { const rl = (o.roll === undefined ? (Math.random() < .5 ? -1 : 1) * (.45 + Math.random() * .5) : o.roll); B.add('cut', sp, { s0: .34, s1: .95, sx: 1.5, ttl: .2, color: tint, glow: 1.9, roll: rl, front: true, thin: .75 }); this.after(.05, () => { if (!this.dead) B.add('cut', sp, { s0: .2, s1: .5, sx: 1.4, ttl: .16, color: 0xffffff, glow: 1.4, roll: rl + .12, front: true, thin: .45 }); }); }
+    } else if (!o.quiet) { B.add('star', sp, { s0: big ? .3 : .2, s1: big ? .52 : .42, ttl: .1, color: o.guard ? 0xffd488 : tint, glow: big ? 1.3 : 1.2, front: true, follow: o.follow }); B.add('flare', sp, { s0: big ? .3 : .24, s1: big ? .46 : .38, ttl: .1, color: tint, glow: .7, a: .4, front: true }); } else B.add('cut', p, { s0: .3, s1: .62, sx: 4.6, ttl: .24, color: tint, glow: 1.5, roll: -.42, thin: .85 });   // 소리 없는 초식(낙매무성)에는 별빛 대신 가는 금 하나
     if (o.guard) {   // 쇠와 쇠: 주황 불티가 쏟아지고 가로로 긴 섬광
       B.add('cut', p, { s0: .5, s1: big ? 1.25 : .85, ttl: .13, color: 0xfff0cc, glow: 1.7, roll: (o.roll || 0) + (Math.random() - .5) * .5, front: true, thin: .6 });
       q.burst(p, big ? 54 : 32, { speed: big ? 3.6 : 2.7, color: [1, .72, .34, 1], size: .02, ttl: .42, grav: 7, drag: 1.2, up: .9, tile: TILE.spark, stretch: .05, add: 1, glow: 5, dir: [dir * .9, .5, 0] }); q.burst(p, 10, { speed: 1.1, color: [1, .5, .18, 1], size: .022, ttl: .9, grav: 2.4, drag: 1.6, tile: TILE.dot, add: 1, glow: 4 });
     } else {
-      q.burst(p, big ? 46 : 24, { speed: big ? 4.2 : 2.8, color: [rgb[0] * .5 + .5, rgb[1] * .5 + .5, rgb[2] * .5 + .5, 1], size: .022, ttl: .3, grav: 3, drag: 2.6, up: .8, tile: TILE.spark, stretch: .07, add: 1, glow: 3.4, dir: [dir * 1.8, .4, 0] });
+      q.burst(p, big ? 46 : poke ? 16 : 26, { speed: big ? 4.2 : poke ? 4.4 : 2.8, color: [rgb[0] * .5 + .5, rgb[1] * .5 + .5, rgb[2] * .5 + .5, 1], size: .022, ttl: .3, grav: 3, drag: 2.6, up: .8, tile: TILE.spark, stretch: .07, add: 1, glow: 3.4, dir: [dir * (poke ? 3.6 : 1.8), poke ? .1 : .4, 0] });
       if (o.ink !== false) { const lo = p.clone(); lo.y -= .16; q.burst(lo, big ? 16 : 11, { speed: big ? 2.2 : 1.6, color: [.05, .03, .04, .96], size: .04, ttl: .7, grav: 6.5, drag: .8, tile: TILE.drop, stretch: .035, up: .6, dir: [dir * 1.7, .25, -.7] }); { const bk = lo.clone(); bk.z = Math.min(bk.z, 0) - .24; B.add('splat', bk, { s0: .12, s1: big ? .9 : .5, ttl: big ? .34 : .3, a: .5, follow: o.follow }); /* 먹은 맞은 사람의 등 뒤로 번진다(옷에 도장처럼 찍히던 것) */ } }   // 먹이 얼굴을 덮지 않게 가슴 아래, 카메라 반대쪽으로. 먹 방울은 맞았을 때만(막을 때 검은 점이 허공에 튀었다)
     }
     this.pl.position.copy(p).add(new THREE.Vector3(0, .1, .35)); this.pl.color.set(o.guard ? 0xffc27a : tint); this.pl.intensity = big ? 1.7 : 1.0; this.stage.light(p, rgb, big ? 2.4 : 1.2);
@@ -389,7 +394,7 @@ class Battle {
         const p = this.contact(att, def, 'hit');
         def.play(o.hurt || (big ? (o.down ? 'fall' : 'heavy') : (this.nHit = (this.nHit || 0) + 1) % 2 ? 'reel' : 'hit'), 0.08, big ? 1 : 1.25); def.rmK = 1; this.punch(big ? 26 : 13); if (big && o.down) def.down = true;
         def.kv += att.face * (big ? 5.6 : o.hurt ? 4.2 : 3.5); def.tiltV += big ? 3.2 : 1.8; def.snap(att.face, big ? 1 : .8);
-        this.impact(p, { big, dome: !!o.finish, tint: att.conf.trail, dir: att.face, follow: def }); def.flash.value.w = big ? .4 : .25; def.express(1, big ? 1.5 : .9); if (def.conf.model === 'mask') def.flash.value.set(.4, .6, 1, def.flash.value.w * .55); else def.flash.value.set(1, 1, 1, def.flash.value.w); if (o.finish) this.impactCut(2); this.fxCheck(att, p, 'hit'); this.hitstop(o.finish ? 0.2 : big ? 0.13 : 0.07); if (big && !o.noslow) this.after(0.12, () => { if (this.scale === 1) this.slow(0.38, 0.32); }); this.shake(big ? 0.07 : 0.03); this.rollK += att.face * (big ? .05 : .02);
+        this.impact(p, { big, clip: o.clip, dome: !!o.finish, tint: att.conf.trail, dir: att.face, follow: def }); def.flash.value.w = big ? .4 : .25; def.express(1, big ? 1.5 : .9); if (def.conf.model === 'mask') def.flash.value.set(.4, .6, 1, def.flash.value.w * .55); else def.flash.value.set(1, 1, 1, def.flash.value.w); if (o.finish) this.impactCut(2); this.fxCheck(att, p, 'hit'); this.hitstop(o.finish ? 0.2 : big ? 0.13 : 0.07); if (big && !o.noslow) this.after(0.12, () => { if (this.scale === 1) this.slow(0.38, 0.32); }); this.shake(big ? 0.07 : 0.03); this.rollK += att.face * (big ? .05 : .02);
         this.sfx('hit'); if (big) { this.sfx('thud'); this.speed(true); this.after(0.26, () => this.speed(false)); }
       } else if (r === 'block') {
         def.update(0); const p = this.contact(att, def, 'block');
@@ -579,8 +584,8 @@ class Battle {
   // 눈매 컷인: 이름난 초식을 쓰기 직전, 화면을 가로지르는 띠에 그 사람의 눈을 크게 비춘다. 그동안 전투는 아주 느리게 흐른다
   // 눈빛: 그림을 덧대는 대신 전장 안의 얼굴로 바싹 다가간다(cutin 과 번갈아 쓴다)
   async glare(f, ex = 0, d = .6) {
-    if (this.ctx.quick) return; const sc = this.scale; f.express(ex, d + .3, .85); this.face(f, { k: 1, w: .4, hgt: .24, dty: .015, yaw: .62 * f.face, pitch: -.05 }); this.camT.dist *= .8; this.camK = 5; this.scale = .1; this.slowT = 99; this.sfx('whoosh');
-    try { await this.real(d); } finally { this.scale = sc === .1 ? 1 : sc; this.slowT = 0; }
+    if (this.ctx.quick) return; this.caption(''); const sc = this.scale; f.express(ex, d + .3, .95); f.ex.value.setComponent(ex, .95);   /* 시간이 거의 멎어 표정이 떠오르지 못했다: 곧바로 바꾼다 */ this.face(f, { k: 1, w: .4, hgt: .24, dty: .012, off: .42, pitch: -.1, roll: -.07 * f.face, cut: true }); const d0 = this.camT.dist, fw = f.ex.value.w; f.ex.value.w = .02; this.rtween(d + .1, u => { this.camT.dist = d0 * (1.08 - .16 * u); }).catch(() => {}); this.camK = 5; this.scale = .1; this.slowT = 99; this.sfx('whoosh');
+    try { await this.real(d); } finally { this.scale = sc === .1 ? 1 : sc; this.slowT = 0; f.ex.value.w = fw; }
   }
   async cutin(f, ex, d = .62) {
     if (this.ctx.quick) return; const A = this.ctx.art && this.ctx.art(f.conf.art || f.conf.model, ex), B = this.band; if (!A || !A.meta || !A.meta.eye) return;

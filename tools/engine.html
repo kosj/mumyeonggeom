@@ -1101,7 +1101,7 @@ const bgSrc = (key, v) => { const b = BG[key]; return (v && (b.v||[]).includes(v
 function setScene(node){
   const key = node.bg, b = BG[key], vn = node===st.obg ? null : bgVarNode(), f = (vn && vn.cfx) || node.fx || b.fx || "none";   // @+컷 ~효과: 실내 컷에는 그 컷만의 날씨
   const src = bgSrc(key, vn ? vn.v : "");
-  Stage.hide(Stage.off(key) || !!(vn && vn.v));
+  Stage.hide(Stage.off(key) || !!(vn && vn.v && !/^at/.test(vn.v)));   // @+at… 은 같은 장소를 다른 자리에서 본 배경: 인물이 그대로 선다
   if(key===curBg && src!==curVar){ curVar = src; showScene(src, !(vn && vn.cut)); if(vn && vn.cut) Stage.clear(); }   // 컷이 바뀌면 서 있던 사람을 거둔다: 말하는 사람이 다시 들어온다
   if(key!==curBg){
     const first = !curBg;

@@ -66,6 +66,7 @@ select,input{background:var(--paper-2);color:var(--ink)}
 .ending .bgi{opacity:.5}
 /* 엔딩 제목: 밝은 눈밭 위에서도 읽히게 먹을 한 번 깔고 획을 굵힌다 */
 .ending .ebig{color:#fff8e8;-webkit-text-stroke:.022em #fff8e8;text-shadow:0 2px 18px rgba(0,0,0,.95),0 0 5px rgba(0,0,0,.9)}
+.ending .ebig .hj{-webkit-text-stroke:0;font-size:.74em;top:-.04em}
 .ending .ebig::before{content:"";position:absolute;left:0;right:0;top:-1.5em;bottom:calc(-1 * (9vh + 40px));z-index:-1;background:linear-gradient(transparent,rgba(8,7,6,.62) 34%,rgba(8,7,6,.86) 72%,rgba(8,7,6,.94))}
 /* 글이 올라가는 동안은 그림을 더 재운다 */
 .ending:not(.pre) .bgi,.ending:not(.pre) #live{opacity:.2}

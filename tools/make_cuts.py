@@ -16,8 +16,10 @@ arena_cup  맹주가 손수 내민 잔 (ng_smk + bh_n 의 팔 + 그려 넣은 �
 hall_knelt 새 맹주의 등 뒤에서 본, 무릎 꿇은 삼천 (bg_endA 의 무진 + bg_hall)
 ruins_grave 아직 이름이 없는 작은 돌 (bg_endD)
 guest      무림맹 객사의 밤 (bg_inn 을 밤으로). 컷이 아니라 배경이다
+chamber    그 객사의 방 안 (bg_valley_sickbed 에서 사람 없는 자리만 이어 붙이고 창밖을 guest 의 밤으로)
+hall_atleft hall_atright hall_atsteps arena_atdrum valley_athouse bamboo_atdeep 같은 장소를 다른 자리에서 본 배경 (bg_hall·bg_arena·bg_valley·bg_bamboo). 컷이 아니라 배경이라 인물이 그대로 선다
 만든 뒤 python3 tools/make_depth.py <키> 로 깊이 그림을 다시 만든다(tools/live.json 의 fig 도 함께)."""
-import os, sys, math, subprocess
+import os, sys, math, random, subprocess
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); A = ROOT + '/images/anim/'; C = ROOT + '/images/ch/'
@@ -404,6 +406,47 @@ def guest():
     # 달빛이 기와를 스친다
     b = b + (np.clip(l - .16, 0, 1) * ramp(.62, .1, V)[..., None] * np.array([.10, .14, .22], np.float32)); finish(b, 'guest', .5, .012, 1.04, 1.10)
 
+def room():
+    """객사의 방 안: bg_valley_sickbed 에서 선반·화덕·창·탁자를 오려 한 방으로 잇고, 사람이 가리던 아래쪽은 널벽으로 메운다. 눈 덮인 창밖은 객사의 밤하늘로 바꾼다"""
+    s = Image.open(A + 'bg_valley_sickbed.jpg').convert('RGB'); w, h = 897, 504; k = W / w; c = Image.new('RGB', (w, h)); R = random.Random(4)
+    pl = s.crop((992, 242, 1118, 328))   # 널벽: 세로 널이라 아래로 늘여도 결이 산다
+    x = -20
+    while x < w: q = pl.resize((126 + R.randrange(-14, 22), 330), Image.LANCZOS); q = q.transpose(Image.FLIP_LEFT_RIGHT) if R.random() < .5 else q; q = I(F(q) * R.uniform(.72, .95)); c.paste(q, (x, 180)); x += q.width
+    sill = I(F(s.crop((1000, 236, 1118, 247)).resize((118, 20), Image.LANCZOS)) * .9)
+    for x in range(0, w, 118): c.paste(sill if (x // 118) % 2 else sill.transpose(Image.FLIP_LEFT_RIGHT), (x, 226))
+    def put(box, at, poly, bl=3):
+        m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).polygon(poly, fill=255); m = m.filter(ImageFilter.GaussianBlur(bl)); l = Image.new('RGB', (w, h)); l.paste(s.crop(box), at); c.paste(l, (0, 0), m)
+    put((120, 0, 575, 470), (0, 0), [(-9, -9), (452, -9), (452, 292), (440, 340), (300, 346), (254, 330), (250, 176), (-9, 186)])
+    put((838, 0, 1280, 504), (455, 0), [(452, -9), (910, -9), (910, 380), (742, 380), (742, 246), (560, 244), (556, 182), (452, 178)])
+    br = s.crop((372, 234, 540, 262))   # 화덕 아래쪽: 벽돌 줄을 아래로 잇는다
+    for i in range(4): q = I(F(br if i % 2 else br.transpose(Image.FLIP_LEFT_RIGHT)) * (.62 - .1 * i)); c.paste(q, (253, 340 + i * 27))
+    b = F(c.resize((W, H), Image.LANCZOS)); n = bg('bg_guest', (.0, .02, .30, .42), 5)
+    # 창밖: 눈 산 대신 밤. 창틀(짙은 나무)과 꽃가지는 그대로 둔다
+    e = lambda x: (x - 838 + 455) * k; P = [(e(944), -4), (e(1127), -4), (e(1127), 233 * k), (e(978), 233 * k), (e(944), 214 * k)]; m = mask(lambda d, ss: d.polygon([(x * ss, y * ss) for x, y in P], fill=255), 2.2); X0, X1 = e(944), e(1127)
+    o = np.asarray(I(n).crop((60, 60, 900, 760)).resize((int(X1 - X0) + 8, int(236 * k)), Image.LANCZOS)).astype(np.float32) / 255; full = np.zeros_like(b); full[:o.shape[0], int(X0) - 4:int(X0) - 4 + o.shape[1]] = o; b = over(b, full * 1.25, m)
+    pn = mask(lambda d, ss: (d.rectangle([e(836) * ss, 0, e(938) * ss, 196 * k * ss], fill=255), d.rectangle([e(1150) * ss, 0, e(1282) * ss, 226 * k * ss], fill=255)), 6); lum = (b @ np.array([.3, .59, .11], np.float32))[..., None]; cool = np.clip(1.4 - (b[..., 0:1] - b[..., 2:3]) * 9, 0, 1); b = over(b, lum * np.array([.62, .70, .98], np.float32) * .8, pn * cool * .8)
+    b = F(I(b).filter(ImageFilter.GaussianBlur(3.2)))
+    # 화덕과 등에서 번지는 빛, 아래로 갈수록 어둠
+    for x, y, r, a in [(330, 300, 520, .30), (878, 190, 420, .34), (270, 45, 260, .22), (65, 180, 200, .16)]: g = np.exp(-(np.hypot(xx - x * k, yy - y * k) / r) ** 2)[..., None]; b = 1 - (1 - np.clip(b, 0, 1)) * (1 - g * a * np.array([1.0, .56, .22], np.float32) * .62)
+    b *= (1.02 - .55 * ramp(.42, 1.0, V))[..., None]
+    # 앞쪽 탁자와 찜통: 초점 밖
+    T = 812 + 6 * np.sin(U * 2.2); tb = ramp(T - 5, T + 5, yy)[..., None]; q = np.random.default_rng(8).random((180, 1)).astype(np.float32); q = np.asarray(Image.fromarray((np.repeat(q, 8, 1) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)).astype(np.float32) / 255
+    wd = np.array([.25, .145, .085], np.float32) * (.62 + .5 * q + .9 * np.exp(-((U - .38) / .3) ** 2) * np.exp(-(yy - T) / 90))[..., None] * (1 - .5 * ramp(T, H + 60, yy))[..., None] + np.array([.42, .24, .11], np.float32) * np.exp(-((yy - T - 5) / 6) ** 2)[..., None] * (.35 + .8 * np.exp(-((U - .4) / .3) ** 2))[..., None]; b = over(b, wd, tb)
+    finish(b, 'chamber', .5, .012, 1.02, 1.06)
+
+def angle(name, quad, mul, dark, seed, src='bg_hall', flakes=190, bl=2.6):
+    """같은 장소를 비스듬히 잘라 본다: quad = 원본에서 화면 네 귀(왼위·왼아래·오른아래·오른위)가 될 자리. 초점은 앞의 사람에게 있으므로 뒤는 조금 흐리다"""
+    s = Image.open(A + src + '.jpg').convert('RGB'); w, h = s.size; s = s.resize((w * 2, h * 2), Image.LANCZOS)
+    P = [(x * w * 2, y * h * 2) for x, y in quad]; D = [(0, 0), (0, H), (W, H), (W, 0)]; m = []; v = []
+    for (X, Y), (x, y) in zip(D, P): m += [[X, Y, 1, 0, 0, 0, -x * X, -x * Y], [0, 0, 0, X, Y, 1, -y * X, -y * Y]]; v += [x, y]
+    b = s.transform((W, H), Image.PERSPECTIVE, tuple(np.linalg.solve(np.array(m, float), np.array(v, float))), Image.BICUBIC).filter(ImageFilter.UnsharpMask(3, 90, 2)).filter(ImageFilter.GaussianBlur(bl))
+    b = F(b) * np.array(mul, np.float32); l = b.mean(2, keepdims=True); b = l + (b - l) * 1.12; b = b * (1 - dark(U, V)[..., None]); b = snow(b, seed, flakes, flakes // 16) if flakes else b; finish(b, name, .26, .012, .9 if src == 'bg_hall' else 1, 1.14 if src == 'bg_hall' else 1.05)
+
 if __name__ == '__main__':
-    J = {'hall_neck': lambda: lone('hall_neck', 'neck'), 'hall_wept': lambda: lone('hall_wept', 'wept'), 'hall_ink': lambda: lone('hall_ink', 'ink'), 'hall_slay': slay, 'hall_read': read, 'hall_names': names, 'hall_walk': walk, 'hall_pour': pour, 'hall_sword': sword, 'hall_lean': lean, 'ruins_stone': stone, 'arena_cup': cup, 'hall_knelt': knelt, 'ruins_grave': grave, 'guest': guest}
+    J = {'hall_neck': lambda: lone('hall_neck', 'neck'), 'hall_wept': lambda: lone('hall_wept', 'wept'), 'hall_ink': lambda: lone('hall_ink', 'ink'), 'hall_slay': slay, 'hall_read': read, 'hall_names': names, 'hall_walk': walk, 'hall_pour': pour, 'hall_sword': sword, 'hall_lean': lean, 'ruins_stone': stone, 'arena_cup': cup, 'hall_knelt': knelt, 'ruins_grave': grave, 'guest': guest, 'chamber': room, 'hall_atleft': lambda: angle('hall_atleft', [(.0, .10), (.0, .60), (.60, .74), (.60, .0)], (1.10, 1.11, 1.13), lambda u, v: .34 * ramp(.35, 1, u) * (1 - v * .5), 11),
+         'hall_atright': lambda: angle('hall_atright', [(.42, .0), (.42, .76), (1, .62), (1, .12)], (1.06, 1.08, 1.12), lambda u, v: .40 * ramp(.6, 0, u) * (1 - v * .4), 12),
+         'hall_atsteps': lambda: angle('hall_atsteps', [(.26, .14), (.35, .66), (.65, .66), (.74, .14)], (1.14, 1.14, 1.16), lambda u, v: .30 * ramp(.4, 0, v), 13),
+         'arena_atdrum': lambda: angle('arena_atdrum', [(.50, .0), (.50, .66), (.94, .56), (.94, .10)], (1.03, 1.02, 1.0), lambda u, v: .16 * ramp(.6, 1, v), 14, 'bg_arena', 0),
+         'valley_athouse': lambda: angle('valley_athouse', [(.44, .26), (.44, .84), (.97, .92), (.97, .34)], (1.02, 1.02, 1.04), lambda u, v: .20 * ramp(.6, 1, v), 15, 'bg_valley', 150),
+         'bamboo_atdeep': lambda: angle('bamboo_atdeep', [(.0, .12), (.0, .72), (.56, .80), (.56, .06)], (1.10, 1.12, 1.14), lambda u, v: .22 * ramp(.5, 1, v), 16, 'bg_bamboo', 0)}
     for k in sys.argv[1:] or J: J[k]()

@@ -384,6 +384,14 @@
    "fx": "motes",
    "bgm": "calm"
   },
+  "chamber": {
+   "name": {
+    "ko": "객사 · 방 안",
+    "en": "Guest House · A Lit Room"
+   },
+   "fx": "motes",
+   "bgm": "calm"
+  },
   "river": {
    "name": {
     "ko": "낙수 · 등 띄우는 밤",

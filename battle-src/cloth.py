@@ -1,5 +1,6 @@
 """모델 원본 JSON(export.mjs 결과)에 천 무게를 적는다: 옷자락(skirt)·머리카락/망토(hang)·소매(sleeve).
   python3 cloth.py <원본 폴더> <텍스처 png 폴더> [mj bh ng mask]      → <원본 폴더>/<id>.json 을 고쳐 쓰고, ../b3d/<id>.webp(2048)를 만든다
+  텍스처 폴더 자리에 - 를 쓰면 ../b3d/<id>.webp 를 읽기만 하고 텍스처는 새로 쓰지 않는다(무게만 다시 잴 때)
 
 왜: 자동 리깅은 뼈가 몸통·팔다리뿐이라 넓은 소매가 팔에 뻣뻣하게 붙어 돌고, 긴 머리는 척추에 붙어 등판처럼 움직였다.
 방법: 정점마다 '매달린 길이'를 재 두면 셰이더가 묶인 자세의 아래쪽 대신 지금의 중력(+늦게 따라오는 관성) 쪽으로 그 길이만큼 다시 늘어뜨린다(fighter.js 의 hang).
@@ -21,7 +22,7 @@ for m in ids:
     p = os.path.join(src, m + '.json'); d = json.load(open(p)); c = CFG[m]; n = d['n']; g = lambda t, k: np.frombuffer(base64.b64decode(d[k]), t)
     mn, mx = np.array(d['min']), np.array(d['max']); P = g('u2', 'pos').reshape(-1, 3) / 65535 * (mx - mn) + mn; uv = g('u2', 'uv').reshape(-1, 2) / 65535
     J, W = g('u1', 'jo').reshape(-1, 4).copy(), g('u1', 'we').reshape(-1, 4).copy(); I = g('u4' if d['idx32'] else 'u2', 'idx').reshape(-1, 3).astype(int)
-    im = Image.open(os.path.join(texdir, m + '.png')).convert('RGB'); T = np.asarray(im.resize((1024, 1024), Image.LANCZOS)).astype(int); C = T[(uv[:, 1] * 1023).astype(int), (uv[:, 0] * 1023).astype(int)]; lum = C.mean(1)
+    im = Image.open(os.path.join(OUT, m + '.webp') if texdir == '-' else os.path.join(texdir, m + '.png')).convert('RGB'); T = np.asarray(im.resize((1024, 1024), Image.LANCZOS)).astype(int); C = T[(uv[:, 1] * 1023).astype(int), (uv[:, 0] * 1023).astype(int)]; lum = C.mean(1)
     names = d['names']; ix = {k: i for i, k in enumerate(names)}; x, y, z = P.T; r = np.hypot(x, z)
     bw = np.zeros((n, len(names))); [np.add.at(bw, (np.arange(n), J[:, k]), W[:, k] / 255) for k in range(4)]
     B = np.array([np.linalg.inv(np.array(d['ibm'][i * 16:i * 16 + 16]).reshape(4, 4).T)[:3, 3] for i in range(len(names))])   # 뼈의 묶인 자리
@@ -47,7 +48,10 @@ for m in ids:
     sk = ss(c['waist'], c['hem'] + .02, y) * ss(c['hem'] - .03, c['hem'] - .005, y) * outer * (1 - arm)
     # 2) 머리카락·망토
     ha = np.zeros(n)
-    if m == 'mj': ha = np.where((y > .78) & (lum < 125) & (z < -.02), np.clip(.93 - y, 0, .2), 0) * ss(-.02, -.06, z)
+    if m == 'mj':
+        # 뒷덜미로 내려온 머리끝이 목·어깨뼈에 물려 있어 고개를 숙이면 두건처럼 늘어났다: 머리카락(붉은 기가 도는 검정, 옷은 푸르다)은 머리뼈에만 묶는다
+        hair = (y > .765) & (lum < 100) & (C[:, 0] >= C[:, 2] - 3) & (arm < .3) & (z < .03); hair &= smooth(hair.astype(float), 1) > .4; q = np.maximum(smooth(hair.astype(float), 2), hair * .9) * ss(.76, .80, y); q = np.where(hair | (q > .5), ss(.15, .6, q), 0); bw *= (1 - q)[:, None]; bw[:, ix['Head']] += q
+        ha = np.where((y > .78) & (lum < 125) & (z < -.02), np.clip(.93 - y, 0, .2), 0) * ss(-.02, -.06, z)
     if m == 'bh':
         # 머리카락은 검은색에서 시작해 잿빛 끝까지 메시를 따라 번진다(끝이 밝아 색만으로는 옷과 갈린다). 흰 옷(밝음)·금 허리띠(색이 있음)에서 멈춘다
         gray = (C.max(1) - C.min(1) < 34) & (lum < 186) & (y < .9) & (y > .38) & (arm < .75) & ~((y < .69) & (z > -.005) & (np.abs(x) < .1)); seed = gray & (lum < 105); q = smooth(seed.astype(float), 1) * gray; can = np.bincount(key, gray, K) / cnt > .4
@@ -57,8 +61,8 @@ for m in ids:
             if (o == v).all(): break
             v = o
         is_h = smooth(v[key].astype(float), 2) > .42
-        ha = np.where(is_h, np.clip(.86 - y, 0, .5), 0); q = smooth(is_h.astype(float), 2) * ss(.9, .84, y)
-        bw *= (1 - q)[:, None]; bw[:, ix['Head']] += q
+        ha = np.where(is_h, np.clip(.86 - y, 0, .5), 0); q = smooth(is_h.astype(float), 2) * ss(.9, .84, y); s = .92 * ss(.80, .68, y)   # 어깨 아래는 등을 따라간다(머리만 따르면 고개를 돌릴 때 등의 머리가 몸을 뚫고 가슴으로 나왔다). 같은 식이 fighter.js 의 HAIR 에 있다
+        bw *= (1 - q)[:, None]; bw[:, ix['Head']] += q * (1 - s); bw[:, ix['Spine2']] += q * s
         sk *= 1 - q
     if m == 'mask':
         cape = smooth(((z < -.045) & (y < .84) & (y > .3) & (arm < .3) & (np.hypot(x, z) > .07)).astype(float), 3); cape = cape * ss(-.05, -.075, z)
@@ -75,5 +79,5 @@ for m in ids:
     d['jo'] = base64.b64encode(top.astype('u1').tobytes()).decode(); d['we'] = base64.b64encode(wi.astype('u1').tobytes()).decode()
     d['cloth'] = base64.b64encode(np.stack([np.round(sk * 255), np.round(np.clip(ha / .5, 0, 1) * 255), np.round(np.clip(sl / .5, 0, 1) * 255)], 1).astype('u1').tobytes()).decode(); d['clothBones'] = [c['hang'], c['sleeve']]
     json.dump(d, open(p, 'w'), separators=(',', ':'))
-    im.resize((2048, 2048), Image.LANCZOS).save(os.path.join(OUT, m + '.webp'), quality=88, method=6)
+    if texdir != '-': im.resize((2048, 2048), Image.LANCZOS).save(os.path.join(OUT, m + '.webp'), quality=88, method=6)
     print(m, 'skirt', (sk > .1).sum(), 'hang', (ha > .02).sum(), round(ha.max(), 3), 'sleeve', (sl > .02).sum(), round(sl.max(), 3), 'webp', os.path.getsize(os.path.join(OUT, m + '.webp')))
