@@ -14,17 +14,19 @@ h1 span{clip-path:none;animation:brushin 1.6s .2s cubic-bezier(.2,.8,.2,1) both}
 .pillbtn{background:var(--paper-2);color:var(--ink)}
 .pillbtn[aria-pressed="true"],.pillbtn[aria-current="page"]{background:var(--lamp);color:#15120e;border-color:var(--lamp)}
 /* 대사창: 먹빛 유리에 금색 실선 */
-.box{min-height:140px;padding:30px 24px 24px;border-radius:2px}
+.box{min-height:112px;padding:26px 26px 18px;border-radius:2px}
 .box::before{border:1px solid rgba(201,164,92,.6);background:linear-gradient(180deg,rgba(14,12,10,.80),rgba(14,12,10,.93));box-shadow:0 14px 40px rgba(0,0,0,.6),inset 0 0 0 4px rgba(10,9,8,.5),inset 0 0 0 5px rgba(201,164,92,.18)}
 .box.thinking::before{background:linear-gradient(180deg,rgba(22,24,32,.82),rgba(16,18,26,.94));border-style:dashed}
 .who{top:-20px;left:18px;font-size:30px;background:var(--blush);color:#fbf3e4;border:0;border-radius:1px;transform:none;padding:5px 16px 3px;box-shadow:0 4px 12px rgba(0,0,0,.5)}
-.text{color:#f1e9d8;font-size:clamp(16px,2.2vh,19.5px);text-shadow:0 1px 2px rgba(0,0,0,.6)}
-.text.narr{color:#cbbfa6}
-.text.thought{color:#a9b6d6;font-style:italic}
+.text{text-wrap:pretty;color:#f6eedd;font-size:clamp(19px,3.5vh,25px);line-height:1.6;min-height:3.2em;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.text.narr{color:#e6dcc6}
+.text.thought{color:#bfcbe8;font-style:italic}
 .next{border-color:var(--lamp)}
 .loc{font-size:clamp(24px,3.6vh,32px);color:#f4ecdc;background:linear-gradient(90deg,rgba(10,9,8,.85),rgba(10,9,8,.0));border-left:4px solid var(--blush);padding:9px 46px 7px 16px;border-radius:0}
 .gear{border:1px solid rgba(201,164,92,.6);background:rgba(10,9,8,.55);color:#f4ecdc}
 .choices button{border:1px solid rgba(201,164,92,.65);border-radius:2px;background:rgba(16,14,11,.93);color:#f1e9d8;box-shadow:0 10px 26px rgba(0,0,0,.55)}
+.choices.sideL{left:max(16px,3vw);right:auto;margin:0;transform:none;width:min(54vw,520px)}.choices.sideR{left:auto;right:max(72px,8vw);margin:0;transform:none;width:min(52vw,520px)}.choices.slim{width:min(46vw,480px)}
+.who i,.loc i{font:400 .72em/1 var(--body);opacity:.75}
 .choices button:hover,.choices button.picked{background:rgba(176,42,32,.92);border-color:rgba(255,220,170,.5)}
 /* 장 카드: 검은 바탕에 붓글씨, 붉은 낙관 */
 .chcard{background:radial-gradient(ellipse at 50% 40%,#1c1814,#0a0908 70%);color:#f4ecdc}
@@ -39,27 +41,64 @@ h1 span{clip-path:none;animation:brushin 1.6s .2s cubic-bezier(.2,.8,.2,1) both}
 .flash{background:#fff}
 select,input{background:var(--paper-2);color:var(--ink)}
 .ending .etag{color:var(--lamp)}
-.polaroid{background:#efe6d2;padding:8px 8px 44px}
-.polaroid span{color:#221c14;font-size:26px}
+/* 엔딩 그림: 즉석사진 대신 비단 테를 두른 족자. 위아래에 축이 있다 */
+.polaroid{background:linear-gradient(#2b2219,#1d1711);padding:12px 12px 52px;border-radius:0;transform:translateX(-50%);box-shadow:0 22px 50px rgba(0,0,0,.65),inset 0 0 0 1px rgba(201,164,92,.55),inset 0 0 0 5px rgba(10,8,6,.55),inset 0 0 0 6px rgba(201,164,92,.22);animation:unroll 1.5s cubic-bezier(.2,.8,.2,1) both}
+.polaroid::before,.polaroid::after{content:"";position:absolute;left:-15px;right:-15px;height:11px;border-radius:6px;background:linear-gradient(90deg,#c9a45c 0 9px,transparent 9px calc(100% - 9px),#c9a45c calc(100% - 9px)),linear-gradient(#6d4a2c,#3a2415 55%,#20130a);box-shadow:0 4px 10px rgba(0,0,0,.6)}
+.polaroid::before{top:-8px}
+.polaroid::after{bottom:-8px}
+.polaroid img{box-shadow:0 0 0 1px rgba(201,164,92,.5)}
+.hj{font-family:"Noto Serif KR",serif;font-style:normal;font-weight:700;font-size:.68em;line-height:1;letter-spacing:0;position:relative;top:-.06em;margin:0 .04em}
+.polaroid span{line-height:1.15;color:#f4ecdc;font-size:26px;bottom:12px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+/* 엔딩 두루마리에 걸리는 지나온 장면들: 고른 길에 따라 다르다 */
+.roll{padding:0 14px;box-sizing:border-box}
+.scroll{display:flex;flex-direction:column;align-items:center;gap:26px;margin:14px 0 6px;width:100%}
+.scroll figure{margin:0;width:min(430px,82%);position:relative}
+.scroll figure:nth-child(odd){transform:translateX(-5%)}
+.scroll figure:nth-child(even){transform:translateX(5%)}
+.scroll img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;box-shadow:0 0 0 1px rgba(201,164,92,.55),0 0 0 6px rgba(20,14,9,.85),0 0 0 7px rgba(201,164,92,.3),0 16px 34px rgba(0,0,0,.6)}
+.scroll figcaption{margin-top:14px;font-family:var(--display);font-size:clamp(20px,min(2vw,4.4vh),27px);line-height:1.25;color:#f4ecdc;text-shadow:0 1px 4px rgba(0,0,0,.95)}
+html[lang=en] .scroll figcaption{font-size:clamp(17px,min(1.6vw,3.6vh),22px)}
+.roll .v small{font-size:.72em;color:#e2c98f;margin-right:.5em}
+@keyframes unroll{from{clip-path:inset(-20px -20px 100% -20px)}to{clip-path:inset(-20px -20px -40px -20px)}}
 /* 스탠딩이 있을 때 세로 화면에서 대사창 위 가장자리를 부드럽게 */
-@media (max-aspect-ratio:4/5){ .box{min-height:170px} }
+@media (max-aspect-ratio:4/5){ .box{min-height:158px} .text{font-size:clamp(18px,2.25vh,23px)} }
 /* 휴대폰 가로(높이 500px 이하): 스킨이 키운 제목·이름표·대사창을 엔진의 가로 배치 크기로 되돌린다 */
 @media (orientation:landscape) and (max-height:500px){
   h1{font-size:clamp(46px,17vh,92px)}
   #title .inner::before{display:none}
   .menu .main{font-size:26px}
-  .box{min-height:100px;padding:22px 18px 8px}
+  .box{min-height:92px;padding:20px 18px 8px}
   .who{font-size:21px;top:-13px;left:12px;padding:3px 10px 2px}
-  .text{font-size:15px;line-height:26px}
+  .text{font-size:16.5px;line-height:26px;min-height:52px}
 }
 /* 엔딩·갤러리: 엔진이 '종이색 글씨'로 쓰던 곳을 밝은 글씨로 */
 .ending{color:#f4ecdc;background:#0a0908}
 .ending .bgi{opacity:.5}
+/* 엔딩 제목: 밝은 눈밭 위에서도 읽히게 먹을 한 번 깔고 획을 굵힌다 */
+.ending .ebig{color:#fff8e8;-webkit-text-stroke:.022em #fff8e8;text-shadow:0 2px 18px rgba(0,0,0,.95),0 0 5px rgba(0,0,0,.9)}
+.ending .ebig .hj{-webkit-text-stroke:0;font-size:.74em;top:-.04em}
+.ending .ebig::before{content:"";position:absolute;left:0;right:0;top:-1.5em;bottom:calc(-1 * (9vh + 40px));z-index:-1;background:linear-gradient(transparent,rgba(8,7,6,.62) 34%,rgba(8,7,6,.86) 72%,rgba(8,7,6,.94))}
+/* 글이 올라가는 동안은 그림을 더 재운다 */
+.ending:not(.pre) .bgi,.ending:not(.pre) #live{opacity:.2}
+.roll .v{font-size:clamp(19px,min(1.8vw,4vh),24px);line-height:1.5;color:#fdf6e6;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.roll .hint{font-size:clamp(17px,min(1.55vw,3.6vh),21px);color:#ecd59a;text-shadow:0 1px 3px rgba(0,0,0,.95)}
+.roll .k{font-size:clamp(14px,min(1.3vw,3vh),17px);color:#f0d594;text-shadow:0 1px 3px rgba(0,0,0,.95)}
+/* 가로 화면: 족자는 왼쪽, 올라가는 글은 오른쪽 */
+@media (min-aspect-ratio:5/4) and (min-height:501px){
+  .polaroid{left:29%;top:47%;width:min(42vw,620px,calc((100vh - 230px) * 1.6));transform:translate(-50%,-50%)}
+  .rollwin{left:54%;right:3%;top:calc(24px + var(--safe-t));bottom:calc(84px + var(--safe-b))}
+  .polaroid span{font-size:clamp(24px,3.2vw,38px);bottom:9px}
+  .polaroid{padding:14px 14px 64px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .polaroid{padding:9px 9px 38px;transform:translate(-50%,-55%)}
+  .polaroid span{font-size:21px;bottom:7px}
+}
 .endbtns button{border:1px solid rgba(201,164,92,.7);border-radius:2px;background:rgba(10,9,8,.7);color:#f4ecdc}
 .endbtns button:hover{background:rgba(176,42,32,.92);color:#fff;border-color:rgba(255,220,170,.5)}
 #viewer .vname{color:#f4ecdc}
-.roll h3{font-size:54px}
-.roll .v{color:#e8dcc4}
+.roll h3{font-size:clamp(46px,min(5vw,11vh),66px);text-shadow:0 2px 16px rgba(0,0,0,.8)}
+.roll .v{color:#f6ecd6}
 
 /* 영어: 고전 세리프(Cormorant Garamond 제목, EB Garamond 본문). 글꼴은 game.json head 에서 불러온다 */
 html[lang=en]{--display:"Cormorant Garamond","Gowun Batang",serif;--body:"EB Garamond","Gowun Batang",serif}
@@ -69,5 +108,18 @@ html[lang=en] :is(.who,.loc,.chcard .t,.menu .main,.resume,.roll h3,.sheet h2,h2
 html[lang=en] .cal .sub{font-style:italic}
 html[lang=en] .b3 .vs b{font-family:"Cormorant Garamond",serif;font-weight:600;font-style:italic;font-size:clamp(32px,6.5vw,78px)}
 html[lang=en] .b3 .name small{writing-mode:horizontal-tb;right:0;top:calc(100% + 10px);white-space:nowrap;font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;letter-spacing:.02em}
+@media (min-aspect-ratio:4/5){html[lang=en] .b3 .name small{white-space:normal;width:max-content;max-width:8em;text-align:right;text-wrap:balance}html[lang=en] .b3 .name.left small{left:0;right:auto;text-align:left}}
 html[lang=en] .b3 .ring span,html[lang=en] .b3 .load{font-family:"Cormorant Garamond",serif;font-style:italic}
-html[lang=en] .polaroid span{font-size:clamp(14px,1.6vw,19px);line-height:1.15;bottom:5px;padding:0 8px}
+html[lang=en] .polaroid span{font-size:clamp(16px,2vw,26px);line-height:1.12;bottom:10px;padding:0 8px}
+/* 메뉴와 화첩: 놀이 화면과 같은 가는 금빛 테두리(굵은 흰 테두리가 따로 놀았다) */
+.modal{background:rgba(8,6,4,.66)}
+.sheet{border:1px solid rgba(201,164,92,.62);border-radius:3px;background:#14110c;box-shadow:0 0 0 4px rgba(20,17,12,.9),0 0 0 5px rgba(201,164,92,.28),0 24px 60px rgba(0,0,0,.6)}
+.slot,.tile,.endtile,.rbox,.rend,.tbtn,.field select,.resume{border-width:1px;border-color:rgba(201,164,92,.46);border-radius:2px}
+.endtile .lt{border:1px solid rgba(20,17,12,.7)}
+.tbtn[aria-pressed=true]{background:rgba(201,164,92,.24);color:#f6eedd;border-color:rgba(201,164,92,.85)}
+.tbtn[aria-pressed=true] small{color:#d9cfbb}
+.ticks i{border-width:1px;border-color:rgba(201,164,92,.7)}
+#viewer img{border:1px solid rgba(201,164,92,.62);border-radius:2px}
+input[type=range]{accent-color:#c9a45c}
+/* 글자 속도 단추 넷이 반 칸에 갇혀 두 줄로 꺾이던 것: 한 줄을 다 쓴다 */
+.grid2>.field{grid-column:1/-1}

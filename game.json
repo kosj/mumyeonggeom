@@ -86,6 +86,46 @@
   "rollLast": {
    "ko": "이름 붙일 것이 남아 있으면, 아직 다 비우지 못한 것이다.",
    "en": "If anything is left to name, you have not yet emptied yourself."
+  },
+  "ph_hand": {
+   "ko": "돌아보지 말라던 손",
+   "en": "The hand that told me not to look back"
+  },
+  "ph_clinic": {
+   "ko": "서른한 명의 밤",
+   "en": "The night of thirty-one"
+  },
+  "ph_lantern": {
+   "ko": "띄우지 못한 등 하나",
+   "en": "The one lantern never set afloat"
+  },
+  "ph_fall": {
+   "ko": "나보다 먼저 떨어진 반쪽",
+   "en": "The half that fell before me"
+  },
+  "ph_friends": {
+   "ko": "매화가 피면, 둘이서",
+   "en": "When the plum bloomed, the two of them"
+  },
+  "ph_ink": {
+   "ko": "손을 편 사형",
+   "en": "My senior brother's open hand"
+  },
+  "ph_wept": {
+   "ko": "열여섯 살처럼 울던 사람",
+   "en": "He wept as if he were sixteen"
+  },
+  "ph_shield": {
+   "ko": "등 뒤",
+   "en": "At my back"
+  },
+  "ph_needle": {
+   "ko": "등 뒤",
+   "en": "At my back"
+  },
+  "rollAlbum": {
+   "ko": "지나온 길",
+   "en": "The Road Behind"
   }
  },
  "characters": {
@@ -153,7 +193,7 @@
     "map": {
      "wor": "sad",
      "tir": "sad",
-     "thk": "ser",
+     "thk": "n",
      "smk": "s"
     },
     "noblink": [
@@ -299,6 +339,17 @@
    }
   },
   "흑의인": {
+   "sprite": {
+    "set": "mask",
+    "ex": [
+     "n"
+    ],
+    "side": "right",
+    "blink": false,
+    "map": {},
+    "bex": [],
+    "mex": []
+   },
    "names": {
     "en": "Man in Black"
    }
@@ -306,6 +357,16 @@
   "삿갓 노인": {
    "names": {
     "en": "Old Man in a Straw Hat"
+   }
+  },
+  "무사": {
+   "names": {
+    "en": "Guard"
+   }
+  },
+  "위패장이": {
+   "names": {
+    "en": "Tablet Carver"
    }
   },
   "점소이": {
@@ -365,6 +426,31 @@
    "fx": "petal",
    "bgm": "theme"
   },
+  "guest": {
+   "name": {
+    "ko": "무림맹 객사 · 밤",
+    "en": "Alliance Guest House · Night"
+   },
+   "fx": "motes",
+   "bgm": "calm"
+  },
+  "chamber": {
+   "name": {
+    "ko": "객사 · 방 안",
+    "en": "Guest House · A Lit Room"
+   },
+   "fx": "motes",
+   "bgm": "calm"
+  },
+  "river": {
+   "name": {
+    "ko": "낙수 · 등 띄우는 밤",
+    "en": "The Luo River · Night of Lanterns"
+   },
+   "fx": "motes",
+   "bgm": "lantern",
+   "stage": false
+  },
   "arena": {
    "name": {
     "ko": "무림맹 비무대",
@@ -404,6 +490,15 @@
    },
    "fx": "snow",
    "bgm": "dark"
+  },
+  "ruins": {
+   "name": {
+    "ko": "청운문 옛터 · 이듬해 봄",
+    "en": "Where the Cheongun Sect Stood · The Next Spring"
+   },
+   "fx": "petal",
+   "bgm": "ending",
+   "stage": false
   },
   "endA": {
    "name": {
@@ -498,6 +593,20 @@
     "ko": "새벽길",
     "en": "The Dawn Road"
    }
+  },
+  "lantern": {
+   "file": "audio/lantern.mp3",
+   "name": {
+    "ko": "이름 없는 등",
+    "en": "A Lantern Without a Name"
+   }
+  },
+  "laststand": {
+   "file": "audio/laststand.mp3",
+   "name": {
+    "ko": "이번엔, 닫는다",
+    "en": "This Time, It Stays Shut"
+   }
   }
  },
  "sfx": {
@@ -512,7 +621,12 @@
   "clash": {
    "file": "audio/clash.mp3",
    "vol": 0.9,
-   "fx": "flash"
+   "fx": "flash",
+   "alt": [
+    "audio/clash_b.mp3",
+    "audio/clash_c.mp3",
+    "audio/clash_d.mp3"
+   ]
   },
   "clash2": {
    "file": "audio/clash2.mp3",
@@ -528,7 +642,12 @@
   },
   "whoosh": {
    "file": "audio/whoosh.mp3",
-   "vol": 0.8
+   "vol": 0.8,
+   "alt": [
+    "audio/whoosh_b.mp3",
+    "audio/whoosh_c.mp3",
+    "audio/whoosh_d.mp3"
+   ]
   },
   "hit": {
    "file": "audio/hit.mp3",
@@ -862,6 +981,91 @@
   "v_l31_en": {
    "file": "audio/v_l31_en.mp3",
    "vol": 1
+  },
+  "v_n01": {
+   "file": "audio/v_n01.mp3",
+   "vol": 1
+  },
+  "v_n01_en": {
+   "file": "audio/v_n01_en.mp3",
+   "vol": 1
+  },
+  "v_n02": {
+   "file": "audio/v_n02.mp3",
+   "vol": 1
+  },
+  "v_n02_en": {
+   "file": "audio/v_n02_en.mp3",
+   "vol": 1
+  },
+  "v_n03": {
+   "file": "audio/v_n03.mp3",
+   "vol": 1
+  },
+  "v_n03_en": {
+   "file": "audio/v_n03_en.mp3",
+   "vol": 1
+  },
+  "v_n04": {
+   "file": "audio/v_n04.mp3",
+   "vol": 1
+  },
+  "v_n04_en": {
+   "file": "audio/v_n04_en.mp3",
+   "vol": 1
+  },
+  "v_n05": {
+   "file": "audio/v_n05.mp3",
+   "vol": 1
+  },
+  "v_n05_en": {
+   "file": "audio/v_n05_en.mp3",
+   "vol": 1
+  },
+  "v_n06": {
+   "file": "audio/v_n06.mp3",
+   "vol": 1
+  },
+  "v_n06_en": {
+   "file": "audio/v_n06_en.mp3",
+   "vol": 1
+  },
+  "v_n07": {
+   "file": "audio/v_n07.mp3",
+   "vol": 1
+  },
+  "v_n07_en": {
+   "file": "audio/v_n07_en.mp3",
+   "vol": 1
+  },
+  "qi": {
+   "file": "audio/qi.mp3",
+   "vol": 0.85
+  },
+  "gather": {
+   "file": "audio/gather.mp3",
+   "vol": 0.8
+  },
+  "snap": {
+   "file": "audio/snap.mp3",
+   "vol": 0.95
+  },
+  "bamboo": {
+   "file": "audio/bamboo.mp3",
+   "vol": 0.8
+  },
+  "gate": {
+   "file": "audio/gate.mp3",
+   "vol": 1,
+   "fx": "flash"
+  },
+  "bolt": {
+   "file": "audio/bolt.mp3",
+   "vol": 0.9
+  },
+  "river": {
+   "file": "audio/river.mp3",
+   "vol": 0.7
   }
  },
  "chapters": {
@@ -878,8 +1082,8 @@
    "en": "On the road to Luoyang"
   },
   "4": {
-   "ko": "낙양 · 영웅대회 열흘 전",
-   "en": "Luoyang · Ten days before the Heroes’ Assembly"
+   "ko": "낙양 · 영웅대회 두 달 전",
+   "en": "Luoyang · Two months before the Heroes’ Assembly"
   },
   "5": {
    "ko": "자시 · 벼랑 끝의 누각",
@@ -898,14 +1102,14 @@
   "train": {
    "arena": "peak",
    "bgm": "calm",
-   "a": "mj",
+   "a": "mjs",
    "b": null
   },
   "bamboo": {
    "arena": "bamboo",
    "bgm": "battle",
    "a": "mj",
-   "b": "ink"
+   "b": "mask"
   },
   "spar": {
    "arena": "arena",
@@ -963,7 +1167,7 @@
    "sad": true,
    "t": {
     "ko": "패(覇) — 피로 쓴 이름",
-    "en": "Dominion (覇) — A Name Written in Blood"
+    "en": "Dominion (覇) — A Name Written in Blood"
    },
    "got": {
     "ko": "아버지의 이름으로 맹주를 벤 길.",
@@ -976,6 +1180,10 @@
   },
   "C": {
    "img": "endC",
+   "alt": {
+    "if": "love<3",
+    "img": "hall_sword"
+   },
    "fx": "petal",
    "bgm": "ending",
    "t": {
@@ -1010,7 +1218,48 @@
    }
   }
  },
- "album": [],
+ "album": [
+  {
+   "k": "hand",
+   "img": "gate_hand"
+  },
+  {
+   "k": "clinic",
+   "img": "inn_clinic"
+  },
+  {
+   "k": "lantern",
+   "img": "river_lantern"
+  },
+  {
+   "k": "fall",
+   "img": "pavilion_fall"
+  },
+  {
+   "k": "friends",
+   "img": "valley_friends"
+  },
+  {
+   "k": "ink",
+   "img": "hall_ink",
+   "if": "kill>=1"
+  },
+  {
+   "k": "wept",
+   "img": "hall_wept",
+   "if": "kill<1"
+  },
+  {
+   "k": "shield",
+   "img": "hall_shield",
+   "if": "trust<1"
+  },
+  {
+   "k": "needle",
+   "img": "hall_needle",
+   "if": "trust>=1"
+  }
+ ],
  "stage_meta": {
   "mj": {
    "head": [
@@ -1140,6 +1389,21 @@
    "lip": {
     "n": 0.2251
    }
+  },
+  "mask": {
+   "head": [
+    0.497,
+    0.155,
+    0.07
+   ],
+   "neck": 0.235,
+   "waist": 0.56,
+   "eye": [
+    0.41,
+    0.126,
+    0.18,
+    0.052
+   ]
   }
  },
  "head": "<meta name=\"claude:search\" content=\"The Nameless Sword (Mumyeonggeom) is a wuxia visual novel you play in the browser, in English or Korean. Read a prologue and six chapters, make choices that lead to four endings, and watch real-time 3D sword fights between chapters. Ink-and-paper visuals, living character portraits, brush-calligraphy titles. 무명검, 무협 비주얼 노벨.\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap\">",
@@ -1162,6 +1426,23 @@
      {
       "opts": [
        2
+      ],
+      "next": "door"
+     }
+    ]
+   },
+   "door": {
+    "at": "6.3",
+    "out": [
+     {
+      "opts": [
+       0
+      ],
+      "next": "hyunT"
+     },
+     {
+      "opts": [
+       1
       ],
       "next": "hyunA"
      }

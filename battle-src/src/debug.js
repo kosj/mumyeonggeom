@@ -11,9 +11,9 @@ scene.add(new THREE.GridHelper(4, 16, 0x333333, 0x666666));
 const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 50);
 let F = null, ax = null; const B = '../b3d/', L = loader(B);
 window.load = async (id, opt = {}) => {
-  const [model, tex, clips] = await Promise.all([L.model(id), L.texture(id), L.clips()]);
+  const [model, tex, clips, face] = await Promise.all([L.model(id), L.texture(id), L.clips(), L.face(id)]);
   if (F) scene.remove(F.root);
-  F = new Fighter(model, tex, opt); F.setClips(clips); scene.add(F.root); F.face = 1; window.F = F;
+  F = new Fighter(model, tex, Object.assign({ face, faceKey: id }, opt)); F.setClips(clips); scene.add(F.root); F.face = 1; window.F = F;
   ax = new THREE.AxesHelper(0.12); F.bone.RightHand.add(ax); ax.visible = false;
   F.root.updateMatrixWorld(true);
   return Object.keys(F.actions);
@@ -25,8 +25,9 @@ window.snap = (frac, show = true) => {   // 칼을 부러뜨리고, 떨어진 �
 window.shot = (o) => {
   const w = o.w || 360, h = o.h || 360; renderer.setSize(w, h); cam.aspect = w / h; cam.fov = o.fov || 30; cam.updateProjectionMatrix();
   if (o.snap && !F.__snapped) { F.__snapped = true; F.play(o.clip || 'idle', 0).time = o.t || 0; F.update(0); window.snap(o.snap); }
+  F.kn = F.knT = o.kn || 0; F.knF = null; F.nod = o.nod || 0;
   if (o.clip) { const a = F.play(o.clip, 0); a.time = o.t || 0; a.paused = true; F.update(0); F.update(0); F.update(0); } else { F.mixer.stopAllAction(); F.skeleton.pose(); F.root.rotation.y = Math.PI / 2; F.root.updateMatrixWorld(true); }
-  ax.visible = !!o.axes; F.sword.visible = o.sword !== false;
+  F.ex.value.set(...(o.ex || [0, 0, 0]), .3); ax.visible = !!o.axes; F.sword.visible = o.sword !== false;
   let tg = new THREE.Vector3(...(o.target || [0, 0.5, 0]));
   if (o.bone) { F.bone[o.bone].getWorldPosition(tg); }
   if (o.blade) {   // 칼 전체를 칼날 면에 수직으로 본다: {blade: 비스듬함(0 = 정면, 1 = 날 쪽)}

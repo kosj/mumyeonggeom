@@ -4,6 +4,7 @@ let actOn = false, actSkip = null, actNo = 0;
 const ACT = {};
 const ACT_PRE = {};   // 연출별 미리 받기: 엔진의 preload()가 지금 장·다음 장에 그 연출이 있으면 부른다
 function runAct(node){
+  if(node.act === "bgm"){ setBgm(node.a); st.i++; render(); return; }   // %bgm 곡id: 멈추지 않고 곡만 바꾼다
   actOn = true; actSkip = null;
   $("box").classList.add("hid"); hideFace(); hideBook(); clearTimeout(autoT);
   $("game").classList.add("acting");
@@ -63,6 +64,9 @@ ACT_PRE.battle = node => {
   const go = () => { if(view !== "play") return void setTimeout(go, 3000); loadBattle().then(B => B.prefetch && B.prefetch(cfg)).catch(() => {}); };   // 타이틀 화면에서는 받지 않는다(구경만 하는 사람의 데이터)
   (window.requestIdleCallback || (f => setTimeout(f, 1500)))(go, {timeout: 4000});
 };
+// 대결 화면·눈매 컷인에 쓸 2D 그림: 그 표정이 없으면 있는 표정으로
+const battleArt = (set, ex) => { const sp = Object.values(CFG.sprites||{}).find(x => x.set === set); if(!sp) return null;
+  const e = [ex, (sp.map||{})[ex], "ser", "n"].find(x => sp.ex.includes(x) || x === "blink" && sp.blink); return {url: "images/ch/" + set + "_" + e + ".webp", meta: (CFG.stage_meta||{})[set]}; };
 ACT.battle = (node, done) => {
   const id = node.a, cfg = (CFG.battles||{})[id] || {}, root = $("battle");
   const back = () => { $("game").classList.remove("battling"); fx.pause(false); root.hidden = true; root.textContent = ""; Stage.hide(false); setBgm((SCENE_AUDIO[curBg]||[CFG.default_bgm])[0]); done(); };
@@ -74,7 +78,7 @@ ACT.battle = (node, done) => {
     let live = true;
     actSkip = quick ? () => { if(live){ live = false; B.stop(); back(); } } : null;
     return B.play(id, {root, cfg, bg: BG[cfg.arena] ? BG[cfg.arena].img : "", sfx, reduce, quick, wipe: Ink.wipe, lang: L,
-                       away: () => away, sound: () => conf.sound && conf.volS > 0, vol: () => conf.volS/100})
+                       art: battleArt, away: () => away, sound: () => conf.sound && conf.volS > 0, vol: () => conf.volS/100})
       .then(r => { if(!live) return; live = false; if(r && r.flags) applyFlags(r.flags); back(); });
   }).catch(e => { console.warn("battle:", e); back(); });
 };

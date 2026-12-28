@@ -25,7 +25,10 @@ import tempfile
 GRAMMAR = """
   @장면키 [~효과]        장면 전환 (효과: rain drizzle sleet storm snow petal leaf motes firefly star confetti none)
   @=변형 / @=            같은 장면의 표정 바뀐 그림 bg_장면_변형.jpg (카메라 이어받음) / 원래 그림으로
-  @+컷 / @+              같은 장면의 다른 컷 bg_장면_컷.jpg (새 카메라) / 원래 그림으로
+  인물[표정.low]: 대사    꿇거나 쓰러진 사람: 스탠딩을 낮춘다
+  N[-인물]: 내레이션      그 사람이 화면에서 나간다(N[-]: 모두)
+  @+컷 [~효과] / @+      같은 장면의 다른 컷 bg_장면_컷.jpg (새 카메라, 실내면 날씨도 따로) / 원래 그림으로
+                        컷 이름이 at 으로 시작하면 다른 자리에서 본 배경: 인물이 그대로 선다
   #ch 아무숫자 제목       장 시작 (번호는 자동)
   N: 내레이션 [!효과음]   인물[표정]: 대사 [!효과음]
   ? 질문 / > 문구 | 점수 | 플래그+1 / (두 칸 들여쓰기) 응답 줄
@@ -33,7 +36,7 @@ GRAMMAR = """
   ?if 조건 / ?else / ?end      :라벨 / -> 라벨 / ?go 조건 -> 라벨 / $ 플래그=1
   #end 엔딩ID
 """
-ACTS = {'battle', 'title'}   # 멈추는 연출: %battle 전투id, %title 큰 글씨 | 작은 글씨
+ACTS = {'battle', 'title', 'bgm'}   # 멈추는 연출: %battle 전투id, %title 큰 글씨 | 작은 글씨. %bgm 곡id 는 멈추지 않고 곡만 바꾼다(다음 장면 전환까지)
 EXPR = ['n', 's', 'l', 'sad', 'cry', 'sur', 'ang', 'emb', 'wor', 'tsm', 'ser', 'tir', 'pout', 'smk', 'thk', 'pan']
 FX = {'rain', 'drizzle', 'sleet', 'storm', 'snow', 'petal', 'leaf', 'motes', 'firefly', 'star', 'confetti', 'none'}
 LANG_NAMES = {'ko': '한국어', 'en': 'English', 'ja': '日本語', 'zh': '中文', 'es': 'Español', 'fr': 'Français', 'de': 'Deutsch', 'pt': 'Português'}
@@ -60,13 +63,16 @@ def parse_line(t, where):
         sfx, t = m.group(1), t[:m.start()]
     if t.startswith('N: '):
         return ['', t[3:], sfx, '']
-    m = re.match(r'^([^:\[]{1,16})(?:\[(\w+)\])?: (.*)$', t)
+    m = re.match(r'^N\[-([^\]]*)\]: (.*)$', t)   # N[-]: / N[-인물]: 그 사람(이름이 없으면 모두)이 화면에서 나간다
+    if m:
+        return ['', m.group(2), sfx, '-' + m.group(1)]
+    m = re.match(r'^([^:\[]{1,16})(?:\[(\w+)(?:\.(low))?\])?: (.*)$', t)   # 표정.low: 꿇거나 쓰러진 사람(스탠딩을 낮춘다)
     if not m:
         fail(where, '알 수 없는 줄입니다. "N: 내레이션" 또는 "인물[표정]: 대사" 형식이어야 합니다: ' + t)
-    who, ex, txt = m.group(1), m.group(2) or '', m.group(3)
+    who, ex, txt = m.group(1), m.group(2) or '', m.group(4)
     if ex and ex not in EXPR:
         fail(where, '모르는 표정 [%s]. 쓸 수 있는 표정: %s' % (ex, ' '.join(EXPR)))
-    return [who, txt, sfx, ex]
+    return [who, txt, sfx, ex + ('.low' if m.group(3) else '')]
 
 
 def parse_flags(s, where):
@@ -94,6 +100,8 @@ def parse_bg(raw):
     node = {'bg': parts[0]}
     if len(parts) > 1 and parts[1].startswith('~'):
         node['fx'] = parts[1][1:]
+    if parts[-1] == '=':
+        node['kb'] = 1   # @장면 ~효과 = : 배경음은 그대로 둔다
     return node
 
 
@@ -166,9 +174,10 @@ def parse_script(files, label_fmt, labels_list=None):
                 S.append({'v': raw.strip()[2:], '_at': where})
                 continue
             if raw.startswith('@+'):
-                if not re.match(r'^@\+\w*$', raw.strip()):
-                    fail(where, '@+컷 이름은 영문·숫자·밑줄만')
-                S.append({'v': raw.strip()[2:], 'cut': 1, '_at': where})
+                m = re.match(r'^@\+(\w*)(?:\s+~(\w+))?$', raw.strip())
+                if not m:
+                    fail(where, '@+컷 이름은 영문·숫자·밑줄만 (뒤에 ~효과를 붙일 수 있음)')
+                S.append(dict({'v': m.group(1), 'cut': 1, '_at': where}, **({'cfx': m.group(2)} if m.group(2) else {})))
                 continue
             if raw.startswith('@'):
                 S.append(dict(parse_bg(raw), _at=where))
@@ -354,7 +363,7 @@ def main():
                 speakers.add(who)
                 fs = face_set(who, state['ch'])
                 if fs:
-                    used_faces.add((fs, n[3] or 'n'))
+                    used_faces.add((fs, n[3].replace('.low', '') or 'n'))
             if n[2] and n[2] not in sfxs:
                 problems.append('%s: 효과음 !%s 이 game.json sfx 에 없습니다' % (at, n[2]))
             return
@@ -368,6 +377,8 @@ def main():
                 state['bg'] = n['bg']
             if n.get('fx') and n['fx'] not in FX:
                 problems.append('%s: 모르는 효과 ~%s' % (at, n['fx']))
+        if n.get('cfx') and n['cfx'] not in FX:
+            problems.append('%s: 모르는 효과 ~%s' % (at, n['cfx']))
         if 'v' in n and n['v']:
             if not state['bg']:
                 problems.append('%s: @= @+ 앞에 장면(@장면키)이 먼저 나와야 합니다' % at)
@@ -378,6 +389,8 @@ def main():
                 problems.append('%s: 모르는 연출 %%%s (있는 것: %s)' % (at, n['act'], ' '.join(sorted(ACTS))))
             elif n['act'] == 'battle' and n.get('a') not in G.get('battles', {}):
                 problems.append('%s: 전투 %s 가 game.json battles 에 없습니다' % (at, n.get('a')))
+            elif n['act'] == 'bgm' and n.get('a') not in bgms:
+                problems.append('%s: %%bgm %s 가 game.json bgm 에 없습니다' % (at, n.get('a')))
             elif n['act'] == 'title' and not n.get('a'):
                 problems.append('%s: %%title 큰 글씨 | 작은 글씨' % at)
         if 'end' in n and n['end'] not in endings:
@@ -521,13 +534,15 @@ def main():
             sys.exit('설정 오류\n  전투 %s 의 arena %s 가 scenes 에 없습니다' % (bid, b['arena']))
         if b.get('bgm') and b['bgm'] not in bgms:
             sys.exit('설정 오류\n  전투 %s 의 bgm %s 가 bgm 에 없습니다' % (bid, b['bgm']))
-    photos = list(G.get('album', [])) + ['end' + k for k, e in endings.items() if e.get('photo')]
+    photos = [p for p in G.get('album', []) if isinstance(p, str)] + ['end' + k for k, e in endings.items() if e.get('photo')]
     for p in photos:
         need('images/photo/%s.webp' % p, 'photo', key=p)
     for k, b in bgms.items():
         need(b['file'], 'bgm', key=k)
     for k, s in sfxs.items():
         need(s['file'], 'sfx', key=k)
+        for q in s.get('alt', []):   # 같은 소리의 다른 테이크(칼 소리가 똑같이 되풀이되지 않게 번갈아 쓴다)
+            need(q, 'sfx', key=k)
 
     def exists(p):
         if os.path.exists(os.path.join(ROOT, p)):
@@ -549,12 +564,16 @@ def main():
     BG = {k: dict({'name': sc['name'].get(SRC, k), 'img': 'images/anim/bg_%s.jpg' % k, 'fx': sc.get('fx', 'none')},
                   **({'v': sorted(variants[k])} if variants[k] else {})) for k, sc in scenes.items()}
     ENDS = {k: dict(t=e['t'][SRC], img=e['img'], fx=e.get('fx', 'none'), bgm=e.get('bgm', ''), got=e['got'][SRC], hint=e['hint'][SRC],
-                    **({'photo': True} if e.get('photo') else {}), **({'sad': True} if e.get('sad') else {})) for k, e in endings.items()}
+                    **({'photo': True} if e.get('photo') else {}), **({'alt': {'if': parse_cond(e['alt']['if'], '엔딩 %s alt' % k), 'img': e['alt']['img']}} if e.get('alt') else {}), **({'sad': True} if e.get('sad') else {})) for k, e in endings.items()}
     DEF = G.get('default_lang', SRC)
     if DEF not in LANGS:
         sys.exit('설정 오류\n  default_lang %s 가 langs 에 없습니다' % DEF)
+    # 살아 있는 배경: 깊이 지도(images/anim/d_*.webp)가 있는 그림만. 카메라·안개·빛 설정만 넘긴다(윤곽은 tools/make_depth.py 가 쓴다)
+    lp = os.path.join(TOOLS, 'live.json')
+    LIVE = {k: {q: v[q] for q in ('f', 'z', 'pan', 'pp', 'who', 'fog', 'ray', 'fire', 'snow') if q in v} for k, v in (json.load(open(lp, encoding='utf-8')) if os.path.exists(lp) else {}).items()
+            if k != '_' and os.path.exists(os.path.join(ROOT, 'images/anim/d_%s.webp' % k))}
     CFG = {'id': G['id'], 'langs': LANGS, 'default_lang': DEF, 'protagonist': P or '', 'book_speaker': book, 'cover': G['cover'], 'default_bgm': G['default_bgm'],
-           'heart': G.get('heart', {}), 'album': G.get('album', []), 'cast': G.get('cast', []),
+           'heart': G.get('heart', {}), 'album': [p if isinstance(p, str) else dict(p, **({'if': parse_cond(p['if'], '앨범 ' + p['k'])} if p.get('if') else {})) for p in G.get('album', [])], 'cast': G.get('cast', []),
            'sprites': SPR, 'ink': bool(G.get('ink')), 'battles': G.get('battles', {}), 'stage_meta': G.get('stage_meta', {}),
            'stage_off': [k for k, sc in scenes.items() if sc.get('stage') is False]}
     # 갈림길 지도: "장.몇 번째 선택지" → 대본 번호. 없는 선택지·엔딩·노드, 범위 밖 선택지 번호는 빌드를 멈춘다
@@ -591,12 +610,13 @@ def main():
         'const S = [\n' + ',\n'.join('  ' + J(n) for n in S_clean) + '\n];',
         'const BG = {\n' + ',\n'.join('  %s:%s' % (J(k), J(v)) for k, v in BG.items()) + '\n};',
         'const BGM = %s;' % J({k: {'name': b.get('name', {}).get(SRC, k), 'file': b['file']} for k, b in bgms.items()}),
-        'const SFX = %s;' % J({k: {kk: vv for kk, vv in s.items() if kk in ('file', 'vol', 'fx')} for k, s in sfxs.items()}),
+        'const SFX = %s;' % J({k: {kk: vv for kk, vv in s.items() if kk in ('file', 'vol', 'fx', 'alt')} for k, s in sfxs.items()}),
         'const SCENE_AUDIO = %s;' % J({k: [sc.get('bgm', G['default_bgm']), sc.get('sfx', '')] for k, sc in scenes.items()}),
         'const ENDS = %s;' % J(ENDS),
         'const AGE = %s;' % J(AGE),
         'const AVS = new Set(%s);' % J(avs),
         'const OLD = %s;' % J(G.get('jpg_fallback', '')),
+        'const LIVE = %s;' % J(LIVE),
         'const FACESETS = %s;' % J(FACESETS),
         'const FACE = Object.fromEntries(Object.entries(FACESETS).map(([w, l]) => [w, ch => (l.find(x => ch <= x[0]) || l[l.length - 1])[1]]));',
         'const I18N = %s;' % J(I18N),
