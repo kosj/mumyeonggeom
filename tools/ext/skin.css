@@ -49,6 +49,16 @@ select,input{background:var(--paper-2);color:var(--ink)}
 .polaroid img{box-shadow:0 0 0 1px rgba(201,164,92,.5)}
 .hj{font-family:"Noto Serif KR",serif;font-style:normal;font-weight:700;font-size:.68em;line-height:1;letter-spacing:0;position:relative;top:-.06em;margin:0 .04em}
 .polaroid span{line-height:1.15;color:#f4ecdc;font-size:26px;bottom:12px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+/* 엔딩 두루마리에 걸리는 지나온 장면들: 고른 길에 따라 다르다 */
+.roll{padding:0 14px;box-sizing:border-box}
+.scroll{display:flex;flex-direction:column;align-items:center;gap:26px;margin:14px 0 6px;width:100%}
+.scroll figure{margin:0;width:min(430px,82%);position:relative}
+.scroll figure:nth-child(odd){transform:translateX(-5%)}
+.scroll figure:nth-child(even){transform:translateX(5%)}
+.scroll img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;box-shadow:0 0 0 1px rgba(201,164,92,.55),0 0 0 6px rgba(20,14,9,.85),0 0 0 7px rgba(201,164,92,.3),0 16px 34px rgba(0,0,0,.6)}
+.scroll figcaption{margin-top:14px;font-family:var(--display);font-size:clamp(20px,min(2vw,4.4vh),27px);line-height:1.25;color:#f4ecdc;text-shadow:0 1px 4px rgba(0,0,0,.95)}
+html[lang=en] .scroll figcaption{font-size:clamp(17px,min(1.6vw,3.6vh),22px)}
+.roll .v small{font-size:.72em;color:#e2c98f;margin-right:.5em}
 @keyframes unroll{from{clip-path:inset(-20px -20px 100% -20px)}to{clip-path:inset(-20px -20px -40px -20px)}}
 /* 스탠딩이 있을 때 세로 화면에서 대사창 위 가장자리를 부드럽게 */
 @media (max-aspect-ratio:4/5){ .box{min-height:158px} .text{font-size:clamp(18px,2.25vh,23px)} }

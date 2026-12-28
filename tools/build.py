@@ -534,7 +534,7 @@ def main():
             sys.exit('설정 오류\n  전투 %s 의 arena %s 가 scenes 에 없습니다' % (bid, b['arena']))
         if b.get('bgm') and b['bgm'] not in bgms:
             sys.exit('설정 오류\n  전투 %s 의 bgm %s 가 bgm 에 없습니다' % (bid, b['bgm']))
-    photos = list(G.get('album', [])) + ['end' + k for k, e in endings.items() if e.get('photo')]
+    photos = [p for p in G.get('album', []) if isinstance(p, str)] + ['end' + k for k, e in endings.items() if e.get('photo')]
     for p in photos:
         need('images/photo/%s.webp' % p, 'photo', key=p)
     for k, b in bgms.items():
@@ -573,7 +573,7 @@ def main():
     LIVE = {k: {q: v[q] for q in ('f', 'z', 'pan', 'pp', 'fog', 'ray', 'fire', 'snow') if q in v} for k, v in (json.load(open(lp, encoding='utf-8')) if os.path.exists(lp) else {}).items()
             if k != '_' and os.path.exists(os.path.join(ROOT, 'images/anim/d_%s.webp' % k))}
     CFG = {'id': G['id'], 'langs': LANGS, 'default_lang': DEF, 'protagonist': P or '', 'book_speaker': book, 'cover': G['cover'], 'default_bgm': G['default_bgm'],
-           'heart': G.get('heart', {}), 'album': G.get('album', []), 'cast': G.get('cast', []),
+           'heart': G.get('heart', {}), 'album': [p if isinstance(p, str) else dict(p, **({'if': parse_cond(p['if'], '앨범 ' + p['k'])} if p.get('if') else {})) for p in G.get('album', [])], 'cast': G.get('cast', []),
            'sprites': SPR, 'ink': bool(G.get('ink')), 'battles': G.get('battles', {}), 'stage_meta': G.get('stage_meta', {}),
            'stage_off': [k for k, sc in scenes.items() if sc.get('stage') is False]}
     # 갈림길 지도: "장.몇 번째 선택지" → 대본 번호. 없는 선택지·엔딩·노드, 범위 밖 선택지 번호는 빌드를 멈춘다

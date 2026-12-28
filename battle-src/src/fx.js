@@ -85,11 +85,11 @@ export class Arcs {   // 검광: 휘두르는 칼끝 바로 뒤를 따라가는 
     // 재질은 버리지 않고 다시 쓴다: 쓰던 재질을 모두 버리면 three.js가 셰이더 프로그램까지 지워, 다음 검광 때 다시 컴파일하며 휴대폰에서 한 박자 멈췄다
     this.scene = scene; this.items = []; this.pool = [];
     this.mat = new THREE.ShaderMaterial(Object.assign({}, PRE, { side: THREE.DoubleSide,
-      uniforms: { uC: { value: new THREE.Color() }, uA: { value: 1 }, uG: { value: 1 }, uE: { value: 0 }, uDark: { value: 0 }, uS: { value: 0 }, uD: { value: new THREE.Vector4(0, 0, 0, 1) }, map: { value: brush() } },
+      uniforms: { uC: { value: new THREE.Color() }, uA: { value: 1 }, uG: { value: 1 }, uE: { value: 0 }, uDark: { value: 0 }, uS: { value: 0 }, uH: { value: 0 }, uD: { value: new THREE.Vector4(0, 0, 0, 1) }, map: { value: brush() } },
       vertexShader: 'attribute vec2 uv2; uniform vec4 uD; varying vec2 vU; varying float vV; void main(){ vU = uv2; vV = mix(uD.w, 1.0, smoothstep(.2, .46, length((modelMatrix * vec4(position, 1.0)).xz - uD.xy))); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       // 가로(vU.x): 0 꼬리 → 1 칼끝. 세로(vU.y): 0 칼날 안쪽 → 1 칼끝 바깥. 바깥 심은 하얗게 타고(HDR), 안쪽은 마른 붓결이 성기게 남는다. uE = 스러지는 정도, uDark = 먹빛 검
-      fragmentShader: `uniform vec3 uC; uniform float uA, uG, uE, uDark, uS; uniform sampler2D map; varying vec2 vU; varying float vV;
-        void main(){ float x = clamp(vU.x, 0.0, 1.0), y = clamp(vU.y, 0.0, 1.0); float b = texture2D(map, vec2(x * .55 + uS, y)).r, al = pow(x, 1.25);
+      fragmentShader: `uniform vec3 uC; uniform float uA, uG, uE, uDark, uS, uH; uniform sampler2D map; varying vec2 vU; varying float vV;
+        void main(){ float x = clamp(vU.x, 0.0, 1.0), y = clamp(vU.y, 0.0, 1.0); float b = texture2D(map, vec2(x * .55 + uS, y)).r, al = pow(x, 1.25) * mix(1.0, smoothstep(1.0, .66, x), uH);
           float edge = 1.0 - smoothstep(.94, 1.0, y), core = exp(-pow((y - .9) / .055, 2.0)) * smoothstep(0.0, .45, x), body = smoothstep(.3, .92, y) * edge;
           float br = smoothstep(.18 + (1.0 - x) * .5 + uE, .55 + (1.0 - x) * .4 + uE, b + y * .28 + x * .18);
           float w = body * br * al * (1.0 - uE), k = core * al * (1.0 - uE * uE);
@@ -119,7 +119,9 @@ export class Arcs {   // 검광: 휘두르는 칼끝 바로 뒤를 따라가는 
       const at = t => { let j = 0; while (j < P.length - 2 && P[j + 1].t < t) j++; const a = P[j], b = P[j + 1], u = Math.max(0, Math.min(1, (t - a.t) / ((b.t - a.t) || 1))); return [a.o.clone().lerp(b.o, u), a.i.clone().lerp(b.i, u)]; };
       const list = [at(start)]; for (const p of P) if (p.t > start && p.t < head) list.push([p.o, p.i]); list.push(at(head));
       const M = f.root.matrixWorld, pos = it.mesh.geometry.attributes.position.array, uv = it.mesh.geometry.attributes.uv2.array, n = list.length;
-      for (let j = 0; j < n; j++) { it.wo.copy(list[j][0]).applyMatrix4(M); it.wi.copy(list[j][1]).applyMatrix4(M); pos.set([it.wi.x, it.wi.y, it.wi.z, it.wo.x, it.wo.y, it.wo.z], j * 6); const u = j / (n - 1); uv.set([u, 0, u, 1], j * 4); }
+      const off = Math.min(1, .4 + Math.max(0, it.tau - head) / .03 + it.e * 3);   // 칼이 띠를 떠난 정도: 떠난 뒤에는 앞끝도 붓끝처럼 모인다(자른 듯 곧은 단면이 남았다)
+      it.mesh.material.uniforms.uH.value = off;
+      for (let j = 0; j < n; j++) { it.wo.copy(list[j][0]).applyMatrix4(M); it.wi.copy(list[j][1]).applyMatrix4(M); { const q = j / (n - 1), a = Math.max(0, 1 - q / .3), z = Math.max(0, (q - .5) / .5); it.wi.lerp(it.wo, Math.min(.98, a * a * .9 + Math.pow(z, 2.6 - 1.4 * off) * (.35 + .63 * off))); } pos.set([it.wi.x, it.wi.y, it.wi.z, it.wo.x, it.wo.y, it.wo.z], j * 6); const u = j / (n - 1); uv.set([u, 0, u, 1], j * 4); }
       it.mesh.geometry.attributes.position.needsUpdate = true; it.mesh.geometry.attributes.uv2.needsUpdate = true; it.mesh.geometry.setDrawRange(0, (n - 1) * 6);
     }
   }
@@ -187,7 +189,7 @@ export class Flows {
   wind(x0, x1, y, col, o = {}) {
     const N = 44, n = o.n || 4, dir = Math.sign(x1 - x0) || 1, len = Math.abs(x1 - x0);
     for (let q = 0; q < n; q++) {
-      const g = new THREE.BufferGeometry(), P = new Float32Array(N * 6), U = new Float32Array(N * 4), idx = [], ph = q / n * 6.283 + (o.ph || 0), rad = (o.r || .42) * (.75 + (q % 3) * .22), w = (o.w || .13) * (1.3 - (q % 2) * .5), tw = o.turns || 1.35;
+      const g = new THREE.BufferGeometry(), P = new Float32Array(N * 6), U = new Float32Array(N * 4), idx = [], ph = q / n * 6.283 + (o.ph || 0), rad = (o.r || .42) * (.75 + (q % 3) * .22), w = (o.w || .13) * [1.5, .45, .9, .3, 1.15, .6, .38][q % 7], tw = o.turns || 1.35;
       for (let i = 0; i < N; i++) { const u = i / (N - 1), a = ph + u * 6.283 * tw, r = rad * (.35 + .65 * Math.sin(Math.min(1, u * 1.35) * Math.PI * .72)); for (const s of [0, 1]) { const R_ = r + (s - .5) * w * Math.sin(u * Math.PI); P.set([x0 + dir * len * (u + (s - .5) * .03), y + Math.sin(a) * R_, Math.cos(a) * R_], (i * 2 + s) * 3); U.set([u, s], (i * 2 + s) * 2); } if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); } }
       g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(idx);
       const m = this.mk('void main(){ float hd = uK * 1.75, x = vU.x; float a = smoothstep(hd, hd - .06, x) * smoothstep(hd - .85, hd - .1, x); float b = texture2D(map, vec2(x * 1.1 - uT * .9, vU.y)).r; float e = sin(vU.y * 3.1416); a *= e * smoothstep(.12, .5, b + e * .22) * (1.0 - smoothstep(.75, 1.0, uK)) * smoothstep(.7, 1.9, vD); gl_FragColor = vec4(mix(uC * .75, vec3(.92, .98, 1.0), b * b * .5) * a * .85, a * .3); }'); m.uniforms.uC.value.set(col);

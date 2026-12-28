@@ -63,7 +63,7 @@ function bladeGeometry(kind, L, w, t) {
 export function brokenBlade(kind, L, w, t, frac) {
   const { R, Cc, N } = bladeRings(kind, L, w, t), k = Math.max(2, Math.min(N - 3, Math.round(frac * N)));
   // 꺾인 자리: 쇠는 비스듬히 부러진다. 꼭짓점마다 들쭉날쭉하게 했더니 가위로 오린 톱니처럼 보였다
-  const mx = Math.max(1e-4, ...R[k].map(p => Math.abs(p[0]))), jag = p => { const u = p[0] / mx; return w * .42 * u + w * .07 * Math.sin(u * 4.6 + 1); };
+  const mx = Math.max(1e-4, ...R[k].map(p => Math.abs(p[0]))), jag = p => { const u = p[0] / mx; return w * (.46 * u + .2 * Math.cos(u * 3.3 + .7) + .1 * Math.sin(u * 8.2 + .4)); };   /* 비스듬한 결 위에 조개껍데기처럼 파인 자리 하나 */
   const cut = R[k].map(p => [p[0], p[1], p[2] - jag(p)]), cut2 = R[k].map(p => [p[0], p[1], p[2] - jag(p) + 0.0015]);
   const keepR = R.slice(0, k).concat([cut]), keepC = Cc.slice(0, k + 1);
   const keep = tube(keepR, keepC, null, mean(cut).map((v, i) => i === 2 ? v + 0.003 : v), 0.5);
