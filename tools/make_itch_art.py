@@ -1,6 +1,7 @@
-"""itch.io 페이지 그림: python3 tools/make_itch_art.py [art|shots|캡처 이름 ...] → itch/ 아래 cover.png(630×500의 두 배), banner.png(960×320의 두 배), embed_bg.jpg(1280×720), shots/*.jpg(1280×720)
-그림은 게임 안의 배경과 스탠딩만 쓴다. 화면 캡처는 영어 화면 그대로 찍는다."""
+"""itch.io 페이지 그림: python3 tools/make_itch_art.py [art|shots|캡처 이름 ...] → itch/ 아래 cover.png(630×500의 두 배), banner.png(960×320의 두 배), embed_bg.jpg(1280×720), shots/*.jpg(1280×720의 두 배)
+그림은 게임 안의 배경과 스탠딩만 쓴다. 화면 캡처는 영어 화면을 두 배 해상도로 찍는다. 전투에서는 건너뛰기 단추와 위아래 검은 띠를 감추고, 난수를 고정해 늘 같은 순간이 나온다."""
 import sys, os, json, threading, http.server, functools
+from PIL import Image
 from playwright.sync_api import sync_playwright
 R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); os.chdir(R); os.makedirs('itch/shots', exist_ok=True); WHAT = sys.argv[1:] or ['art', 'shots']
 
@@ -28,7 +29,8 @@ ART = {
 <div class="t" style="left:0;right:0;text-align:center;top:150px;font-size:92px">The Nameless Sword</div>'''),
 }
 # 화면 캡처: 이름, 원문 대사의 앞머리(대사·선택지) 또는 '전투:초'. 줄거리의 뒷부분이 드러나는 장면은 넣지 않는다
-SHOTS = [('1_river', '?설하 님은 누구를 보내신'), ('2_bamboo', 'bamboo:11.6'), ('3_prologue', '아버지:무진아. 숨을 세어라'), ('4_spar', 'spar:10.2'), ('5_breath', 'train:8.0'), ('6_snow', 'final:28.6')]
+SHOTS = [('1_river', '?설하 님은 누구를 보내신'), ('2_bamboo', 'bamboo:15.5'), ('3_prologue', '흑의인:연태경. 무명검결'), ('4_spar', 'spar:14.03'), ('5_breath', 'train:3.0'), ('6_snow', 'final:28.0')]
+SEED = '{ let a = 7; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }'
 
 
 def find(S, key):
@@ -47,14 +49,18 @@ with sync_playwright() as p:
         if os.path.exists('build/_art.html'): os.remove('build/_art.html')
     for n, k in SHOTS:
         if 'shots' not in WHAT and n not in WHAT: continue
-        q = b.new_page(viewport={'width': 1280, 'height': 720}); bt = k.split(':')[0] if k[0] != '?' and k.split(':')[0].isascii() else ''
-        if bt: q.add_init_script('window.__fullBattle=1; window.__bManual=1;')
+        q = b.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=2); bt = k.split(':')[0] if k[0] != '?' and k.split(':')[0].isascii() else ''
+        if bt: q.add_init_script('window.__fullBattle=1; window.__bManual=1; window.__bTier=2; ' + SEED)
         q.goto(U + 'index.html'); q.wait_for_timeout(1500); q.mouse.click(10, 10); S = json.loads(open('build/S.gen.js', encoding='utf-8').read().split('=', 1)[1].rsplit(';', 1)[0])
         i = next(i for i, x in enumerate(S) if isinstance(x, dict) and x.get('act') == 'battle' and x.get('a') == bt) if bt else find(S, k)
+        if not bt and k[0] == '?': i -= 1   # 앞줄에서 넘겨 와야 선택지가 다 펴진 대사창 위에 놓인다
         q.evaluate("i=>{ st=fresh(); st.i=i; store(SAVE,st); if(L!=='en') setLang('en'); location.hash='#play'; }", i)
         if bt:
-            q.wait_for_function('()=>window.VNBattle && VNBattle.current && VNBattle.current.fighters.length && VNBattle.current.began', timeout=60000); q.wait_for_timeout(400)
+            q.wait_for_function('()=>window.VNBattle && VNBattle.current && VNBattle.current.fighters.length && VNBattle.current.began', timeout=60000); q.wait_for_timeout(500); q.add_style_tag(content='.b3 .skip,.b3 .bar{display:none!important}')
             q.evaluate('async n=>{ const b=VNBattle.current; for(let k=0;k<n;k++){ if(b.dead||b.done) break; b.tick(1/30, k>=n-2); await new Promise(r=>setTimeout(r,0)); } }', round(float(k.split(':')[1]) * 30))
-        else: q.wait_for_timeout(6500); q.evaluate('()=>{ if(typing) finishType(); }'); q.wait_for_timeout(900)
-        q.screenshot(path=f'itch/shots/{n}.jpg', type='jpeg', quality=90); q.close(); print(n, i)
+        else:
+            q.wait_for_timeout(6500); q.evaluate('()=>{ if(typing) finishType(); }'); q.wait_for_timeout(900)
+            if k[0] == '?': q.evaluate('()=>advance()'); q.wait_for_timeout(3500); q.evaluate('()=>{ if(typing) finishType(); }'); q.wait_for_timeout(1500)
+        q.screenshot(path=f'itch/shots/{n}.jpg', type='jpeg', quality=93); q.close(); print(n, i)
+        if n == '6_snow': im = Image.open(f'itch/shots/{n}.jpg'); im.crop((52, 0, 2560, 1411)).resize((2560, 1440), Image.LANCZOS).save(f'itch/shots/{n}.jpg', quality=93)   # 먹이 덜 번진 왼쪽 가장자리를 잘라 낸다
     b.close()
