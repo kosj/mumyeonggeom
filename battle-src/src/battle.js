@@ -691,7 +691,8 @@ class Battle {
     for (const f of this.fighters) { const F = f.flash.value; if (P.imp.length) { if (!f._fl) f._fl = F.clone(); F.set(0, 0, 0, 2); } else if (f._fl) { F.copy(f._fl); F.w = 0; f._fl = null; } }   // 충격 컷 동안 사람은 새까만 실루엣(어두운 대숲·흰옷에서 형체가 사라지던 것)
     P.ink += clamp(P.inkT - P.ink, -rdt / .7, rdt / .55); if (P.inkP) { v.copy(P.inkP).project(this.cam); u.uInkC.value.set(clamp(v.x * .5 + .5, 0, 1), clamp(v.y * .5 + .5, 0, 1)); }
     const sh = P.sT < .55 ? P.sA * (1 - P.sT / .55) : 0; u.uShockA.value = sh; u.uShock.value.set(cx, cy, P.sT * 1.9);
-    to('dof', this.shotSpec ? 0 : P.dofT || 0, 14); u.uDof.value = this.ctx.reduce || P.dof < .02 ? 0 : P.dof; u.uRad.value = P.rad; u.uCA.value = P.ca; u.uLines.value = P.lines < .01 ? 0 : P.lines; u.uDark.value = P.dark; u.uHush.value = P.hush; u.uInk.value = P.ink; u.uFade.value = P.fade; u.uT.value = this.rt % 97;
+    const sd = this.shotSpec && this.shotSpec[1].dof; if (sd) this.focus(sd()); to('dof', this.shotSpec ? (sd ? 1 : 0) : P.dofT || 0, 14); u.uDofR.value = sd ? 1.8 : 1;   // 얼굴 접사(dof): 앞에 걸린 손과 뒤 배경이 흐려진다
+     u.uDof.value = this.ctx.reduce || P.dof < .02 ? 0 : P.dof; u.uRad.value = P.rad; u.uCA.value = P.ca; u.uLines.value = P.lines < .01 ? 0 : P.lines; u.uDark.value = P.dark; u.uHush.value = P.hush; u.uInk.value = P.ink; u.uFade.value = P.fade; u.uT.value = this.rt % 97;
     const B = this.stage.bgU; B.uBias.value = clamp((2.6 - c.dist) * 1.7, 0, 3.4); B.uMul.value.setScalar(P.dim); this.stage.gU.uTint.value.set(...this.arena.tint).multiplyScalar(P.dim);   // 가까이 잡으면 배경이 흐려진다
   }
   ambient(dt) {

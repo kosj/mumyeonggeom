@@ -30,6 +30,7 @@ const crush = (b, f, n = 4, dir) => {   // 패천강기: 내리친 자리에서 
 };
 // 목 한 치 앞: 칼끝이 상대의 목을 향하게 팔을 맞춘다
 const neckOf = (e, a) => new THREE.Vector3().setFromMatrixPosition(e.bone.Neck.matrixWorld).add(V(-a.face * .085 * e.conf.scale, 0, .03));
+const headOf = f => new THREE.Vector3().setFromMatrixPosition(f.bone.Head.matrixWorld).add(V(0, .1 * f.conf.scale, 0));
 const atNeck = (b, a, e) => { a.meet = { at: () => neckOf(e, a), a: .12, b: .2, tip: true, hold: true, lim: 1.25 }; };
 const glowUp = (b, e, k = 1) => { b.sfx('gather'); if (e.au) e.au.want = k; for (let i = 0; i < 16; i++) b.aura(e, e.conf.aura ? [1, .3, .15, .9] : [1, .82, .42, .9], 1); };
 // 낙매무성: 소리 없이 지나간다. 한 박자 뒤, 지나간 자리에서 금이 벌어지고 꽃잎이 터진다
@@ -117,7 +118,7 @@ export const SCRIPTS = {
 
   async bamboo(b, a, e) {
     await b.intro('연무진', '흑의인', { l: 'ang' }); b.cine(true);
-    const fell = (n = 3, y = .46) => { const c = b.stage.cutBamboo(X(e), y, n); c.forEach((p, i) => b.after(i * .05, () => { b.cuts(p, 1, { s: 1.1, roll: .3, ttl: .35, color: 0xcfe6ff, front: false }); b.petals(p, 8, { tile: TILE.bamboo, color: [.4, .62, .44, 1], v: 1.2, size: .07, ttl: 2.4 }); })); if (c.length) b.sfx('bamboo'); };
+    const fell = (n = 3, y = .46) => { const c = b.stage.cutBamboo(X(e), y, n); c.forEach((p, i) => b.after(i * .05, () => { b.cuts(p, 1, { s: .42, roll: .3, ttl: .22, color: 0xcfe6ff, front: false });   /* 대나무 한 그루 폭만: 길게 그으면 앞에 선 사람의 가슴을 지나갔다 */ b.petals(p, 8, { tile: TILE.bamboo, color: [.4, .62, .44, 1], v: 1.2, size: .07, ttl: 2.4 }); })); if (c.length) b.sfx('bamboo'); };
     b.caption('팔 년 전 그 밤과 같은 복면. 손이 떨린다.', 2.4); a.express(1, 1.3, .8); b.frame('faceA', { cut: true, k: 1 }); await b.real(1.1); b.apart(e, a, 2.7); b.frame('low', { cut: true });
     // 복면이 뛰어올라 내려찍는다 → 물러서며 피하고, 헛나간 칼에 대나무가 베여 넘어간다
     await b.flow([
@@ -238,7 +239,7 @@ export const SCRIPTS = {
     b.shotSpec = null; b.shot({ yaw: .34 * d, pitch: .1, tx: b.portrait ? (sx + X(e)) / 2 + d * .06 : sx - d * .06, ty: b.portrait ? .36 : .2, tz: -.36, dist: b.portrait ? 3 : 1.25, fov: 30, cut: true, roll: 0 }, 1); b.camSpin = .06; await drop; e.nod = 0; e.kneel(1, .55); b.scale = 1; b.slowT = 0; await b.real(.85);
     // 꿇은 사형의 목에 반 토막 검 끝이 닿는다
     a.lh = 1; a.deep = e.deep = 1; a.warped = true; a.x = X(e) + d * .6; a.kx = 0; a.face = -d; a.aim = 0; a.play('spin', 0, 1, 1.12); a.z = .2; e.kx = e.kv = 0; e.play('hit', 0, .5, .45); e.meet = { at: () => V(X(e) - e.face * .1, .04, .3), a: .01, b: .2, tip: true, hold: true }; b.frame('wide', { cut: true, k: 1.4, zoom: .95 }); await b.wait(.2); a.cur.paused = true; a.meet = { at: () => neckOf(e, a).add(V(a.face * .06, .025, .075)), a: .25, b: .2, tip: true, hold: true, lim: 1.1 }; e.nod = .42; b.after(.3, () => b.tween(.45, k => { e.nod = .42 - .62 * k; }).catch(() => {})); e.express(1, 9, 1); b.dustSnow(X(e));   /* 숙인 채로 칼을 받고 나서 고개를 든다 */
-    a.trem = .55; await b.real(.95); { const n = neckOf(e, a), g = (n.x - a.tip.x) * a.face; if (g > .02 && g < .45) a.x += a.face * (g - .05); }   /* 반 토막이라 닿지 않던 칼끝을 목 앞까지 */ b.frame('neck', { cut: true, k: 1, w: 1.3, hgt: 1.0, ty: .68, yaw: -.55 * a.face }); b.flat(a); await b.real(1.05); b.frame('faceB', { cut: true, k: 1, w: b.portrait ? .34 : .46, hgt: b.portrait ? .42 : .38, fov: b.portrait ? 26 : 22, yaw: .36 * e.face, pitch: .08, tx: X(e) + e.face * (b.portrait ? .06 : .09), dty: -.04, clear: false }); await b.real(1);
+    a.trem = .55; await b.real(.95); { const n = neckOf(e, a), g = (n.x - a.tip.x) * a.face; if (g > .02 && g < .45) a.x += a.face * (g - .05); }   /* 반 토막이라 닿지 않던 칼끝을 목 앞까지 */ b.frame('neck', { cut: true, k: 1, w: 1.3, hgt: 1.0, ty: .68, yaw: -.55 * a.face }); b.flat(a); await b.real(1.05); b.frame('faceB', { cut: true, k: 1, w: b.portrait ? .34 : .46, hgt: b.portrait ? .42 : .38, fov: b.portrait ? 26 : 22, yaw: .36 * e.face, pitch: .08, tx: X(e) + e.face * (b.portrait ? .06 : .09), dty: -.04, clear: false, dof: () => headOf(e) }); b.P.dof = 1; await b.real(1);
     a.express(1, 2, .6); b.frame('closeA', { cut: true, k: 1, w: 1.05, hgt: .7, yaw: -.12 * a.face, pitch: .0, tx: X(a) + a.face * .26, clear: false }); await b.real(1.2); a.trem = 0; b.cine(false);
   },
 
