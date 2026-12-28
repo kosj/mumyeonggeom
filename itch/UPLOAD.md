@@ -5,7 +5,7 @@
 | 준비물 | 어디 있나 |
 | --- | --- |
 | 게임 zip | `python3 tools/pack_itch.py` → `build/the-nameless-sword-itch.zip` |
-| 표지, 배너, 실행 단추 배경 | `itch/cover.png`, `itch/banner.png`, `itch/embed_bg.jpg` |
+| 표지, 배너, 실행 단추 배경 | `itch/cover.png`, `itch/banner.gif`(움직임), `itch/embed_bg.jpg` |
 | 화면 캡처 여섯 장(영어 화면) | `itch/shots/` |
 | 붙일 글(영어·한국어), 태그 | `itch/PAGE.md` |
 
@@ -55,8 +55,10 @@ itch.io의 HTML5 한도는 푼 크기 500MB, 파일 1,000개, 파일 하나 200M
 | Text | `#f1e7d3` |
 | Link | `#d8b56a` |
 | Button | `#a8231b` |
-| Banner | `banner.png` |
+| Banner | `banner.gif` |
 | Embed background | `embed_bg.jpg` |
+
+배너는 세 가지가 있다. `banner.gif`(1920×640, 2.7MB)를 먼저 올리고, 저장한 뒤 페이지를 새로 열어 움직이는지 본다. itch.io가 그림을 줄이면서 GIF의 첫 장만 보여 준다는 보고가 있었다. 멈춰 있으면 `banner_anim.png`(움직이는 PNG, 960×320, 0.8MB), 그것도 멈춰 있으면 움직이지 않는 `banner.png`를 쓴다.
 
 ## 6. 공개하기 전에
 
